@@ -1,0 +1,808 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerPilot AI — Evidence-Based CV Analysis &amp; Pakistani Job Matching</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#059669',
+        'on-success': '#1C1C1C',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'light-primary': '#00142F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F294A',
+        'light-on-primary-container': '#7A91B7',
+        'light-secondary': '#006C4A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#82F5C1',
+        'light-on-secondary-container': '#00714E',
+        'light-tertiary': '#230F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#402100',
+        'light-on-tertiary-container': '#B6865A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F9FB',
+        'light-on-background': '#191C1E',
+        'light-surface': '#F7F9FB',
+        'light-surface-dim': '#D8DADC',
+        'light-surface-bright': '#F7F9FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F6',
+        'light-surface-container': '#ECEEF0',
+        'light-surface-container-high': '#E6E8EA',
+        'light-surface-container-highest': '#E0E3E5',
+        'light-on-surface': '#191C1E',
+        'light-surface-variant': '#E0E2EB',
+        'light-on-surface-variant': '#44474E',
+        'light-outline': '#74777F',
+        'light-outline-variant': '#C4C6CF',
+        'light-inverse-surface': '#2D3133',
+        'light-inverse-on-surface': '#EFF1F3',
+        'light-inverse-primary': '#B0C8F1',
+        'dark-primary': '#B0C8F1',
+        'dark-on-primary': '#183152',
+        'dark-primary-container': '#0F294A',
+        'dark-on-primary-container': '#7A91B7',
+        'dark-secondary': '#68DBA9',
+        'dark-on-secondary': '#003825',
+        'dark-secondary-container': '#25A475',
+        'dark-on-secondary-container': '#002114',
+        'dark-tertiary': '#F2BC8B',
+        'dark-on-tertiary': '#492904',
+        'dark-tertiary-container': '#402100',
+        'dark-on-tertiary-container': '#B6865A',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E5',
+        'dark-surface': '#101415',
+        'dark-surface-dim': '#101415',
+        'dark-surface-bright': '#363A3B',
+        'dark-surface-container-lowest': '#0B0F10',
+        'dark-surface-container-low': '#191C1E',
+        'dark-surface-container': '#1D2022',
+        'dark-surface-container-high': '#272A2C',
+        'dark-surface-container-highest': '#323537',
+        'dark-on-surface': '#E0E3E5',
+        'dark-surface-variant': '#44474E',
+        'dark-on-surface-variant': '#C4C6CF',
+        'dark-outline': '#8E9199',
+        'dark-outline-variant': '#44474E',
+        'dark-inverse-surface': '#E0E3E5',
+        'dark-inverse-on-surface': '#2D3133',
+        'dark-inverse-primary': '#485F83',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+        <a href="#top" class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" fill="currentColor"></polygon>
+            </svg>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-headline-sm text-light-primary" data-design-text-token="headline-sm">CareerPilot AI</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Pakistan Career Intelligence</span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6" aria-label="Primary sections">
+          <a href="#upload" class="font-body text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">CV Upload</span>
+          </a>
+          <a href="#ats-score" class="font-body text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">ATS Score</span>
+          </a>
+          <a href="#weaknesses" class="font-body text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Improvements</span>
+          </a>
+          <a href="#jobs" class="font-body text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Matched Jobs</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span class="font-body text-label-md" data-design-text-token="label-md">HEC &amp; PEC Ready</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 flex flex-col gap-12">
+      <!-- 1. Hero & CV Upload Section -->
+      <section id="upload" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 flex flex-col gap-4">
+          <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+            <span class="material-symbols-outlined text-body-md text-light-secondary" aria-hidden="true">verified</span>
+            <span class="font-body text-label-md text-light-primary" data-design-text-token="label-md">Built for Pakistani Students &amp; Graduates</span>
+          </div>
+
+          <h1 class="font-headline text-display-lg text-light-primary text-balance" data-design-text-token="display-lg">
+            Evidence-Based CV Analysis &amp; Pakistani Job Matching
+          </h1>
+
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-lg">
+            Upload your CV to receive a transparent ATS-readiness breakdown, line-by-line evidence of weak phrasing, and verified job matches across Lahore, Islamabad, and Karachi.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <div class="flex items-center gap-2 text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-body-lg text-light-secondary" aria-hidden="true">check_circle</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Quoted CV Evidence</span>
+            </div>
+            <div class="flex items-center gap-2 text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-body-lg text-light-secondary" aria-hidden="true">check_circle</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">PEC &amp; PMDC License Checks</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 flex flex-col gap-4">
+          <div id="dropzone" class="border-2 border-dashed border-light-outline-variant hover:border-light-secondary bg-light-surface-container-low rounded-lg p-6 flex flex-col items-center text-center gap-4 transition-colors duration-state-change">
+            <div class="w-12 h-12 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-primary">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">upload_file</span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <p class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                Drag and drop your CV here
+              </p>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Accepts PDF and DOCX files up to 5 MB
+              </p>
+            </div>
+
+            <label for="cv-file-input" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">folder_open</span>
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Choose PDF or DOCX</span>
+              <input id="cv-file-input" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="sr-only">
+            </label>
+
+            <div class="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-4 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="material-symbols-outlined text-body-lg text-light-secondary shrink-0" aria-hidden="true">description</span>
+                <span id="selected-file-name" class="font-mono text-mono-sm text-light-on-surface truncate" data-design-text-token="mono-sm">Hamza_Tariq_BE_Electrical_CV.pdf</span>
+              </div>
+              <span class="font-body text-label-md text-on-success-container bg-success-container px-2.5 py-0.5 rounded-full shrink-0" data-design-text-token="label-md">Ready</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-4">
+            <span id="analyze-status" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+              Showing analysis for uploaded sample CV
+            </span>
+            <!-- COMPONENT: button-with-icon -->
+            <button id="analyze-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change ease-state-change cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">auto_awesome</span>
+              <span class="font-body text-label-lg" data-design-text-token="label-lg">Analyze My CV</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ATS-Readiness Score Card -->
+      <section id="ats-score" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-light-outline-variant pb-5">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-md text-light-primary" data-design-text-token="headline-md">
+              CareerPilot Transparent ATS-Readiness Assessment
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Weighted audit across parsing safety, structure, readability, and Pakistani industry keywords
+            </p>
+          </div>
+          <!-- COMPONENT: badge-success -->
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+            <span class="font-body text-label-md" data-design-text-token="label-md">ATS Compatible (Good)</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Circular Score -->
+          <div class="lg:col-span-4 flex flex-col items-center justify-center gap-3 p-6 bg-light-surface-container-low rounded-md border border-light-outline-variant">
+            <div class="relative w-40 h-40 flex items-center justify-center">
+              <svg class="w-40 h-40 -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="50" fill="none" class="stroke-light-surface-variant" stroke-width="10"></circle>
+                <circle cx="60" cy="60" r="50" fill="none" class="stroke-light-secondary" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="69.11"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="font-headline text-display-lg text-light-primary tabular-nums" data-design-text-token="display-lg">78</span>
+                <span class="font-body text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">out of 100</span>
+              </div>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-center" data-design-text-token="body-sm">
+              Strong academic baseline; resolving 2 formatting &amp; license gaps can lift score to 90+.
+            </p>
+          </div>
+
+          <!-- 4 Sub-score Bars -->
+          <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <!-- Sub-score 1: Readability -->
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Readability</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-label-md" data-design-text-token="label-md">Pass</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                  <div class="h-full rounded-full bg-light-secondary w-[88%]"></div>
+                </div>
+                <span class="font-body text-label-lg text-light-primary tabular-nums" data-design-text-token="label-lg">88%</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Clear bullet hierarchy and active technical verbs.
+              </p>
+            </div>
+
+            <!-- Sub-score 2: Section Completeness -->
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Section Completeness</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-label-md" data-design-text-token="label-md">Pass</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                  <div class="h-full rounded-full bg-light-secondary w-[84%]"></div>
+                </div>
+                <span class="font-body text-label-lg text-light-primary tabular-nums" data-design-text-token="label-lg">84%</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Education, FYP, internships, and contact info present.
+              </p>
+            </div>
+
+            <!-- Sub-score 3: Formatting Safety -->
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Formatting Safety</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>
+                  <span class="font-body text-label-md" data-design-text-token="label-md">Warning</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                  <div class="h-full rounded-full bg-warning w-[64%]"></div>
+                </div>
+                <span class="font-body text-label-lg text-warning tabular-nums" data-design-text-token="label-lg">64%</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Two-column skills table may scramble in older ATS parsers.
+              </p>
+            </div>
+
+            <!-- Sub-score 4: Keyword Density -->
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Keyword Density</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-label-md" data-design-text-token="label-md">Pass</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                  <div class="h-full rounded-full bg-light-secondary w-[76%]"></div>
+                </div>
+                <span class="font-body text-label-lg text-light-primary tabular-nums" data-design-text-token="label-lg">76%</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Good MATLAB, PLC, and Python coverage; missing PEC ID.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CV Weaknesses & Improvements Panel -->
+      <section id="weaknesses" class="flex flex-col gap-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-lg text-light-primary" data-design-text-token="headline-lg">
+              CV Weaknesses &amp; Improvements
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Exact issues detected in your uploaded CV, paired with quoted evidence and actionable fixes.
+            </p>
+          </div>
+          <span class="font-body text-label-md text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 rounded-full tabular-nums" data-design-text-token="label-md">
+            3 Findings Prioritized
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5">
+          <!-- Weakness Card 1 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col gap-4">
+            <header class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md whitespace-nowrap" data-design-text-token="label-md">
+                  Header &amp; Registration
+                </span>
+                <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                  Missing PEC Registration Number
+                </h3>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container whitespace-nowrap">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">warning</span>
+                <span class="font-body text-label-md" data-design-text-token="label-md">High Impact</span>
+              </span>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-4 flex flex-col gap-1.5">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Evidence Quoted from CV</span>
+                <p class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+                  &#34;Muhammad Hamza Tariq | B.E. Electrical Engineering (NUST, 2025) | Lahore, Pakistan&#34;
+                </p>
+              </div>
+
+              <div class="bg-success-container rounded-md p-4 flex flex-col gap-1.5">
+                <span class="font-body text-label-md text-on-success-container" data-design-text-token="label-md">Actionable Improvement Tip</span>
+                <p class="font-body text-body-md text-on-success-container" data-design-text-token="body-md">
+                  Add your PEC Registration ID (e.g., PEC Reg: ELECT/58492) directly in the header so automated screens for public-sector and EPC roles mark you eligible.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Weakness Card 2 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col gap-4">
+            <header class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md whitespace-nowrap" data-design-text-token="label-md">
+                  Internship Experience
+                </span>
+                <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                  Duty-Focused Bullet Without Quantified Output
+                </h3>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container whitespace-nowrap">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit_note</span>
+                <span class="font-body text-label-md" data-design-text-token="label-md">Medium Impact</span>
+              </span>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-4 flex flex-col gap-1.5">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Evidence Quoted from CV</span>
+                <p class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+                  &#34;Worked with senior engineers on substation testing and helped prepare daily load reports.&#34;
+                </p>
+              </div>
+
+              <div class="bg-success-container rounded-md p-4 flex flex-col gap-1.5">
+                <span class="font-body text-label-md text-on-success-container" data-design-text-token="label-md">Actionable Improvement Tip</span>
+                <p class="font-body text-body-md text-on-success-container" data-design-text-token="body-md">
+                  Rewrite with measurable scope: &#34;Assisted in 132kV substation relay testing and automated daily load-flow reports in Excel/MATLAB, cutting prep time by 30%.&#34;
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Weakness Card 3 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col gap-4">
+            <header class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md whitespace-nowrap" data-design-text-token="label-md">
+                  Skills &amp; Layout
+                </span>
+                <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                  Multi-Column Table Blocks ATS Keyword Extraction
+                </h3>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container whitespace-nowrap">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">table_rows</span>
+                <span class="font-body text-label-md" data-design-text-token="label-md">Formatting Risk</span>
+              </span>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-4 flex flex-col gap-1.5">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Evidence Quoted from CV</span>
+                <p class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+                  &#34;[2-Column Table] Tools: MATLAB | Simulink | ETAP || Languages: Python | C++&#34;
+                </p>
+              </div>
+
+              <div class="bg-success-container rounded-md p-4 flex flex-col gap-1.5">
+                <span class="font-body text-label-md text-on-success-container" data-design-text-token="label-md">Actionable Improvement Tip</span>
+                <p class="font-body text-body-md text-on-success-container" data-design-text-token="body-md">
+                  Replace the 2-column table with comma-separated single-line categories (e.g., &#34;Simulation &amp; Power: MATLAB, Simulink, ETAP&#34;) for 100% ATS parsing accuracy.
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. Pakistani Job Recommendations Grid -->
+      <section id="jobs" class="flex flex-col gap-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-lg text-light-primary" data-design-text-token="headline-lg">
+              Pakistani Job Recommendations
+            </h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Matched against live roles in Lahore, Islamabad, and Karachi with transparent skill and licensing checks.
+            </p>
+          </div>
+          <span class="font-body text-label-md text-light-primary bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 rounded-full tabular-nums" data-design-text-token="label-md">
+            4 Verified Matches
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <!-- Job Card 1 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-5 h-full">
+            <div class="flex flex-col gap-4">
+              <header class="flex items-start justify-between gap-3">
+                <div class="flex flex-col gap-1">
+                  <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                    Graduate Trainee Engineer — Power Systems
+                  </h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                    Engro Energy Limited · Karachi
+                  </p>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary tabular-nums shrink-0">
+                  <span class="font-body text-label-md" data-design-text-token="label-md">92% Match</span>
+                </span>
+              </header>
+
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-label-md" data-design-text-token="label-md">Eligible</span>
+                </span>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Matched Skills</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">MATLAB</span>
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">ETAP</span>
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">Substation Testing</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Missing Skills</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md" data-design-text-token="label-md">SCADA HMI</span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                <strong class="text-light-on-surface">Why You Match:</strong> Your 132kV substation internship and ETAP load-flow project directly align with Engro&#39;s graduate rotation requirements.
+              </p>
+            </div>
+
+            <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Full-time · On-site</span>
+              <a href="#apply-engro" class="inline-flex items-center gap-1.5 font-body text-label-lg text-light-primary hover:text-light-secondary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Apply Now</span>
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Job Card 2 (Missing Mandatory License: PEC) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-5 h-full">
+            <div class="flex flex-col gap-4">
+              <header class="flex items-start justify-between gap-3">
+                <div class="flex flex-col gap-1">
+                  <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                    Junior Electrical Engineer — Grid Design
+                  </h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                    NESPAK · Lahore
+                  </p>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary tabular-nums shrink-0">
+                  <span class="font-body text-label-md" data-design-text-token="label-md">86% Match</span>
+                </span>
+              </header>
+
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">warning</span>
+                  <span class="font-body text-label-md" data-design-text-token="label-md">Missing Mandatory License: PEC</span>
+                </span>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Matched Skills</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">Simulink</span>
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">Relay Protection</span>
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">AutoCAD</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Missing Skills</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md" data-design-text-token="label-md">PEC Registration</span>
+                  <span class="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md" data-design-text-token="label-md">PSS/E</span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                <strong class="text-light-on-surface">Why You Match:</strong> Strong academic fit on grid protection and AutoCAD drafting; add your active PEC number before applying.
+              </p>
+            </div>
+
+            <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Full-time · On-site</span>
+              <a href="#apply-nespak" class="inline-flex items-center gap-1.5 font-body text-label-lg text-light-primary hover:text-light-secondary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Apply Now</span>
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Job Card 3 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-5 h-full">
+            <div class="flex flex-col gap-4">
+              <header class="flex items-start justify-between gap-3">
+                <div class="flex flex-col gap-1">
+                  <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                    Associate Embedded Systems Engineer
+                  </h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                    Jazz Pakistan (Digital Labs) · Islamabad
+                  </p>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary tabular-nums shrink-0">
+                  <span class="font-body text-label-md" data-design-text-token="label-md">81% Match</span>
+                </span>
+              </header>
+
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-label-md" data-design-text-token="label-md">Eligible</span>
+                </span>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Matched Skills</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">Python</span>
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">C++</span>
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">IoT Sensors</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Missing Skills</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md" data-design-text-token="label-md">MQTT</span>
+                  <span class="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md" data-design-text-token="label-md">RTOS</span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                <strong class="text-light-on-surface">Why You Match:</strong> Your Python telemetry scripts and final-year smart-meter hardware prototype match Jazz&#39;s IoT gateway team.
+              </p>
+            </div>
+
+            <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Full-time · Hybrid</span>
+              <a href="#apply-jazz" class="inline-flex items-center gap-1.5 font-body text-label-lg text-light-primary hover:text-light-secondary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Apply Now</span>
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Job Card 4 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-5 h-full">
+            <div class="flex flex-col gap-4">
+              <header class="flex items-start justify-between gap-3">
+                <div class="flex flex-col gap-1">
+                  <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">
+                    Junior Automation &amp; Data Analyst
+                  </h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                    Systems Limited · Lahore
+                  </p>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary tabular-nums shrink-0">
+                  <span class="font-body text-label-md" data-design-text-token="label-md">77% Match</span>
+                </span>
+              </header>
+
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-label-md" data-design-text-token="label-md">Eligible</span>
+                </span>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Matched Skills</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">Python</span>
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">MATLAB</span>
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md" data-design-text-token="label-md">Excel Modeling</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Missing Skills</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md" data-design-text-token="label-md">SQL</span>
+                  <span class="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md" data-design-text-token="label-md">Power BI</span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                <strong class="text-light-on-surface">Why You Match:</strong> Solid quantitative and Python scripting background; completing a weekend SQL refresher will boost interview odds.
+              </p>
+            </div>
+
+            <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Full-time · Hybrid</span>
+              <a href="#apply-systems" class="inline-flex items-center gap-1.5 font-body text-label-lg text-light-primary hover:text-light-secondary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Apply Now</span>
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface-container-lowest border-t border-light-outline-variant mt-8">
+      <div class="max-w-6xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4">
+        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          CareerPilot AI · Transparent CV Diagnostics &amp; Verified Pakistani Job Matching
+        </span>
+        <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          Lahore · Islamabad · Karachi
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var dropzone = document.getElementById('dropzone');
+      var fileInput = document.getElementById('cv-file-input');
+      var fileNameEl = document.getElementById('selected-file-name');
+      var statusEl = document.getElementById('analyze-status');
+      var analyzeBtn = document.getElementById('analyze-btn');
+
+      if (fileInput && fileNameEl) {
+        fileInput.addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (file) {
+            fileNameEl.textContent = file.name;
+            if (statusEl) statusEl.textContent = 'File ready — click Analyze My CV to refresh diagnostics';
+          }
+        });
+      }
+
+      if (dropzone) {
+        dropzone.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          dropzone.classList.add('border-light-secondary');
+        });
+        dropzone.addEventListener('dragleave', function () {
+          dropzone.classList.remove('border-light-secondary');
+        });
+        dropzone.addEventListener('drop', function (e) {
+          e.preventDefault();
+          dropzone.classList.remove('border-light-secondary');
+          var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file && fileNameEl) {
+            fileNameEl.textContent = file.name;
+            if (statusEl) statusEl.textContent = 'File ready — click Analyze My CV to refresh diagnostics';
+          }
+        });
+      }
+
+      if (analyzeBtn && statusEl) {
+        analyzeBtn.addEventListener('click', function () {
+          statusEl.textContent = 'Analysis complete for ' + (fileNameEl ? fileNameEl.textContent : 'uploaded CV');
+          var scoreSection = document.getElementById('ats-score');
+          if (scoreSection) scoreSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

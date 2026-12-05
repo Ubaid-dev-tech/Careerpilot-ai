@@ -1,0 +1,71 @@
+export interface StructuredCV {
+  name: string;
+  city: string;
+  education: Array<{
+    degree: string;
+    institution: string;
+    year?: string;
+    cgpa?: string;
+  }>;
+  skills: string[];
+  experience_years: number;
+  projects: Array<{
+    title: string;
+    description: string;
+    technologies?: string[];
+  }>;
+  certifications: string[];
+}
+
+export interface SubScore {
+  name: string;
+  score: number;
+  status: 'Pass' | 'Warning' | 'Needs Work';
+  note: string;
+}
+
+export interface WeaknessFinding {
+  category: string;
+  title: string;
+  impact: 'High Impact' | 'Medium Impact' | 'Formatting Risk';
+  evidence: string;
+  improvement: string;
+}
+
+export interface ATSAnalysisResult {
+  overallScore: number;
+  badgeLabel: string;
+  badgeVariant: 'success' | 'warning' | 'error';
+  summary: string;
+  subScores: SubScore[];
+  weaknesses: WeaknessFinding[];
+}
+
+export interface JobRecommendation {
+  id: string | number;
+  title: string;
+  company: string;
+  city: string;
+  workMode: string;
+  matchScore: number;
+  eligibilityStatus: 'Eligible' | string;
+  isEligible: boolean;
+  matchedSkills: string[];
+  missingSkills: string[];
+  scoreBreakdown: {
+    skillOverlapScore: number;
+    experienceFitScore: number;
+    educationFitScore: number;
+    locationMatchScore: number;
+  };
+  explanation: string;
+  applyUrl?: string | null;
+}
+
+export interface UploadResponse {
+  resumeId: number | string;
+  fileName: string;
+  rawText: string;
+  structured: StructuredCV;
+  normalizedSkills: string[];
+}
