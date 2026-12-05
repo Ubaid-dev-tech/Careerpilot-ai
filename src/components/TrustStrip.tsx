@@ -6,12 +6,16 @@ import { motion } from 'framer-motion';
 const TRUSTED_INSTITUTIONS = [
   { name: 'Systems Limited', tag: 'IT & Cloud' },
   { name: 'Arbisoft', tag: 'Software' },
+  { name: 'SUPARCO', tag: 'Space & Robotics' },
   { name: 'NESPAK', tag: 'Engineering' },
   { name: 'AKUH', tag: 'Healthcare' },
+  { name: 'State Bank of Pakistan', tag: 'Central Bank' },
   { name: 'Meezan Bank', tag: 'FinTech' },
+  { name: 'NUST', tag: 'Academia & R&D' },
   { name: 'LUMS', tag: 'Academia' },
   { name: 'NCAI', tag: 'AI Research' },
   { name: 'Jazz', tag: 'Telecom' },
+  { name: 'Nestlé Pakistan', tag: 'FMCG' },
   { name: 'Descon', tag: 'EPC & Energy' },
 ] as const;
 
@@ -31,7 +35,7 @@ export default function TrustStrip() {
           </span>
           <span className="inline-flex items-center gap-1.5 font-body text-label-sm text-slate-500">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />
-            45+ Verified Role Benchmarks
+            100+ Verified Role Benchmarks
           </span>
         </div>
 
