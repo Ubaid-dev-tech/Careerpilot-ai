@@ -48,7 +48,7 @@ export default function AdminDashboard({
   initialAuthenticated: boolean;
   initialConfigured: boolean;
 }) {
-  const [configured] = useState(initialConfigured);
+  const [configured, setConfigured] = useState(initialConfigured);
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
@@ -104,6 +104,17 @@ export default function AdminDashboard({
     } finally {
       setIsLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/admin/auth', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setConfigured(Boolean(data.configured));
+        setAuthenticated(Boolean(data.authenticated));
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
