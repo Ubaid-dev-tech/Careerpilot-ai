@@ -1,21 +1,56 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import { cookies } from 'next/headers';
 
 export const ADMIN_COOKIE_NAME = 'cp_admin_session';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
+function getAdminPassword(): string {
+  if (process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.trim().length > 0) {
+    return process.env.ADMIN_PASSWORD.trim();
+  }
+
+  try {
+    const envPath = path.resolve(process.cwd(), '.env');
+    if (fs.existsSync(envPath)) {
+      const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        const eqIndex = trimmed.indexOf('=');
+        if (eqIndex === -1) continue;
+        const key = trimmed.slice(0, eqIndex).trim();
+        if (key === 'ADMIN_PASSWORD') {
+          const val = trimmed
+            .slice(eqIndex + 1)
+            .trim()
+            .replace(/^['"]|['"]$/g, '');
+          if (val.length > 0) {
+            return val;
+          }
+        }
+      }
+    }
+  } catch {
+    // Ignore file read errors in serverless/edge environments
+  }
+
+  return '';
+}
+
 export function isAdminConfigured(): boolean {
-  return Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.trim().length > 0);
+  return getAdminPassword().length > 0;
 }
 
 function getSigningSecret(): string {
-  const password = process.env.ADMIN_PASSWORD || '';
+  const password = getAdminPassword();
   return crypto.createHash('sha256').update(`careerpilot-admin:${password}`).digest('hex');
 }
 
 export function verifyAdminPassword(input: string): boolean {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || !expected.trim()) return false;
+  const expected = getAdminPassword();
+  if (!expected) return false;
 
   const expectedBuf = Buffer.from(expected, 'utf8');
   const inputBuf = Buffer.from(input, 'utf8');
