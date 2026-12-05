@@ -452,8 +452,9 @@ export default function CareerPilotDashboard() {
     for (const role of ats.recommendedRoles || []) addSector(role.sector);
     for (const job of jobs) {
       if (
-        job.eligibilityTier === 'eligible_strong' ||
-        job.eligibilityTier === 'partial_match'
+        job.matchedSkills.length > 0 &&
+        (job.eligibilityTier === 'eligible_strong' ||
+          job.eligibilityTier === 'partial_match')
       ) {
         addSector(job.sector);
       }
@@ -489,9 +490,11 @@ export default function CareerPilotDashboard() {
   }, [jobs]);
 
   const relevantTotalJobsCount = useMemo(() => {
-    if (cvRelevantSectorSet.size === 0) return jobs.length;
-    return jobs.filter((job) =>
-      cvRelevantSectorSet.has(job.sector.trim().toLowerCase())
+    return jobs.filter(
+      (job) =>
+        job.matchedSkills.length > 0 &&
+        (cvRelevantSectorSet.size === 0 ||
+          cvRelevantSectorSet.has(job.sector.trim().toLowerCase()))
     ).length;
   }, [jobs, cvRelevantSectorSet]);
 
@@ -501,8 +504,9 @@ export default function CareerPilotDashboard() {
       selectedSector === ALL_DATABASE_SECTORS
         ? true
         : selectedSector === ALL_RELEVANT_SECTORS
-        ? cvRelevantSectorSet.size === 0 ||
-          cvRelevantSectorSet.has(jobSectorLower)
+        ? job.matchedSkills.length > 0 &&
+          (cvRelevantSectorSet.size === 0 ||
+            cvRelevantSectorSet.has(jobSectorLower))
         : jobSectorLower === selectedSector.toLowerCase();
     const cityMatch =
       selectedCity === 'All Cities' ||
