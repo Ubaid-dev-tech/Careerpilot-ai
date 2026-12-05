@@ -1,12 +1,19 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import type {
   ATSAnalysisResult,
   JobRecommendation,
   StructuredCV,
-  WeaknessFinding,
 } from '@/types/careerpilot';
+import TrustStrip from '@/components/TrustStrip';
+import AnalysisLoadingState, {
+  type AnalysisStage,
+} from '@/components/AnalysisLoadingState';
+import ATSScoreSection from '@/components/ATSScoreSection';
+import WeaknessCard from '@/components/WeaknessCard';
+import JobMatchCard from '@/components/JobMatchCard';
 
 const SAMPLE_ATS: ATSAnalysisResult = {
   overallScore: 78,
@@ -219,12 +226,6 @@ const SAMPLE_JOBS: JobRecommendation[] = [
   },
 ];
 
-function getImpactIcon(impact: WeaknessFinding['impact']) {
-  if (impact === 'High Impact') return 'warning';
-  if (impact === 'Formatting Risk') return 'table_rows';
-  return 'edit_note';
-}
-
 function hasMissingKeyCVSections(cv: StructuredCV | null | undefined): boolean {
   if (!cv) return false;
   return (
@@ -238,6 +239,7 @@ function hasMissingKeyCVSections(cv: StructuredCV | null | undefined): boolean {
 export default function CareerPilotDashboard() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const scoreSectionRef = useRef<HTMLElement | null>(null);
+  const uploadSectionRef = useRef<HTMLElement | null>(null);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedFileName, setSelectedFileName] = useState<string>(
@@ -245,6 +247,7 @@ export default function CareerPilotDashboard() {
   );
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [analysisStage, setAnalysisStage] = useState<AnalysisStage>(0);
   const [statusText, setStatusText] = useState<string>(
     'Showing analysis for uploaded sample CV'
   );
@@ -258,6 +261,14 @@ export default function CareerPilotDashboard() {
   const [selectedSector, setSelectedSector] = useState<string>('All Sectors');
   const [selectedCity, setSelectedCity] = useState<string>('All Cities');
   const [showAllJobs, setShowAllJobs] = useState(false);
+
+  useEffect(() => {
+    if (!isProcessing || analysisStage !== 1) return;
+    const timer = setTimeout(() => {
+      setAnalysisStage(2);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [isProcessing, analysisStage]);
 
   const handleFileSelected = (file: File | null | undefined) => {
     if (!file) return;
@@ -303,7 +314,8 @@ export default function CareerPilotDashboard() {
 
     setErrorMsg(null);
     setIsProcessing(true);
-    setStatusText('Extracting CV text & normalizing skills with Gemini...');
+    setAnalysisStage(0);
+    setStatusText('Parsing PDF structure...');
 
     try {
       const formData = new FormData();
@@ -320,9 +332,8 @@ export default function CareerPilotDashboard() {
       }
 
       setProfile(uploadData.structured);
-      setStatusText(
-        'Computing ATS-readiness score, evidence-based weaknesses & Pakistani job matches...'
-      );
+      setAnalysisStage(1);
+      setStatusText('Auditing ATS readiness & matching Pakistani jobs...');
 
       const [analyzeRes, jobsRes] = await Promise.all([
         fetch('/api/cv/analyze', {
@@ -374,10 +385,12 @@ export default function CareerPilotDashboard() {
       if (hasMissingKeyCVSections(uploadData.structured)) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        scoreSectionRef.current?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
+        setTimeout(() => {
+          scoreSectionRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          });
+        }, 120);
       }
     } catch (err) {
       const msg =
@@ -389,8 +402,16 @@ export default function CareerPilotDashboard() {
     }
   };
 
-  const circumference = 314.16;
-  const strokeDashoffset = circumference * (1 - ats.overallScore / 100);
+  const handleUploadNewCV = () => {
+    uploadSectionRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+    setTimeout(() => {
+      fileInputRef.current?.click();
+    }, 350);
+  };
+
   const filteredJobs = jobs.filter((job) => {
     const sectorMatch =
       selectedSector === 'All Sectors' ||
@@ -407,22 +428,29 @@ export default function CareerPilotDashboard() {
   const visibleJobs = showAllJobs ? filteredJobs : filteredJobs.slice(0, 6);
   const eligibleCount = jobs.filter((j) => j.isEligible).length;
 
+  const navItems = [
+    { label: 'ATS Audit', href: '#ats-score' },
+    { label: 'Weaknesses', href: '#weaknesses' },
+    { label: 'Career Roles', href: '#career-roles' },
+    { label: 'Pakistani Jobs', href: '#jobs' },
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Top Header */}
-      <header className="bg-light-surface-container-lowest border-b border-light-outline-variant">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-          <a href="#top" className="flex items-center gap-3">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+      {/* Sticky Glassmorphism Top Navbar */}
+      <header className="sticky top-0 z-50 bg-[#F8FAFC]/80 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
+          <a href="#top" className="flex items-center gap-3 shrink-0">
             <span
-              className="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"
+              className="w-10 h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-slate-900/10"
               aria-hidden="true"
             >
               <svg
-                className="w-6 h-6"
+                className="w-5 h-5 text-[#10B981]"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
@@ -434,72 +462,73 @@ export default function CareerPilotDashboard() {
               </svg>
             </span>
             <div className="flex flex-col">
-              <span className="font-headline text-headline-sm text-light-primary">
+              <span className="font-headline text-headline-sm text-[#0F172A] leading-tight">
                 CareerPilot AI
               </span>
-              <span className="font-body text-body-sm text-light-on-surface-variant">
+              <span className="font-body text-body-sm text-slate-500">
                 Pakistan Career Intelligence
               </span>
             </div>
           </a>
 
           <nav
-            className="hidden md:flex items-center gap-6"
+            className="hidden lg:flex items-center gap-1.5 bg-white/80 border border-slate-200/90 rounded-full p-1 shadow-sm"
             aria-label="Primary sections"
           >
-            <a
-              href="#upload"
-              className="font-body text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
-            >
-              CV Upload
-            </a>
-            <a
-              href="#ats-score"
-              className="font-body text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
-            >
-              ATS Score
-            </a>
-            <a
-              href="#weaknesses"
-              className="font-body text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
-            >
-              Improvements
-            </a>
-            <a
-              href="#jobs"
-              className="font-body text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
-            >
-              Matched Jobs
-            </a>
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="px-3.5 py-1.5 rounded-full font-body text-label-md text-slate-600 hover:text-[#0F172A] hover:bg-slate-100/90 transition-colors duration-150"
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
               <span
-                className="w-2 h-2 rounded-full bg-success"
+                className="w-2 h-2 rounded-full bg-[#10B981]"
                 aria-hidden="true"
               />
               <span className="font-body text-label-md">HEC &amp; PEC Ready</span>
             </span>
+
+            {hasLiveResult && (
+              <button
+                type="button"
+                onClick={handleUploadNewCV}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F172A] text-white hover:bg-slate-800 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-sm"
+              >
+                <span
+                  className="material-symbols-outlined text-body-md text-[#10B981]"
+                  aria-hidden="true"
+                >
+                  upload_file
+                </span>
+                <span>Upload New CV</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
 
       <main
         id="top"
-        className="flex-1 max-w-6xl w-full mx-auto px-6 py-10 flex flex-col gap-12"
+        className="flex-1 max-w-6xl w-full mx-auto px-6 py-10 flex flex-col gap-10"
       >
         {hasLiveResult && hasMissingKeyCVSections(profile) && (
           <div
             role="alert"
-              className="bg-warning-container border border-warning/30 text-on-warning-container px-5 py-4 rounded-lg font-body text-body-md flex items-center gap-3"
+            className="bg-amber-50 border border-amber-200 text-amber-900 px-5 py-4 rounded-xl font-body text-body-md flex items-center gap-3 shadow-sm"
+          >
+            <span
+              className="material-symbols-outlined text-headline-sm text-amber-600 shrink-0"
+              aria-hidden="true"
             >
-              <span
-                className="material-symbols-outlined text-headline-sm text-warning shrink-0"
-                aria-hidden="true"
-              >
-                warning
-              </span>
+              warning
+            </span>
             <span>
               This document does not appear to be a standard CV — key sections are missing.
             </span>
@@ -508,36 +537,42 @@ export default function CareerPilotDashboard() {
 
         {/* 1. Hero & CV Upload Section */}
         <section
+          ref={uploadSectionRef}
           id="upload"
-          className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+          className="relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-6 md:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm"
         >
-          <div className="lg:col-span-6 flex flex-col gap-4">
-            <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+          <div
+            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#10B981]/5 blur-3xl"
+            aria-hidden="true"
+          />
+
+          <div className="lg:col-span-6 flex flex-col gap-4 relative">
+            <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200">
               <span
-                className="material-symbols-outlined text-body-md text-light-secondary"
+                className="material-symbols-outlined text-body-md text-[#10B981]"
                 aria-hidden="true"
               >
                 verified
               </span>
-              <span className="font-body text-label-md text-light-primary">
+              <span className="font-body text-label-md text-[#0F172A]">
                 Built for Pakistani Students &amp; Graduates
               </span>
             </div>
 
-            <h1 className="font-headline text-display-lg text-light-primary text-balance">
+            <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-[#0F172A] text-balance tracking-tight">
               Evidence-Based CV Analysis &amp; Pakistani Job Matching
             </h1>
 
-            <p className="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
+            <p className="font-body text-body-lg text-slate-600 text-pretty max-w-prose leading-relaxed">
               Upload your CV to receive a transparent ATS-readiness breakdown,
               line-by-line evidence of weak phrasing, and verified job matches
               across Lahore, Islamabad, and Karachi.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <div className="flex items-center gap-2 text-light-on-surface-variant">
+            <div className="flex flex-wrap items-center gap-5 pt-2">
+              <div className="flex items-center gap-2 text-slate-700">
                 <span
-                  className="material-symbols-outlined text-body-lg text-light-secondary"
+                  className="material-symbols-outlined text-body-lg text-[#10B981]"
                   aria-hidden="true"
                 >
                   check_circle
@@ -546,9 +581,9 @@ export default function CareerPilotDashboard() {
                   Quoted CV Evidence
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-light-on-surface-variant">
+              <div className="flex items-center gap-2 text-slate-700">
                 <span
-                  className="material-symbols-outlined text-body-lg text-light-secondary"
+                  className="material-symbols-outlined text-body-lg text-[#10B981]"
                   aria-hidden="true"
                 >
                   check_circle
@@ -560,7 +595,7 @@ export default function CareerPilotDashboard() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 flex flex-col gap-4">
+          <div className="lg:col-span-6 flex flex-col gap-4 relative">
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -575,13 +610,13 @@ export default function CareerPilotDashboard() {
               }}
               className={`border-2 border-dashed ${
                 isDragging
-                  ? 'border-light-secondary'
-                  : 'border-light-outline-variant hover:border-light-secondary'
-              } bg-light-surface-container-low rounded-lg p-6 flex flex-col items-center text-center gap-4 transition-colors duration-state-change`}
+                  ? 'border-[#10B981] bg-emerald-50/40'
+                  : 'border-slate-300 hover:border-[#10B981] bg-[#F8FAFC]'
+              } rounded-xl p-6 flex flex-col items-center text-center gap-4 transition-colors duration-150`}
             >
-              <div className="w-12 h-12 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-primary">
+              <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-[#0F172A]">
                 <span
-                  className="material-symbols-outlined text-headline-md"
+                  className="material-symbols-outlined text-headline-md text-[#10B981]"
                   aria-hidden="true"
                 >
                   upload_file
@@ -589,20 +624,20 @@ export default function CareerPilotDashboard() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <p className="font-headline text-headline-sm text-light-on-surface">
+                <p className="font-headline text-headline-sm text-[#0F172A]">
                   Drag and drop your CV here
                 </p>
-                <p className="font-body text-body-md text-light-on-surface-variant">
+                <p className="font-body text-body-md text-slate-500">
                   Accepts PDF and DOCX files up to 5 MB
                 </p>
               </div>
 
               <label
                 htmlFor="cv-file-input"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-[#0F172A] hover:border-[#10B981] hover:bg-slate-50 cursor-pointer transition-colors duration-150 shadow-sm"
               >
                 <span
-                  className="material-symbols-outlined text-body-lg"
+                  className="material-symbols-outlined text-body-lg text-[#0F172A]"
                   aria-hidden="true"
                 >
                   folder_open
@@ -620,19 +655,19 @@ export default function CareerPilotDashboard() {
                 />
               </label>
 
-              <div className="w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-4 py-2.5 flex items-center justify-between gap-3">
+              <div className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className="material-symbols-outlined text-body-lg text-light-secondary shrink-0"
+                    className="material-symbols-outlined text-body-lg text-[#10B981] shrink-0"
                     aria-hidden="true"
                   >
                     description
                   </span>
-                  <span className="font-mono text-mono-sm text-light-on-surface truncate">
+                  <span className="font-mono text-mono-sm text-[#0F172A] truncate">
                     {selectedFileName}
                   </span>
                 </div>
-                <span className="font-body text-label-md text-on-success-container bg-success-container px-2.5 py-0.5 rounded-full shrink-0">
+                <span className="font-body text-label-md text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full shrink-0">
                   {isProcessing
                     ? 'Analyzing'
                     : selectedFile
@@ -645,10 +680,10 @@ export default function CareerPilotDashboard() {
             {validationNotice && (
               <div
                 role="status"
-                className="bg-warning-container text-on-warning-container px-4 py-3 rounded-md font-body text-body-md flex items-center gap-2"
+                className="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-lg font-body text-body-md flex items-center gap-2"
               >
                 <span
-                  className="material-symbols-outlined text-body-lg shrink-0"
+                  className="material-symbols-outlined text-body-lg text-amber-600 shrink-0"
                   aria-hidden="true"
                 >
                   info
@@ -660,10 +695,10 @@ export default function CareerPilotDashboard() {
             {errorMsg && (
               <div
                 role="alert"
-                className="bg-light-error-container text-light-on-error-container px-4 py-3 rounded-md font-body text-body-md flex items-center gap-2"
+                className="bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-lg font-body text-body-md flex items-center gap-2"
               >
                 <span
-                  className="material-symbols-outlined text-body-lg shrink-0"
+                  className="material-symbols-outlined text-body-lg text-rose-600 shrink-0"
                   aria-hidden="true"
                 >
                   error
@@ -673,17 +708,17 @@ export default function CareerPilotDashboard() {
             )}
 
             <div className="flex items-center justify-between gap-4">
-              <span className="font-body text-body-sm text-light-on-surface-variant">
+              <span className="font-body text-body-sm text-slate-500">
                 {statusText}
               </span>
               <button
                 type="button"
                 disabled={isProcessing}
                 onClick={handleAnalyze}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change ease-state-change cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] transition-colors duration-150 cursor-pointer shrink-0 shadow-sm"
               >
                 <span
-                  className="material-symbols-outlined text-body-lg"
+                  className="material-symbols-outlined text-body-lg text-[#10B981]"
                   aria-hidden="true"
                 >
                   {isProcessing ? 'hourglass_top' : 'auto_awesome'}
@@ -696,622 +731,308 @@ export default function CareerPilotDashboard() {
           </div>
         </section>
 
-        {/* Extracted Profile Summary Strip (shown after real CV upload) */}
-        {hasLiveResult && profile && (
-          <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-col gap-0.5">
-                <span className="font-body text-label-md text-light-on-surface-variant">
-                  Extracted Candidate Profile (Saved to Neon)
-                </span>
-                <h2 className="font-headline text-headline-sm text-light-primary">
-                  {profile.name}
-                  {profile.city ? ` · ${profile.city}` : ''}
-                  {` · ${profile.experience_years} yr${profile.experience_years === 1 ? '' : 's'} experience`}
-                </h2>
-              </div>
-              {profile.certifications.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {profile.certifications.map((cert, i) => (
-                    <span
-                      key={i}
-                      className="px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-body text-label-md text-light-primary"
-                    >
-                      {cert}
+        {/* Pakistani Employer & Institution Trust Strip */}
+        <TrustStrip />
+
+        {/* Multi-step Skeleton Loading State during CV Analysis */}
+        <AnimatePresence mode="wait">
+          {isProcessing && (
+            <AnalysisLoadingState
+              key="loading-skeleton"
+              stage={analysisStage}
+              fileName={selectedFileName}
+            />
+          )}
+        </AnimatePresence>
+
+        {!isProcessing && (
+          <>
+            {/* Extracted Profile Summary Strip (shown after real CV upload) */}
+            {hasLiveResult && profile && (
+              <section className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col gap-4 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-body text-label-md text-slate-500">
+                      Extracted Candidate Profile (Saved to Neon)
                     </span>
+                    <h2 className="font-headline text-headline-sm text-[#0F172A]">
+                      {profile.name}
+                      {profile.city ? ` · ${profile.city}` : ''}
+                      {` · ${profile.experience_years} yr${
+                        profile.experience_years === 1 ? '' : 's'
+                      } experience`}
+                    </h2>
+                  </div>
+                  {profile.certifications.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {profile.certifications.map((cert, i) => (
+                        <span
+                          key={i}
+                          className="px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 font-body text-label-md text-[#0F172A]"
+                        >
+                          {cert}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {profile.skills.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-body text-label-md text-slate-500 mr-1">
+                      Normalized Skills:
+                    </span>
+                    {profile.skills.map((skill, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 font-body text-label-md text-[#0F172A]"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* 2. ATS-Readiness Score Card */}
+            <ATSScoreSection ats={ats} sectionRef={scoreSectionRef} />
+
+            {/* 3. CV Weaknesses & Improvements Panel */}
+            <section id="weaknesses" className="flex flex-col gap-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-1">
+                  <h2 className="font-headline text-headline-lg text-[#0F172A]">
+                    CV Weaknesses &amp; Improvements
+                  </h2>
+                  <p className="font-body text-body-md text-slate-600">
+                    Exact issues detected in your uploaded CV, paired with quoted
+                    evidence and actionable fixes.
+                  </p>
+                </div>
+                <span className="font-body text-label-md text-[#0F172A] bg-white border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shadow-sm">
+                  {ats.weaknesses.length} Finding
+                  {ats.weaknesses.length === 1 ? '' : 's'} Prioritized
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5">
+                {ats.weaknesses.map((w, idx) => (
+                  <WeaknessCard key={`${w.title}-${idx}`} weakness={w} />
+                ))}
+              </div>
+            </section>
+
+            {/* 3.5 Recommended Career Roles & Paths Based on Your CV */}
+            {ats.recommendedRoles && ats.recommendedRoles.length > 0 && (
+              <section id="career-roles" className="flex flex-col gap-6">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div className="flex flex-col gap-1">
+                    <h2 className="font-headline text-headline-lg text-[#0F172A]">
+                      Recommended Career Roles &amp; Paths Based on Your CV
+                    </h2>
+                    <p className="font-body text-body-md text-slate-600">
+                      Specific job titles grounded strictly in your verified education,
+                      skills, and projects.
+                    </p>
+                  </div>
+                  <span className="font-body text-label-md text-[#0F172A] bg-white border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shadow-sm">
+                    {ats.recommendedRoles.length} Career Paths
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+                  {ats.recommendedRoles.map((role, idx) => (
+                    <motion.article
+                      key={`${role.roleTitle}-${idx}`}
+                      whileHover={{ y: -3 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="bg-white border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-6 flex flex-col justify-between gap-4 h-full shadow-sm hover:shadow-md transition-colors duration-200"
+                    >
+                      <div className="flex flex-col gap-3">
+                        <header className="flex items-start justify-between gap-3">
+                          <div className="flex flex-col gap-1">
+                            <span className="font-body text-label-md text-[#10B981]">
+                              {role.sector}
+                            </span>
+                            <h3 className="font-headline text-headline-sm text-[#0F172A]">
+                              {role.roleTitle}
+                            </h3>
+                          </div>
+                          <span
+                            className={`inline-flex items-center px-2.5 py-1 rounded-full font-body text-label-md whitespace-nowrap shrink-0 border ${
+                              role.fitLevel === 'Strong Fit'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-amber-50 text-amber-800 border-amber-200'
+                            }`}
+                          >
+                            {role.fitLevel}
+                          </span>
+                        </header>
+
+                        <div className="bg-[#F8FAFC] border border-slate-200 rounded-lg p-3.5 flex flex-col gap-1">
+                          <span className="font-body text-label-md text-slate-500">
+                            Why You Qualify (Evidence from CV)
+                          </span>
+                          <p className="font-body text-body-sm text-[#0F172A] leading-relaxed">
+                            {role.whyYouQualify}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                        <span className="font-body text-label-md text-slate-500">
+                          1 Skill to Unlock Next:
+                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-[#0F172A] text-white font-body text-label-md">
+                          {role.nextSkillToUnlock}
+                        </span>
+                      </div>
+                    </motion.article>
                   ))}
                 </div>
-              )}
-            </div>
-            {profile.skills.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-body text-label-md text-light-on-surface-variant mr-1">
-                  Normalized Skills:
-                </span>
-                {profile.skills.map((skill, idx) => (
-                  <span
-                    key={idx}
-                    className="px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-body text-label-md text-light-on-surface"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
+              </section>
             )}
-          </section>
-        )}
 
-        {/* 2. ATS-Readiness Score Card */}
-        <section
-          ref={scoreSectionRef}
-          id="ats-score"
-          className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col gap-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-light-outline-variant pb-5">
-            <div className="flex flex-col gap-1">
-              <h2 className="font-headline text-headline-md text-light-primary">
-                CareerPilot Transparent ATS-Readiness Assessment
-              </h2>
-              <p className="font-body text-body-md text-light-on-surface-variant">
-                Weighted audit across parsing safety, structure, readability,
-                and Pakistani industry keywords
-              </p>
-            </div>
-            <span
-              role="status"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ${
-                ats.badgeVariant === 'success'
-                  ? 'bg-success-container text-on-success-container'
-                  : ats.badgeVariant === 'warning'
-                  ? 'bg-warning-container text-on-warning-container'
-                  : 'bg-light-error-container text-light-on-error-container'
-              }`}
-            >
-              <span
-                className="material-symbols-outlined text-body-md"
-                aria-hidden="true"
-              >
-                {ats.badgeVariant === 'success' ? 'check_circle' : 'warning'}
-              </span>
-              <span className="font-body text-label-md">{ats.badgeLabel}</span>
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Circular Score */}
-            <div className="lg:col-span-4 flex flex-col items-center justify-center gap-3 p-6 bg-light-surface-container-low rounded-md border border-light-outline-variant">
-              <div className="relative w-40 h-40 flex items-center justify-center">
-                <svg
-                  className="w-40 h-40 -rotate-90"
-                  viewBox="0 0 120 120"
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    fill="none"
-                    className="stroke-light-surface-variant"
-                    strokeWidth="10"
-                  />
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    fill="none"
-                    className={
-                      ats.overallScore >= 65
-                        ? 'stroke-light-secondary'
-                        : 'stroke-warning'
-                    }
-                    strokeWidth="10"
-                    strokeLinecap="round"
-                    strokeDasharray={circumference}
-                    strokeDashoffset={strokeDashoffset}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-headline text-display-lg text-light-primary tabular-nums">
-                    {ats.overallScore}
-                  </span>
-                  <span className="font-body text-label-md text-light-on-surface-variant tabular-nums">
-                    out of 100
-                  </span>
-                </div>
-              </div>
-              <p className="font-body text-body-sm text-light-on-surface-variant text-center">
-                {ats.summary}
-              </p>
-            </div>
-
-            {/* 4 Sub-score Bars */}
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {ats.subScores.map((sub) => {
-                const isPass = sub.status === 'Pass';
-                return (
-                  <div
-                    key={sub.name}
-                    className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-5 flex flex-col gap-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-headline text-headline-sm text-light-on-surface">
-                        {sub.name}
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${
-                          isPass
-                            ? 'bg-success-container text-on-success-container'
-                            : 'bg-warning-container text-on-warning-container'
-                        }`}
-                      >
-                        <span
-                          className="material-symbols-outlined text-body-sm"
-                          aria-hidden="true"
-                        >
-                          {isPass ? 'check_circle' : 'warning'}
-                        </span>
-                        <span className="font-body text-label-md">
-                          {sub.status}
-                        </span>
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            isPass ? 'bg-light-secondary' : 'bg-warning'
-                          }`}
-                          style={{ width: `${sub.score}%` }}
-                        />
-                      </div>
-                      <span
-                        className={`font-body text-label-lg tabular-nums ${
-                          isPass ? 'text-light-primary' : 'text-warning'
-                        }`}
-                      >
-                        {sub.score}%
-                      </span>
-                    </div>
-                    <p className="font-body text-body-sm text-light-on-surface-variant">
-                      {sub.note}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* 3. CV Weaknesses & Improvements Panel */}
-        <section id="weaknesses" className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <h2 className="font-headline text-headline-lg text-light-primary">
-                CV Weaknesses &amp; Improvements
-              </h2>
-              <p className="font-body text-body-md text-light-on-surface-variant">
-                Exact issues detected in your uploaded CV, paired with quoted
-                evidence and actionable fixes.
-              </p>
-            </div>
-            <span className="font-body text-label-md text-light-on-surface-variant bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 rounded-full tabular-nums">
-              {ats.weaknesses.length} Finding
-              {ats.weaknesses.length === 1 ? '' : 's'} Prioritized
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5">
-            {ats.weaknesses.map((w, idx) => (
-              <article
-                key={idx}
-                className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col gap-4"
-              >
-                <header className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md whitespace-nowrap">
-                      {w.category}
-                    </span>
-                    <h3 className="font-headline text-headline-sm text-light-on-surface">
-                      {w.title}
-                    </h3>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container whitespace-nowrap">
-                    <span
-                      className="material-symbols-outlined text-body-md"
-                      aria-hidden="true"
-                    >
-                      {getImpactIcon(w.impact)}
-                    </span>
-                    <span className="font-body text-label-md">{w.impact}</span>
-                  </span>
-                </header>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-4 flex flex-col gap-1.5">
-                    <span className="font-body text-label-md text-light-on-surface-variant">
-                      Evidence Quoted from CV
-                    </span>
-                    <p className="font-mono text-mono-sm text-light-on-surface">
-                      {w.evidence}
-                    </p>
-                  </div>
-
-                  <div className="bg-success-container rounded-md p-4 flex flex-col gap-1.5">
-                    <span className="font-body text-label-md text-on-success-container">
-                      Actionable Improvement Tip
-                    </span>
-                    <p className="font-body text-body-md text-on-success-container">
-                      {w.improvement}
-                    </p>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* 3.5 Recommended Career Roles & Paths Based on Your CV */}
-        {ats.recommendedRoles && ats.recommendedRoles.length > 0 && (
-          <section id="career-roles" className="flex flex-col gap-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="flex flex-col gap-1">
-                <h2 className="font-headline text-headline-lg text-light-primary">
-                  Recommended Career Roles &amp; Paths Based on Your CV
-                </h2>
-                <p className="font-body text-body-md text-light-on-surface-variant">
-                  Specific job titles grounded strictly in your verified education,
-                  skills, and projects.
-                </p>
-              </div>
-              <span className="font-body text-label-md text-light-primary bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 rounded-full tabular-nums">
-                {ats.recommendedRoles.length} Career Paths
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-              {ats.recommendedRoles.map((role, idx) => (
-                <article
-                  key={`${role.roleTitle}-${idx}`}
-                  className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4 h-full"
-                >
-                  <div className="flex flex-col gap-3">
-                    <header className="flex items-start justify-between gap-3">
-                      <div className="flex flex-col gap-1">
-                        <span className="font-body text-label-md text-light-secondary">
-                          {role.sector}
-                        </span>
-                        <h3 className="font-headline text-headline-sm text-light-on-surface">
-                          {role.roleTitle}
-                        </h3>
-                      </div>
-                      <span
-                        className={`inline-flex items-center px-2.5 py-1 rounded-full font-body text-label-md whitespace-nowrap shrink-0 ${
-                          role.fitLevel === 'Strong Fit'
-                            ? 'bg-success-container text-on-success-container'
-                            : 'bg-warning-container text-on-warning-container'
-                        }`}
-                      >
-                        {role.fitLevel}
-                      </span>
-                    </header>
-
-                    <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3.5 flex flex-col gap-1">
-                      <span className="font-body text-label-md text-light-on-surface-variant">
-                        Why You Qualify (Evidence from CV)
-                      </span>
-                      <p className="font-body text-body-sm text-light-on-surface">
-                        {role.whyYouQualify}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
-                    <span className="font-body text-label-md text-light-on-surface-variant">
-                      1 Skill to Unlock Next:
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md">
-                      {role.nextSkillToUnlock}
-                    </span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* 4. Pakistani Job Recommendations Grid */}
-        <section id="jobs" className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <h2 className="font-headline text-headline-lg text-light-primary">
-                Pakistani Job Recommendations
-              </h2>
-              <p className="font-body text-body-md text-light-on-surface-variant">
-                Matched against live roles across 14 sectors in Lahore, Islamabad,
-                Karachi, Faisalabad, Peshawar, and Remote with transparent skill and
-                licensing checks.
-              </p>
-            </div>
-            <span className="font-body text-label-md text-light-primary bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 rounded-full tabular-nums">
-              {eligibleCount} Eligible / {jobs.length} Total Roles
-            </span>
-          </div>
-
-          {/* Sector & City Filters */}
-          <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <span className="font-body text-label-md text-light-on-surface-variant">
-                Filter by Sector
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {SECTOR_FILTERS.map((sector) => {
-                  const isActive = selectedSector === sector;
-                  return (
-                    <button
-                      key={sector}
-                      type="button"
-                      onClick={() => {
-                        setSelectedSector(sector);
-                        setShowAllJobs(false);
-                      }}
-                      className={`px-3 py-1.5 rounded-full font-body text-label-md transition-colors duration-state-change cursor-pointer border ${
-                        isActive
-                          ? 'bg-light-primary text-light-on-primary border-light-primary'
-                          : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-light-secondary'
-                      }`}
-                    >
-                      {sector}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-light-outline-variant">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-body text-label-md text-light-on-surface-variant mr-1">
-                  City:
-                </span>
-                {CITY_FILTERS.map((city) => {
-                  const isActive = selectedCity === city;
-                  return (
-                    <button
-                      key={city}
-                      type="button"
-                      onClick={() => {
-                        setSelectedCity(city);
-                        setShowAllJobs(false);
-                      }}
-                      className={`px-3 py-1 rounded-full font-body text-label-md transition-colors duration-state-change cursor-pointer border ${
-                        isActive
-                          ? 'bg-light-secondary text-light-on-secondary border-light-secondary'
-                          : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-light-secondary'
-                      }`}
-                    >
-                      {city}
-                    </button>
-                  );
-                })}
-              </div>
-              <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-                Showing {visibleJobs.length} of {filteredJobs.length} matching jobs
-              </span>
-            </div>
-          </div>
-
-          {filteredJobs.length === 0 ? (
-            <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 text-center flex flex-col items-center gap-3">
-              <p className="font-body text-body-md text-light-on-surface-variant">
-                No jobs match the selected sector and city filters.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedSector('All Sectors');
-                  setSelectedCity('All Cities');
-                }}
-                className="px-4 py-2 rounded bg-light-primary text-light-on-primary font-body text-label-md cursor-pointer"
-              >
-                Reset Filters
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-                {visibleJobs.map((job) => (
-              <article
-                key={job.id}
-                className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-5 h-full"
-              >
-                <div className="flex flex-col gap-4">
-                  <header className="flex items-start justify-between gap-3">
-                    <div className="flex flex-col gap-1">
-                      <h3 className="font-headline text-headline-sm text-light-on-surface">
-                        {job.title}
-                      </h3>
-                      <p className="font-body text-body-md text-light-on-surface-variant">
-                        {job.company} · {job.city}
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-light-primary text-light-on-primary tabular-nums shrink-0">
-                      <span className="font-body text-label-md">
-                        {job.matchScore}% Match
-                      </span>
-                    </span>
-                  </header>
-
-                  <div>
-                    {job.eligibilityTier === 'eligible_strong' ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
-                        <span
-                          className="material-symbols-outlined text-body-md"
-                          aria-hidden="true"
-                        >
-                          check_circle
-                        </span>
-                        <span className="font-body text-label-md">
-                          {job.eligibilityStatus}
-                        </span>
-                      </span>
-                    ) : job.eligibilityTier === 'partial_match' ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800">
-                        <span
-                          className="material-symbols-outlined text-body-md"
-                          aria-hidden="true"
-                        >
-                          tune
-                        </span>
-                        <span className="font-body text-label-md">
-                          {job.eligibilityStatus}
-                        </span>
-                      </span>
-                    ) : job.eligibilityTier === 'missing_license' ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container">
-                        <span
-                          className="material-symbols-outlined text-body-md"
-                          aria-hidden="true"
-                        >
-                          warning
-                        </span>
-                        <span className="font-body text-label-md">
-                          {job.eligibilityStatus}
-                        </span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant">
-                        <span
-                          className="material-symbols-outlined text-body-md"
-                          aria-hidden="true"
-                        >
-                          info
-                        </span>
-                        <span className="font-body text-label-md">
-                          {job.eligibilityStatus}
-                        </span>
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <span className="font-body text-label-md text-light-on-surface-variant">
-                      Matched Skills
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {job.matchedSkills.length > 0 ? (
-                        job.matchedSkills.map((skill) => (
-                          <span
-                            key={skill}
-                            className="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-body text-label-md"
-                          >
-                            {skill}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="font-body text-body-sm text-light-on-surface-variant">
-                          None detected
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <span className="font-body text-label-md text-light-on-surface-variant">
-                      Missing Skills
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {job.missingSkills.length > 0 ? (
-                        job.missingSkills.map((skill) => (
-                          <span
-                            key={skill}
-                            className="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md"
-                          >
-                            {skill}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="font-body text-body-sm text-on-success-container">
-                          All required skills matched
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <p className="font-body text-body-md text-light-on-surface-variant">
-                    <strong className="text-light-on-surface">
-                      Why You Match:
-                    </strong>{' '}
-                    {job.explanation}
+            {/* 4. Pakistani Job Recommendations Grid */}
+            <section id="jobs" className="flex flex-col gap-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-1">
+                  <h2 className="font-headline text-headline-lg text-[#0F172A]">
+                    Pakistani Job Recommendations
+                  </h2>
+                  <p className="font-body text-body-md text-slate-600">
+                    Matched against live roles across 14 sectors in Lahore, Islamabad,
+                    Karachi, Faisalabad, Peshawar, and Remote with transparent skill and
+                    licensing checks.
                   </p>
+                </div>
+                <span className="font-body text-label-md text-[#0F172A] bg-white border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shadow-sm">
+                  {eligibleCount} Eligible / {jobs.length} Total Roles
+                </span>
+              </div>
 
-                  <div className="font-body text-body-sm text-light-on-surface-variant bg-light-surface-container-low rounded px-3 py-2 tabular-nums">
-                    Score Breakdown: Skills {job.scoreBreakdown.skillOverlapScore}/55 · Exp{' '}
-                    {job.scoreBreakdown.experienceFitScore}/15 · Edu{' '}
-                    {job.scoreBreakdown.educationFitScore}/15 · Location{' '}
-                    {job.scoreBreakdown.locationMatchScore}/15
+              {/* Sector & City Filters */}
+              <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col gap-4 shadow-sm">
+                <div className="flex flex-col gap-2">
+                  <span className="font-body text-label-md text-slate-500">
+                    Filter by Sector
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {SECTOR_FILTERS.map((sector) => {
+                      const isActive = selectedSector === sector;
+                      return (
+                        <button
+                          key={sector}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSector(sector);
+                            setShowAllJobs(false);
+                          }}
+                          className={`px-3 py-1.5 rounded-full font-body text-label-md transition-colors duration-150 cursor-pointer border ${
+                            isActive
+                              ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                              : 'bg-[#F8FAFC] text-[#0F172A] border-slate-200 hover:border-[#10B981]'
+                          }`}
+                        >
+                          {sector}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <footer className="pt-4 border-t border-light-outline-variant flex items-center justify-between">
-                  <span className="font-body text-body-sm text-light-on-surface-variant">
-                    {job.workMode}
-                  </span>
-                  <a
-                    href={job.applyUrl || '#jobs'}
-                    target={job.applyUrl && job.applyUrl.startsWith('http') ? '_blank' : undefined}
-                    rel={
-                      job.applyUrl && job.applyUrl.startsWith('http')
-                        ? 'noopener noreferrer'
-                        : undefined
-                    }
-                    className="inline-flex items-center gap-1.5 font-body text-label-lg text-light-primary hover:text-light-secondary transition-colors duration-state-change"
-                  >
-                    <span>Apply Now</span>
-                    <span
-                      className="material-symbols-outlined text-body-lg"
-                      aria-hidden="true"
-                    >
-                      arrow_forward
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-body text-label-md text-slate-500 mr-1">
+                      City:
                     </span>
-                  </a>
-                </footer>
-              </article>
-                ))}
+                    {CITY_FILTERS.map((city) => {
+                      const isActive = selectedCity === city;
+                      return (
+                        <button
+                          key={city}
+                          type="button"
+                          onClick={() => {
+                            setSelectedCity(city);
+                            setShowAllJobs(false);
+                          }}
+                          className={`px-3 py-1 rounded-full font-body text-label-md transition-colors duration-150 cursor-pointer border ${
+                            isActive
+                              ? 'bg-[#10B981] text-white border-[#10B981]'
+                              : 'bg-[#F8FAFC] text-[#0F172A] border-slate-200 hover:border-[#10B981]'
+                          }`}
+                        >
+                          {city}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <span className="font-body text-body-sm text-slate-500 tabular-nums">
+                    Showing {visibleJobs.length} of {filteredJobs.length} matching jobs
+                  </span>
+                </div>
               </div>
 
-              {filteredJobs.length > 6 && (
-                <div className="flex justify-center pt-2">
+              {filteredJobs.length === 0 ? (
+                <div className="bg-white border border-slate-200 rounded-xl p-8 text-center flex flex-col items-center gap-3 shadow-sm">
+                  <p className="font-body text-body-md text-slate-600">
+                    No jobs match the selected sector and city filters.
+                  </p>
                   <button
                     type="button"
-                    onClick={() => setShowAllJobs((prev) => !prev)}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change font-body text-label-lg cursor-pointer"
+                    onClick={() => {
+                      setSelectedSector('All Sectors');
+                      setSelectedCity('All Cities');
+                    }}
+                    className="px-4 py-2 rounded-lg bg-[#0F172A] text-white font-body text-label-md cursor-pointer hover:bg-slate-800 transition-colors"
                   >
-                    <span>
-                      {showAllJobs
-                        ? 'Show Top 6 Jobs'
-                        : `Show All Matching Jobs (${filteredJobs.length})`}
-                    </span>
-                    <span
-                      className="material-symbols-outlined text-body-lg"
-                      aria-hidden="true"
-                    >
-                      {showAllJobs ? 'expand_less' : 'expand_more'}
-                    </span>
+                    Reset Filters
                   </button>
                 </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                    {visibleJobs.map((job) => (
+                      <JobMatchCard key={job.id} job={job} />
+                    ))}
+                  </div>
+
+                  {filteredJobs.length > 6 && (
+                    <div className="flex justify-center pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowAllJobs((prev) => !prev)}
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 transition-colors duration-150 font-body text-label-lg cursor-pointer shadow-sm"
+                      >
+                        <span>
+                          {showAllJobs
+                            ? 'Show Top 6 Jobs'
+                            : `Show All Matching Jobs (${filteredJobs.length})`}
+                        </span>
+                        <span
+                          className="material-symbols-outlined text-body-lg"
+                          aria-hidden="true"
+                        >
+                          {showAllJobs ? 'expand_less' : 'expand_more'}
+                        </span>
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
-            </>
-          )}
-        </section>
+            </section>
+          </>
+        )}
       </main>
 
       {/* Footer */}
-      <footer className="bg-light-surface-container-lowest border-t border-light-outline-variant mt-8">
+      <footer className="bg-white border-t border-slate-200 mt-8">
         <div className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4">
-          <span className="font-body text-body-sm text-light-on-surface-variant">
+          <span className="font-body text-body-sm text-slate-500">
             CareerPilot AI · Transparent CV Diagnostics &amp; Verified Pakistani
             Job Matching
           </span>
-          <span className="font-body text-body-sm text-light-on-surface-variant">
+          <span className="font-body text-body-sm text-slate-500">
             Lahore · Islamabad · Karachi
           </span>
         </div>
