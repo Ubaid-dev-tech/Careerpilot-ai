@@ -32,6 +32,14 @@ export interface WeaknessFinding {
   improvement: string;
 }
 
+export interface CareerRoleRecommendation {
+  roleTitle: string;
+  sector: string;
+  fitLevel: 'Strong Fit' | 'Emerging Fit';
+  whyYouQualify: string;
+  nextSkillToUnlock: string;
+}
+
 export interface ATSAnalysisResult {
   overallScore: number;
   badgeLabel: string;
@@ -39,12 +47,14 @@ export interface ATSAnalysisResult {
   summary: string;
   subScores: SubScore[];
   weaknesses: WeaknessFinding[];
+  recommendedRoles?: CareerRoleRecommendation[];
 }
 
 export interface JobRecommendation {
   id: string | number;
   title: string;
   company: string;
+  sector: string;
   city: string;
   workMode: string;
   matchScore: number;

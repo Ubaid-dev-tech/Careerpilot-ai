@@ -69,13 +69,67 @@ const SAMPLE_ATS: ATSAnalysisResult = {
         'Replace the 2-column table with comma-separated single-line categories (e.g., "Simulation & Power: MATLAB, Simulink, ETAP") for 100% ATS parsing accuracy.',
     },
   ],
+  recommendedRoles: [
+    {
+      roleTitle: 'Graduate Power Systems Engineer',
+      sector: 'Energy, Oil & Gas',
+      fitLevel: 'Strong Fit',
+      whyYouQualify:
+        'Backed by your 132kV substation internship, ETAP load-flow simulation, and BE Electrical Engineering degree.',
+      nextSkillToUnlock: 'SCADA HMI',
+    },
+    {
+      roleTitle: 'Junior Grid & Protection Engineer',
+      sector: 'Engineering',
+      fitLevel: 'Strong Fit',
+      whyYouQualify:
+        'Directly supported by your Simulink relay protection coursework and AutoCAD drafting experience.',
+      nextSkillToUnlock: 'PSS/E',
+    },
+    {
+      roleTitle: 'Associate Embedded Systems Engineer',
+      sector: 'IT & Software',
+      fitLevel: 'Emerging Fit',
+      whyYouQualify:
+        'Your Python telemetry scripts and smart-meter hardware prototype translate well to IoT device engineering.',
+      nextSkillToUnlock: 'RTOS / MQTT',
+    },
+  ],
 };
+
+const SECTOR_FILTERS = [
+  'All Sectors',
+  'IT & Software',
+  'Robotics, AI & Data',
+  'Engineering',
+  'Energy, Oil & Gas',
+  'Medical & Healthcare',
+  'Banking & FinTech',
+  'Telecom & Cyber Security',
+  'Academia & Research',
+  'E-Commerce & Logistics',
+  'Textile, FMCG & Manufacturing',
+  'Media, Design & Marketing',
+  'Law & Public Policy',
+  'Agriculture & AgriTech',
+  'Government & Public Sector',
+] as const;
+
+const CITY_FILTERS = [
+  'All Cities',
+  'Lahore',
+  'Islamabad',
+  'Karachi',
+  'Faisalabad',
+  'Remote',
+] as const;
 
 const SAMPLE_JOBS: JobRecommendation[] = [
   {
     id: 'sample-1',
     title: 'Graduate Trainee Engineer — Power Systems',
     company: 'Engro Energy Limited',
+    sector: 'Energy, Oil & Gas',
     city: 'Karachi',
     workMode: 'Full-time · On-site',
     matchScore: 92,
@@ -97,6 +151,7 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     id: 'sample-2',
     title: 'Junior Electrical Engineer — Grid Design',
     company: 'NESPAK',
+    sector: 'Engineering',
     city: 'Lahore',
     workMode: 'Full-time · On-site',
     matchScore: 86,
@@ -118,6 +173,7 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     id: 'sample-3',
     title: 'Associate Embedded Systems Engineer',
     company: 'Jazz Pakistan (Digital Labs)',
+    sector: 'Telecom & Cyber Security',
     city: 'Islamabad',
     workMode: 'Full-time · Hybrid',
     matchScore: 81,
@@ -139,6 +195,7 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     id: 'sample-4',
     title: 'Junior Automation & Data Analyst',
     company: 'Systems Limited',
+    sector: 'IT & Software',
     city: 'Lahore',
     workMode: 'Full-time · Hybrid',
     matchScore: 77,
@@ -193,6 +250,9 @@ export default function CareerPilotDashboard() {
   const [ats, setAts] = useState<ATSAnalysisResult>(SAMPLE_ATS);
   const [jobs, setJobs] = useState<JobRecommendation[]>(SAMPLE_JOBS);
   const [hasLiveResult, setHasLiveResult] = useState(false);
+  const [selectedSector, setSelectedSector] = useState<string>('All Sectors');
+  const [selectedCity, setSelectedCity] = useState<string>('All Cities');
+  const [showAllJobs, setShowAllJobs] = useState(false);
 
   const handleFileSelected = (file: File | null | undefined) => {
     if (!file) return;
@@ -269,8 +329,12 @@ export default function CareerPilotDashboard() {
         summary: analyzeData.summary,
         subScores: analyzeData.subScores,
         weaknesses: analyzeData.weaknesses,
+        recommendedRoles: analyzeData.recommendedRoles || [],
       });
       setJobs(jobsData.recommendations || []);
+      setSelectedSector('All Sectors');
+      setSelectedCity('All Cities');
+      setShowAllJobs(false);
       setHasLiveResult(true);
       setStatusText(`Analysis complete for ${uploadData.fileName}`);
 
@@ -294,6 +358,20 @@ export default function CareerPilotDashboard() {
 
   const circumference = 314.16;
   const strokeDashoffset = circumference * (1 - ats.overallScore / 100);
+  const filteredJobs = jobs.filter((job) => {
+    const sectorMatch =
+      selectedSector === 'All Sectors' ||
+      job.sector.toLowerCase() === selectedSector.toLowerCase();
+    const cityMatch =
+      selectedCity === 'All Cities' ||
+      (selectedCity === 'Remote'
+        ? job.workMode.toLowerCase().includes('remote') ||
+          job.city.toLowerCase().includes('remote')
+        : job.city.toLowerCase().includes(selectedCity.toLowerCase()));
+    return sectorMatch && cityMatch;
+  });
+
+  const visibleJobs = showAllJobs ? filteredJobs : filteredJobs.slice(0, 6);
   const eligibleCount = jobs.filter((j) => j.isEligible).length;
 
   return (
@@ -824,6 +902,75 @@ export default function CareerPilotDashboard() {
           </div>
         </section>
 
+        {/* 3.5 Recommended Career Roles & Paths Based on Your CV */}
+        {ats.recommendedRoles && ats.recommendedRoles.length > 0 && (
+          <section id="career-roles" className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <h2 className="font-headline text-headline-lg text-light-primary">
+                  Recommended Career Roles &amp; Paths Based on Your CV
+                </h2>
+                <p className="font-body text-body-md text-light-on-surface-variant">
+                  Specific job titles grounded strictly in your verified education,
+                  skills, and projects.
+                </p>
+              </div>
+              <span className="font-body text-label-md text-light-primary bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 rounded-full tabular-nums">
+                {ats.recommendedRoles.length} Career Paths
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+              {ats.recommendedRoles.map((role, idx) => (
+                <article
+                  key={`${role.roleTitle}-${idx}`}
+                  className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4 h-full"
+                >
+                  <div className="flex flex-col gap-3">
+                    <header className="flex items-start justify-between gap-3">
+                      <div className="flex flex-col gap-1">
+                        <span className="font-body text-label-md text-light-secondary">
+                          {role.sector}
+                        </span>
+                        <h3 className="font-headline text-headline-sm text-light-on-surface">
+                          {role.roleTitle}
+                        </h3>
+                      </div>
+                      <span
+                        className={`inline-flex items-center px-2.5 py-1 rounded-full font-body text-label-md whitespace-nowrap shrink-0 ${
+                          role.fitLevel === 'Strong Fit'
+                            ? 'bg-success-container text-on-success-container'
+                            : 'bg-warning-container text-on-warning-container'
+                        }`}
+                      >
+                        {role.fitLevel}
+                      </span>
+                    </header>
+
+                    <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3.5 flex flex-col gap-1">
+                      <span className="font-body text-label-md text-light-on-surface-variant">
+                        Why You Qualify (Evidence from CV)
+                      </span>
+                      <p className="font-body text-body-sm text-light-on-surface">
+                        {role.whyYouQualify}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                    <span className="font-body text-label-md text-light-on-surface-variant">
+                      1 Skill to Unlock Next:
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md">
+                      {role.nextSkillToUnlock}
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* 4. Pakistani Job Recommendations Grid */}
         <section id="jobs" className="flex flex-col gap-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -832,8 +979,9 @@ export default function CareerPilotDashboard() {
                 Pakistani Job Recommendations
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Matched against live roles in Lahore, Islamabad, and Karachi
-                with transparent skill and licensing checks.
+                Matched against live roles across 14 sectors in Lahore, Islamabad,
+                Karachi, Faisalabad, Peshawar, and Remote with transparent skill and
+                licensing checks.
               </p>
             </div>
             <span className="font-body text-label-md text-light-primary bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 rounded-full tabular-nums">
@@ -841,8 +989,88 @@ export default function CareerPilotDashboard() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            {jobs.map((job) => (
+          {/* Sector & City Filters */}
+          <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-5 flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <span className="font-body text-label-md text-light-on-surface-variant">
+                Filter by Sector
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {SECTOR_FILTERS.map((sector) => {
+                  const isActive = selectedSector === sector;
+                  return (
+                    <button
+                      key={sector}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSector(sector);
+                        setShowAllJobs(false);
+                      }}
+                      className={`px-3 py-1.5 rounded-full font-body text-label-md transition-colors duration-state-change cursor-pointer border ${
+                        isActive
+                          ? 'bg-light-primary text-light-on-primary border-light-primary'
+                          : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-light-secondary'
+                      }`}
+                    >
+                      {sector}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-light-outline-variant">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-body text-label-md text-light-on-surface-variant mr-1">
+                  City:
+                </span>
+                {CITY_FILTERS.map((city) => {
+                  const isActive = selectedCity === city;
+                  return (
+                    <button
+                      key={city}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCity(city);
+                        setShowAllJobs(false);
+                      }}
+                      className={`px-3 py-1 rounded-full font-body text-label-md transition-colors duration-state-change cursor-pointer border ${
+                        isActive
+                          ? 'bg-light-secondary text-light-on-secondary border-light-secondary'
+                          : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-light-secondary'
+                      }`}
+                    >
+                      {city}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                Showing {visibleJobs.length} of {filteredJobs.length} matching jobs
+              </span>
+            </div>
+          </div>
+
+          {filteredJobs.length === 0 ? (
+            <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 text-center flex flex-col items-center gap-3">
+              <p className="font-body text-body-md text-light-on-surface-variant">
+                No jobs match the selected sector and city filters.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSector('All Sectors');
+                  setSelectedCity('All Cities');
+                }}
+                className="px-4 py-2 rounded bg-light-primary text-light-on-primary font-body text-label-md cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                {visibleJobs.map((job) => (
               <article
                 key={job.id}
                 className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-5 h-full"
@@ -975,8 +1203,32 @@ export default function CareerPilotDashboard() {
                   </a>
                 </footer>
               </article>
-            ))}
-          </div>
+                ))}
+              </div>
+
+              {filteredJobs.length > 6 && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllJobs((prev) => !prev)}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change font-body text-label-lg cursor-pointer"
+                  >
+                    <span>
+                      {showAllJobs
+                        ? 'Show Top 6 Jobs'
+                        : `Show All Matching Jobs (${filteredJobs.length})`}
+                    </span>
+                    <span
+                      className="material-symbols-outlined text-body-lg"
+                      aria-hidden="true"
+                    >
+                      {showAllJobs ? 'expand_less' : 'expand_more'}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </section>
       </main>
 

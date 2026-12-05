@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPool } from '@/lib/db';
 import { computeATSScore } from '@/lib/ats';
-import { analyzeCVWeaknesses } from '@/lib/gemini';
+import { analyzeCVWeaknesses, recommendCareerRoles } from '@/lib/gemini';
 import type { StructuredCV } from '@/types/careerpilot';
 
 export const runtime = 'nodejs';
@@ -55,11 +55,15 @@ export async function POST(req: NextRequest) {
     }
 
     const atsBase = computeATSScore(rawText, structured, marketKeywords);
-    const weaknesses = await analyzeCVWeaknesses(rawText, structured);
+    const [weaknesses, recommendedRoles] = await Promise.all([
+      analyzeCVWeaknesses(rawText, structured),
+      recommendCareerRoles(rawText, structured),
+    ]);
 
     const result = {
       ...atsBase,
       weaknesses,
+      recommendedRoles,
     };
 
     if (resumeId) {

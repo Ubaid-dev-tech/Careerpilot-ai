@@ -25,6 +25,7 @@ interface JobRow {
 const LICENSE_PATTERNS: Record<string, RegExp> = {
   PEC: /\b(pec|pakistan engineering council)\b/i,
   PMDC: /\b(pmdc|pmc|pakistan medical (and dental|&) council|pakistan medical commission)\b/i,
+  'BAR COUNCIL': /\b(bar council|punjab bar|sindh bar|kpk bar|islamabad bar|pakistan bar|advocate|bar-at-law)\b/i,
 };
 
 function hasLicense(
@@ -269,6 +270,7 @@ export async function POST(req: NextRequest) {
         id: job.id,
         title: job.title,
         company: job.company,
+        sector: job.sector,
         city: job.city,
         workMode: job.is_remote ? 'Full-time · Remote' : 'Full-time · On-site',
         matchScore,

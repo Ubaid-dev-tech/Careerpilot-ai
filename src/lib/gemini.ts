@@ -1,5 +1,9 @@
 import { GoogleGenAI } from '@google/genai';
-import type { StructuredCV, WeaknessFinding } from '@/types/careerpilot';
+import type {
+  CareerRoleRecommendation,
+  StructuredCV,
+  WeaknessFinding,
+} from '@/types/careerpilot';
 
 const MODEL_FALLBACK_CHAIN = [
   'gemini-3.5-flash-lite',
@@ -178,5 +182,64 @@ ${rawText.slice(0, 25000)}
         : 'Medium Impact',
     evidence: item.evidence || 'Not explicitly quoted',
     improvement: item.improvement || 'Add specific, measurable details.',
+  }));
+}
+
+export async function recommendCareerRoles(
+  rawText: string,
+  structured: StructuredCV
+): Promise<CareerRoleRecommendation[]> {
+  const prompt = `You are CareerPilot AI, a Pakistani career intelligence advisor.
+Based STRICTLY on the candidate's CV education, skills, and projects below, recommend 5 to 6 specific Career Roles / Job Titles suited for the Pakistani job market.
+
+STRICT RULES:
+1. NEVER hallucinate or invent skills, degrees, or projects the candidate does not have.
+2. Ground every "whyYouQualify" directly in actual skills, degrees, or projects present in the CV.
+3. Map each role to one of these Pakistani sectors where possible:
+   - IT & Software
+   - Robotics, AI & Data
+   - Engineering
+   - Energy, Oil & Gas
+   - Medical & Healthcare
+   - Banking & FinTech
+   - Telecom & Cyber Security
+   - Academia & Research
+   - E-Commerce & Logistics
+   - Textile, FMCG & Manufacturing
+   - Media, Design & Marketing
+   - Law & Public Policy
+   - Agriculture & AgriTech
+   - Government & Public Sector
+4. Return a JSON array of 5 to 6 objects with this exact schema:
+[
+  {
+    "roleTitle": "string (specific role title, e.g. 'Associate Full-Stack Engineer')",
+    "sector": "string (one of the 14 sectors above)",
+    "fitLevel": "Strong Fit" | "Emerging Fit",
+    "whyYouQualify": "string (1-2 sentences citing exact CV skills/projects/education)",
+    "nextSkillToUnlock": "string (1 concrete skill to learn next for this role)"
+  }
+]
+
+STRUCTURED PROFILE:
+${JSON.stringify(structured, null, 2)}
+
+RAW CV TEXT:
+"""
+${rawText.slice(0, 20000)}
+"""`;
+
+  const text = (await generateJsonWithFallback(prompt, 0.2)) || '[]';
+  const parsed = safeParseJson<CareerRoleRecommendation[]>(text);
+  if (!Array.isArray(parsed)) return [];
+
+  return parsed.slice(0, 6).map((item) => ({
+    roleTitle: item.roleTitle || 'Associate Specialist',
+    sector: item.sector || 'IT & Software',
+    fitLevel: item.fitLevel === 'Emerging Fit' ? 'Emerging Fit' : 'Strong Fit',
+    whyYouQualify:
+      item.whyYouQualify ||
+      'Supported by foundational skills and academic background in your CV.',
+    nextSkillToUnlock: item.nextSkillToUnlock || 'Domain-specific tooling',
   }));
 }
