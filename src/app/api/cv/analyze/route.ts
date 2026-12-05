@@ -2,9 +2,128 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPool } from '@/lib/db';
 import { computeATSScore } from '@/lib/ats';
 import { analyzeCVWeaknesses, recommendCareerRoles } from '@/lib/gemini';
-import type { StructuredCV } from '@/types/careerpilot';
+import type {
+  CareerRoleRecommendation,
+  StructuredCV,
+} from '@/types/careerpilot';
 
 export const runtime = 'nodejs';
+
+const SECTOR_KEYWORD_RULES: Array<{ sector: string; pattern: RegExp }> = [
+  {
+    sector: 'IT & Software',
+    pattern:
+      /\b(software|computer science|cs|se|full.?stack|frontend|backend|react|next\.js|node\.js|typescript|javascript|java|python|c\+\+|devops|cloud|aws|docker|kubernetes|sql|web|mobile|flutter)\b/i,
+  },
+  {
+    sector: 'Robotics, AI & Data',
+    pattern:
+      /\b(robotics|artificial intelligence|machine learning|deep learning|data science|data analyst|nlp|computer vision|ros|ros2|pytorch|tensorflow|scikit|pandas|llm|rag|autonomous|embedded ai|mechatronics)\b/i,
+  },
+  {
+    sector: 'Engineering',
+    pattern:
+      /\b(engineering|electrical|mechanical|civil|mechatronics|industrial|chemical|autocad|solidworks|matlab|simulink|plc|scada|vlsi|embedded|pcb|pec|structural|hvac)\b/i,
+  },
+  {
+    sector: 'Energy, Oil & Gas',
+    pattern:
+      /\b(power systems|grid|substation|etap|pss\/e|solar|renewable|petroleum|oil|gas|reservoir|drilling|epc|thermal|energy|turbine)\b/i,
+  },
+  {
+    sector: 'Medical & Healthcare',
+    pattern:
+      /\b(mbbs|bds|medical|clinical|hospital|pmdc|pmc|pharmacy|pharm-d|nursing|pathology|radiology|biomedical|healthcare|public health)\b/i,
+  },
+  {
+    sector: 'Banking & FinTech',
+    pattern:
+      /\b(fintech|banking|finance|accounting|acca|cfa|ca|audit|risk|treasury|financial|payment|islamic banking|bba|mba)\b/i,
+  },
+  {
+    sector: 'Telecom & Cyber Security',
+    pattern:
+      /\b(telecom|5g|lte|rf|network|cisco|ccna|cyber\s?security|soc|siem|penetration testing|infosec|iot|mqtt|rtos|firewall)\b/i,
+  },
+  {
+    sector: 'Academia & Research',
+    pattern:
+      /\b(research|publication|ieee|springer|thesis|lecturer|teaching assistant|research assistant|lab|ms|phd|academia|ncai)\b/i,
+  },
+  {
+    sector: 'E-Commerce & Logistics',
+    pattern:
+      /\b(e-commerce|ecommerce|supply chain|logistics|procurement|warehouse|erp|sap|shopify|operations)\b/i,
+  },
+  {
+    sector: 'Textile, FMCG & Manufacturing',
+    pattern:
+      /\b(textile|fmcg|manufacturing|quality assurance|lean|six sigma|production|iso 9001|apparel|garments)\b/i,
+  },
+  {
+    sector: 'Media, Design & Marketing',
+    pattern:
+      /\b(ui\/ux|figma|graphic design|marketing|seo|content|social media|brand|adobe|video|copywriting)\b/i,
+  },
+  {
+    sector: 'Law & Public Policy',
+    pattern:
+      /\b(llb|llm|law|legal|corporate law|compliance|policy|governance|litigation|advocate)\b/i,
+  },
+  {
+    sector: 'Agriculture & AgriTech',
+    pattern:
+      /\b(agriculture|agritech|agronomy|soil|crop|precision farming|gis|remote sensing)\b/i,
+  },
+  {
+    sector: 'Government & Public Sector',
+    pattern:
+      /\b(public sector|government|css|pms|planning|municipal|civic|regulatory)\b/i,
+  },
+];
+
+function extractCVRelevantSectors(
+  rawText: string,
+  structured: StructuredCV,
+  recommendedRoles: CareerRoleRecommendation[],
+  activeDbSectors: string[]
+): string[] {
+  const sectorSet = new Set<string>();
+  const dbSectorLookup = new Map(
+    activeDbSectors.map((s) => [s.toLowerCase(), s])
+  );
+
+  const addCanonical = (sector: string) => {
+    const trimmed = sector.trim();
+    if (!trimmed) return;
+    const canonical = dbSectorLookup.get(trimmed.toLowerCase()) || trimmed;
+    sectorSet.add(canonical);
+  };
+
+  for (const role of recommendedRoles) {
+    if (role.sector) {
+      addCanonical(role.sector);
+    }
+  }
+
+  const profileText = [
+    ...(structured.education || []).map((e) => `${e.degree} ${e.institution}`),
+    ...(structured.skills || []),
+    ...(structured.projects || []).map(
+      (p) => `${p.title} ${p.description} ${(p.technologies || []).join(' ')}`
+    ),
+    ...(structured.certifications || []),
+    rawText.slice(0, 4000),
+  ].join(' ');
+
+  for (const rule of SECTOR_KEYWORD_RULES) {
+    if (rule.pattern.test(profileText)) {
+      addCanonical(rule.sector);
+    }
+  }
+
+  return Array.from(sectorSet);
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -38,14 +157,19 @@ export async function POST(req: NextRequest) {
     }
 
     const jobsRes = await pool.query<{
+      sector: string | null;
       mandatory_skills: string[] | null;
       preferred_skills: string[] | null;
     }>(
-      `SELECT mandatory_skills, preferred_skills FROM jobs WHERE status = 'active'`
+      `SELECT sector, mandatory_skills, preferred_skills FROM jobs WHERE status = 'active'`
     );
 
     const marketKeywords: string[] = [];
+    const activeDbSectorsSet = new Set<string>();
     for (const job of jobsRes.rows) {
+      if (job.sector) {
+        activeDbSectorsSet.add(job.sector);
+      }
       if (Array.isArray(job.mandatory_skills)) {
         marketKeywords.push(...job.mandatory_skills);
       }
@@ -60,10 +184,18 @@ export async function POST(req: NextRequest) {
       recommendCareerRoles(rawText, structured),
     ]);
 
+    const cvRelevantSectors = extractCVRelevantSectors(
+      rawText,
+      structured,
+      recommendedRoles,
+      Array.from(activeDbSectorsSet)
+    );
+
     const result = {
       ...atsBase,
       weaknesses,
       recommendedRoles,
+      cvRelevantSectors,
     };
 
     if (resumeId) {

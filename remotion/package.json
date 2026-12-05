@@ -1,0 +1,24 @@
+{
+  "name": "careerpilot-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion promo video for CareerPilot AI",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts CareerPilotPromo ../public/careerpilot-demo.mp4",
+    "still": "remotion still src/index.ts CareerPilotPromo"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/google-fonts": "^4.0.0",
+    "@remotion/transitions": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.2"
+  }
+}

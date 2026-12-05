@@ -48,6 +48,7 @@ export interface ATSAnalysisResult {
   subScores: SubScore[];
   weaknesses: WeaknessFinding[];
   recommendedRoles?: CareerRoleRecommendation[];
+  cvRelevantSectors?: string[];
 }
 
 export type EligibilityTier =

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type {
   ATSAnalysisResult,
@@ -102,7 +102,16 @@ const SAMPLE_ATS: ATSAnalysisResult = {
       nextSkillToUnlock: 'RTOS / MQTT',
     },
   ],
+  cvRelevantSectors: [
+    'Energy, Oil & Gas',
+    'Engineering',
+    'IT & Software',
+    'Telecom & Cyber Security',
+  ],
 };
+
+const ALL_RELEVANT_SECTORS = 'All Relevant Sectors (CV Match)';
+const ALL_DATABASE_SECTORS = 'All Database Sectors';
 
 const SECTOR_FILTERS = [
   'All Sectors',
@@ -258,7 +267,8 @@ export default function CareerPilotDashboard() {
   const [ats, setAts] = useState<ATSAnalysisResult>(SAMPLE_ATS);
   const [jobs, setJobs] = useState<JobRecommendation[]>(SAMPLE_JOBS);
   const [hasLiveResult, setHasLiveResult] = useState(false);
-  const [selectedSector, setSelectedSector] = useState<string>('All Sectors');
+  const [selectedSector, setSelectedSector] = useState<string>(ALL_RELEVANT_SECTORS);
+  const [showAllDatabaseSectors, setShowAllDatabaseSectors] = useState(false);
   const [selectedCity, setSelectedCity] = useState<string>('All Cities');
   const [showAllJobs, setShowAllJobs] = useState(false);
 
@@ -374,9 +384,11 @@ export default function CareerPilotDashboard() {
         subScores: analyzeData.subScores,
         weaknesses: analyzeData.weaknesses,
         recommendedRoles: analyzeData.recommendedRoles || [],
+        cvRelevantSectors: analyzeData.cvRelevantSectors || [],
       });
       setJobs(jobsData.recommendations || []);
-      setSelectedSector('All Sectors');
+      setSelectedSector(ALL_RELEVANT_SECTORS);
+      setShowAllDatabaseSectors(false);
       setSelectedCity('All Cities');
       setShowAllJobs(false);
       setHasLiveResult(true);
@@ -412,10 +424,86 @@ export default function CareerPilotDashboard() {
     }, 350);
   };
 
+  const sectorJobCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const job of jobs) {
+      const key = job.sector.trim().toLowerCase();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  }, [jobs]);
+
+  const cvRelevantSectors = useMemo(() => {
+    const canonicalByLower = new Map<string, string>();
+    for (const job of jobs) {
+      canonicalByLower.set(job.sector.trim().toLowerCase(), job.sector.trim());
+    }
+
+    const relevant = new Map<string, string>();
+    const addSector = (rawSector: string | undefined) => {
+      if (!rawSector) return;
+      const trimmed = rawSector.trim();
+      if (!trimmed) return;
+      const lower = trimmed.toLowerCase();
+      relevant.set(lower, canonicalByLower.get(lower) || trimmed);
+    };
+
+    for (const s of ats.cvRelevantSectors || []) addSector(s);
+    for (const role of ats.recommendedRoles || []) addSector(role.sector);
+    for (const job of jobs) {
+      if (
+        job.eligibilityTier === 'eligible_strong' ||
+        job.eligibilityTier === 'partial_match'
+      ) {
+        addSector(job.sector);
+      }
+    }
+
+    return Array.from(relevant.entries())
+      .sort(
+        (a, b) =>
+          (sectorJobCounts.get(b[0]) ?? 0) - (sectorJobCounts.get(a[0]) ?? 0)
+      )
+      .map(([, label]) => label);
+  }, [ats.cvRelevantSectors, ats.recommendedRoles, jobs, sectorJobCounts]);
+
+  const cvRelevantSectorSet = useMemo(
+    () => new Set(cvRelevantSectors.map((s) => s.toLowerCase())),
+    [cvRelevantSectors]
+  );
+
+  const allDatabaseSectors = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of SECTOR_FILTERS) {
+      if (s !== 'All Sectors') {
+        map.set(s.toLowerCase(), s);
+      }
+    }
+    for (const job of jobs) {
+      const trimmed = job.sector.trim();
+      if (trimmed && !map.has(trimmed.toLowerCase())) {
+        map.set(trimmed.toLowerCase(), trimmed);
+      }
+    }
+    return Array.from(map.values());
+  }, [jobs]);
+
+  const relevantTotalJobsCount = useMemo(() => {
+    if (cvRelevantSectorSet.size === 0) return jobs.length;
+    return jobs.filter((job) =>
+      cvRelevantSectorSet.has(job.sector.trim().toLowerCase())
+    ).length;
+  }, [jobs, cvRelevantSectorSet]);
+
   const filteredJobs = jobs.filter((job) => {
+    const jobSectorLower = job.sector.trim().toLowerCase();
     const sectorMatch =
-      selectedSector === 'All Sectors' ||
-      job.sector.toLowerCase() === selectedSector.toLowerCase();
+      selectedSector === ALL_DATABASE_SECTORS
+        ? true
+        : selectedSector === ALL_RELEVANT_SECTORS
+        ? cvRelevantSectorSet.size === 0 ||
+          cvRelevantSectorSet.has(jobSectorLower)
+        : jobSectorLower === selectedSector.toLowerCase();
     const cityMatch =
       selectedCity === 'All Cities' ||
       (selectedCity === 'Remote'
@@ -913,31 +1001,124 @@ export default function CareerPilotDashboard() {
 
               {/* Sector & City Filters */}
               <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col gap-4 shadow-sm">
-                <div className="flex flex-col gap-2">
-                  <span className="font-body text-label-md text-slate-500">
-                    Filter by Sector
-                  </span>
+                <div className="flex flex-col gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-body text-label-md text-slate-500">
+                      Filter by Sector{' '}
+                      {!showAllDatabaseSectors && (
+                        <span className="text-[#10B981]">
+                          · Tailored to your CV
+                        </span>
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAllDatabaseSectors((prev) => {
+                          const next = !prev;
+                          setSelectedSector(
+                            next ? ALL_DATABASE_SECTORS : ALL_RELEVANT_SECTORS
+                          );
+                          setShowAllJobs(false);
+                          return next;
+                        });
+                      }}
+                      className="inline-flex items-center gap-1 font-body text-label-sm text-slate-500 hover:text-[#0F172A] underline underline-offset-2 cursor-pointer transition-colors"
+                    >
+                      <span
+                        className="material-symbols-outlined text-body-sm"
+                        aria-hidden="true"
+                      >
+                        {showAllDatabaseSectors ? 'filter_alt' : 'tune'}
+                      </span>
+                      <span>
+                        {showAllDatabaseSectors
+                          ? 'Show CV Relevant Sectors Only'
+                          : 'Show All Database Sectors'}
+                      </span>
+                    </button>
+                  </div>
+
                   <div className="flex flex-wrap gap-2">
-                    {SECTOR_FILTERS.map((sector) => {
-                      const isActive = selectedSector === sector;
-                      return (
+                    {!showAllDatabaseSectors ? (
+                      <>
                         <button
-                          key={sector}
                           type="button"
                           onClick={() => {
-                            setSelectedSector(sector);
+                            setSelectedSector(ALL_RELEVANT_SECTORS);
                             setShowAllJobs(false);
                           }}
-                          className={`px-3 py-1.5 rounded-full font-body text-label-md transition-colors duration-150 cursor-pointer border ${
-                            isActive
+                          className={`px-3 py-1.5 rounded-full font-body text-label-md transition-colors duration-150 cursor-pointer border tabular-nums ${
+                            selectedSector === ALL_RELEVANT_SECTORS
                               ? 'bg-[#0F172A] text-white border-[#0F172A]'
                               : 'bg-[#F8FAFC] text-[#0F172A] border-slate-200 hover:border-[#10B981]'
                           }`}
                         >
-                          {sector}
+                          {ALL_RELEVANT_SECTORS} ({relevantTotalJobsCount})
                         </button>
-                      );
-                    })}
+                        {cvRelevantSectors.map((sector) => {
+                          const isActive = selectedSector === sector;
+                          const count =
+                            sectorJobCounts.get(sector.toLowerCase()) ?? 0;
+                          return (
+                            <button
+                              key={sector}
+                              type="button"
+                              onClick={() => {
+                                setSelectedSector(sector);
+                                setShowAllJobs(false);
+                              }}
+                              className={`px-3 py-1.5 rounded-full font-body text-label-md transition-colors duration-150 cursor-pointer border tabular-nums ${
+                                isActive
+                                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                                  : 'bg-[#F8FAFC] text-[#0F172A] border-slate-200 hover:border-[#10B981]'
+                              }`}
+                            >
+                              {sector} ({count})
+                            </button>
+                          );
+                        })}
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedSector(ALL_DATABASE_SECTORS);
+                            setShowAllJobs(false);
+                          }}
+                          className={`px-3 py-1.5 rounded-full font-body text-label-md transition-colors duration-150 cursor-pointer border tabular-nums ${
+                            selectedSector === ALL_DATABASE_SECTORS
+                              ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                              : 'bg-[#F8FAFC] text-[#0F172A] border-slate-200 hover:border-[#10B981]'
+                          }`}
+                        >
+                          {ALL_DATABASE_SECTORS} ({jobs.length})
+                        </button>
+                        {allDatabaseSectors.map((sector) => {
+                          const isActive = selectedSector === sector;
+                          const count =
+                            sectorJobCounts.get(sector.toLowerCase()) ?? 0;
+                          return (
+                            <button
+                              key={sector}
+                              type="button"
+                              onClick={() => {
+                                setSelectedSector(sector);
+                                setShowAllJobs(false);
+                              }}
+                              className={`px-3 py-1.5 rounded-full font-body text-label-md transition-colors duration-150 cursor-pointer border tabular-nums ${
+                                isActive
+                                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                                  : 'bg-[#F8FAFC] text-[#0F172A] border-slate-200 hover:border-[#10B981]'
+                              }`}
+                            >
+                              {sector} ({count})
+                            </button>
+                          );
+                        })}
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -981,7 +1162,8 @@ export default function CareerPilotDashboard() {
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedSector('All Sectors');
+                      setShowAllDatabaseSectors(false);
+                      setSelectedSector(ALL_RELEVANT_SECTORS);
                       setSelectedCity('All Cities');
                     }}
                     className="px-4 py-2 rounded-lg bg-[#0F172A] text-white font-body text-label-md cursor-pointer hover:bg-slate-800 transition-colors"
