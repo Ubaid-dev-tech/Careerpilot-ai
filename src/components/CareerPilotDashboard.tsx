@@ -433,45 +433,121 @@ export default function CareerPilotDashboard() {
     return counts;
   }, [jobs]);
 
-  const cvRelevantSectors = useMemo(() => {
-    const canonicalByLower = new Map<string, string>();
-    for (const job of jobs) {
-      canonicalByLower.set(job.sector.trim().toLowerCase(), job.sector.trim());
-    }
+  const { hasLawCredentials, hasMedicalCredentials, alignedSectorSet } =
+    useMemo(() => {
+      const credentialText = profile
+        ? [
+            ...(profile.education || []).map(
+              (e) => `${e.degree} ${e.institution}`
+            ),
+            ...(profile.skills || []),
+            ...(profile.certifications || []),
+          ].join(' ')
+        : '';
 
-    const relevant = new Map<string, string>();
-    const addSector = (rawSector: string | undefined) => {
-      if (!rawSector) return;
-      const trimmed = rawSector.trim();
-      if (!trimmed) return;
-      const lower = trimmed.toLowerCase();
-      relevant.set(lower, canonicalByLower.get(lower) || trimmed);
-    };
+      const roles = ats.recommendedRoles || [];
+      const lawCreds =
+        roles.some(
+          (r) => r.sector?.trim().toLowerCase() === 'law & public policy'
+        ) ||
+        /\b(ll\.?b|ll\.m|master of laws|bar council|advocate|litigation|corporate law|legal counsel|paralegal|jurisprudence|law|legal)\b/i.test(
+          credentialText
+        );
 
-    for (const s of ats.cvRelevantSectors || []) addSector(s);
-    for (const role of ats.recommendedRoles || []) addSector(role.sector);
-    for (const job of jobs) {
+      const medicalCreds =
+        roles.some(
+          (r) => r.sector?.trim().toLowerCase() === 'medical & healthcare'
+        ) ||
+        /\b(mbbs|bds|pmdc|pmc|fcps|pharm-d|doctor of pharmacy|nursing|bsn|dpt|medical|clinical|pharmacy|healthcare)\b/i.test(
+          credentialText
+        );
+
+      const aligned = new Set<string>();
+      const addAligned = (sector: string | undefined) => {
+        const lower = sector?.trim().toLowerCase();
+        if (!lower) return;
+        if (lower === 'law & public policy' && !lawCreds) return;
+        if (lower === 'medical & healthcare' && !medicalCreds) return;
+        aligned.add(lower);
+      };
+
+      for (const s of ats.cvRelevantSectors || []) addAligned(s);
+      for (const role of roles) addAligned(role.sector);
+
+      return {
+        hasLawCredentials: lawCreds,
+        hasMedicalCredentials: medicalCreds,
+        alignedSectorSet: aligned,
+      };
+    }, [ats.cvRelevantSectors, ats.recommendedRoles, profile]);
+
+  const strictlyRelevantJobs = useMemo(() => {
+    return jobs.filter((job) => {
+      if (job.matchedSkills.length < 1) return false;
+      if (job.matchScore < 25) return false;
+
+      const jobSectorLower = job.sector.trim().toLowerCase();
+      const statusLower = job.eligibilityStatus.toLowerCase();
+
       if (
-        job.matchedSkills.length > 0 &&
-        (job.eligibilityTier === 'eligible_strong' ||
-          job.eligibilityTier === 'partial_match')
+        (jobSectorLower === 'law & public policy' ||
+          statusLower.includes('bar council')) &&
+        !hasLawCredentials
       ) {
-        addSector(job.sector);
+        return false;
+      }
+
+      if (
+        (jobSectorLower === 'medical & healthcare' ||
+          statusLower.includes('pmdc')) &&
+        !hasMedicalCredentials
+      ) {
+        return false;
+      }
+
+      if (job.eligibilityTier === 'missing_license') {
+        return alignedSectorSet.has(jobSectorLower);
+      }
+
+      if (alignedSectorSet.size > 0) {
+        return (
+          alignedSectorSet.has(jobSectorLower) ||
+          (job.matchedSkills.length >= 2 && job.matchScore >= 45)
+        );
+      }
+
+      return true;
+    });
+  }, [jobs, alignedSectorSet, hasLawCredentials, hasMedicalCredentials]);
+
+  const relevantSectorJobCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const job of strictlyRelevantJobs) {
+      const key = job.sector.trim().toLowerCase();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  }, [strictlyRelevantJobs]);
+
+  const cvRelevantSectors = useMemo(() => {
+    const relevant = new Map<string, string>();
+    for (const job of strictlyRelevantJobs) {
+      const trimmed = job.sector.trim();
+      if (!trimmed) continue;
+      const lower = trimmed.toLowerCase();
+      if (!relevant.has(lower)) {
+        relevant.set(lower, trimmed);
       }
     }
 
     return Array.from(relevant.entries())
       .sort(
         (a, b) =>
-          (sectorJobCounts.get(b[0]) ?? 0) - (sectorJobCounts.get(a[0]) ?? 0)
+          (relevantSectorJobCounts.get(b[0]) ?? 0) -
+          (relevantSectorJobCounts.get(a[0]) ?? 0)
       )
       .map(([, label]) => label);
-  }, [ats.cvRelevantSectors, ats.recommendedRoles, jobs, sectorJobCounts]);
-
-  const cvRelevantSectorSet = useMemo(
-    () => new Set(cvRelevantSectors.map((s) => s.toLowerCase())),
-    [cvRelevantSectors]
-  );
+  }, [strictlyRelevantJobs, relevantSectorJobCounts]);
 
   const allDatabaseSectors = useMemo(() => {
     const map = new Map<string, string>();
@@ -489,24 +565,18 @@ export default function CareerPilotDashboard() {
     return Array.from(map.values());
   }, [jobs]);
 
-  const relevantTotalJobsCount = useMemo(() => {
-    return jobs.filter(
-      (job) =>
-        job.matchedSkills.length > 0 &&
-        (cvRelevantSectorSet.size === 0 ||
-          cvRelevantSectorSet.has(job.sector.trim().toLowerCase()))
-    ).length;
-  }, [jobs, cvRelevantSectorSet]);
+  const relevantTotalJobsCount = strictlyRelevantJobs.length;
 
-  const filteredJobs = jobs.filter((job) => {
+  const filteredJobs = (
+    showAllDatabaseSectors || selectedSector === ALL_DATABASE_SECTORS
+      ? jobs
+      : strictlyRelevantJobs
+  ).filter((job) => {
     const jobSectorLower = job.sector.trim().toLowerCase();
     const sectorMatch =
-      selectedSector === ALL_DATABASE_SECTORS
+      selectedSector === ALL_DATABASE_SECTORS ||
+      selectedSector === ALL_RELEVANT_SECTORS
         ? true
-        : selectedSector === ALL_RELEVANT_SECTORS
-        ? job.matchedSkills.length > 0 &&
-          (cvRelevantSectorSet.size === 0 ||
-            cvRelevantSectorSet.has(jobSectorLower))
         : jobSectorLower === selectedSector.toLowerCase();
     const cityMatch =
       selectedCity === 'All Cities' ||
@@ -1063,7 +1133,8 @@ export default function CareerPilotDashboard() {
                         {cvRelevantSectors.map((sector) => {
                           const isActive = selectedSector === sector;
                           const count =
-                            sectorJobCounts.get(sector.toLowerCase()) ?? 0;
+                            relevantSectorJobCounts.get(sector.toLowerCase()) ??
+                            0;
                           return (
                             <button
                               key={sector}

@@ -48,7 +48,7 @@ const SECTOR_KEYWORD_RULES: Array<{ sector: string; pattern: RegExp }> = [
   {
     sector: 'Academia & Research',
     pattern:
-      /\b(research|publication|ieee|springer|thesis|lecturer|teaching assistant|research assistant|lab|ms|phd|academia|ncai)\b/i,
+      /\b(research|publication|ieee|springer|thesis|lecturer|teaching assistant|research assistant|lab|m\.s\.|master of science|m\.phil|mphil|phd|ph\.d|academia|ncai)\b/i,
   },
   {
     sector: 'E-Commerce & Logistics',
@@ -106,17 +106,46 @@ function extractCVRelevantSectors(
     }
   }
 
-  const profileText = [
+  const credentialsText = [
     ...(structured.education || []).map((e) => `${e.degree} ${e.institution}`),
     ...(structured.skills || []),
+    ...(structured.certifications || []),
+  ].join(' ');
+
+  const profileText = [
+    credentialsText,
     ...(structured.projects || []).map(
       (p) => `${p.title} ${p.description} ${(p.technologies || []).join(' ')}`
     ),
-    ...(structured.certifications || []),
     rawText.slice(0, 4000),
   ].join(' ');
 
   for (const rule of SECTOR_KEYWORD_RULES) {
+    if (rule.sector === 'Medical & Healthcare') {
+      const hasExplicitMedicalCred =
+        /\b(mbbs|bds|pmdc|fcps|pharm-d|doctor of pharmacy|bsn|dpt|house officer|medical officer|registered nurse)\b/i.test(
+          profileText
+        ) ||
+        /\b(medical|clinical|pharmacy|nursing|pathology|radiology|healthcare|public health)\b/i.test(
+          credentialsText
+        );
+      if (hasExplicitMedicalCred) {
+        addCanonical(rule.sector);
+      }
+      continue;
+    }
+
+    if (rule.sector === 'Law & Public Policy') {
+      const hasExplicitLawCred =
+        /\b(ll\.?b|ll\.m|master of laws|bar council|advocate|litigation|corporate law|legal counsel|paralegal|jurisprudence|contract law|attorney|lawyer|judiciary)\b/i.test(
+          profileText
+        ) || /\b(law|legal)\b/i.test(credentialsText);
+      if (hasExplicitLawCred) {
+        addCanonical(rule.sector);
+      }
+      continue;
+    }
+
     if (rule.pattern.test(profileText)) {
       addCanonical(rule.sector);
     }
