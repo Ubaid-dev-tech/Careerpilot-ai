@@ -50,6 +50,12 @@ export interface ATSAnalysisResult {
   recommendedRoles?: CareerRoleRecommendation[];
 }
 
+export type EligibilityTier =
+  | 'eligible_strong'
+  | 'partial_match'
+  | 'missing_license'
+  | 'low_skill';
+
 export interface JobRecommendation {
   id: string | number;
   title: string;
@@ -58,7 +64,8 @@ export interface JobRecommendation {
   city: string;
   workMode: string;
   matchScore: number;
-  eligibilityStatus: 'Eligible' | string;
+  eligibilityStatus: string;
+  eligibilityTier: EligibilityTier;
   isEligible: boolean;
   matchedSkills: string[];
   missingSkills: string[];

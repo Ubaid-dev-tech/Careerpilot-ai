@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPool } from '@/lib/db';
 import { loadSkillNormalizationMap, normalizeSkills } from '@/lib/skills';
-import type { JobRecommendation, StructuredCV } from '@/types/careerpilot';
+import type {
+  EligibilityTier,
+  JobRecommendation,
+  StructuredCV,
+} from '@/types/careerpilot';
 
 export const runtime = 'nodejs';
 
@@ -25,7 +29,6 @@ interface JobRow {
 const LICENSE_PATTERNS: Record<string, RegExp> = {
   PEC: /\b(pec|pakistan engineering council)\b/i,
   PMDC: /\b(pmdc|pmc|pakistan medical (and dental|&) council|pakistan medical commission)\b/i,
-  'BAR COUNCIL': /\b(bar council|punjab bar|sindh bar|kpk bar|islamabad bar|pakistan bar|advocate|bar-at-law)\b/i,
 };
 
 function hasLicense(
@@ -47,12 +50,16 @@ function hasLicense(
   return new RegExp(`\\b${escaped}\\b`, 'i').test(combined);
 }
 
-function computeEducationFit(
+function computeEducationMetrics(
   educationRequired: string | null,
   candidateEducation: StructuredCV['education']
-): number {
-  if (!educationRequired || educationRequired.trim() === '') return 15;
-  if (!candidateEducation || candidateEducation.length === 0) return 4;
+): { eduBase: number; domainRelevance: number } {
+  if (!educationRequired || educationRequired.trim() === '') {
+    return { eduBase: 15, domainRelevance: 1.0 };
+  }
+  if (!candidateEducation || candidateEducation.length === 0) {
+    return { eduBase: 3, domainRelevance: 0.2 };
+  }
 
   const reqLower = educationRequired.toLowerCase();
   const candText = candidateEducation
@@ -60,7 +67,6 @@ function computeEducationFit(
     .join(' ')
     .toLowerCase();
 
-  // Direct degree/domain keyword overlap
   const stopWords = new Set(['bs', 'be', 'b.e', 'b.s', 'ms', 'in', 'or', 'and', 'of', '/']);
   const reqTokens = reqLower
     .split(/[\s,/]+/)
@@ -68,15 +74,25 @@ function computeEducationFit(
     .filter((t) => t.length > 1 && !stopWords.has(t));
 
   const matchedTokens = reqTokens.filter((t) => candText.includes(t));
-  if (matchedTokens.length >= 2) return 15;
-  if (matchedTokens.length === 1) return 11;
-
-  // Check bachelor/master level match
-  if (/\b(bs|be|b\.e|b\.s|bachelor|mbbs)\b/i.test(candText)) {
-    return 6;
+  if (matchedTokens.length >= 2) {
+    return { eduBase: 15, domainRelevance: 1.0 };
   }
-  return 3;
+  if (matchedTokens.length === 1) {
+    return { eduBase: 11, domainRelevance: 0.65 };
+  }
+
+  if (/\b(bs|be|b\.e|b\.s|bachelor|mbbs)\b/i.test(candText)) {
+    return { eduBase: 5, domainRelevance: 0.3 };
+  }
+  return { eduBase: 2, domainRelevance: 0.15 };
 }
+
+const TIER_SORT_RANK: Record<EligibilityTier, number> = {
+  eligible_strong: 1,
+  partial_match: 2,
+  missing_license: 3,
+  low_skill: 4,
+};
 
 export async function POST(req: NextRequest) {
   try {
@@ -142,16 +158,13 @@ export async function POST(req: NextRequest) {
         ? job.preferred_skills
         : [];
 
-      // 1. Hard eligibility check for mandatory licenses (e.g., PEC, PMDC)
+      // 1. Hard license check
       const missingLicenses = mandatoryLicenses.filter(
         (lic) => !hasLicense(lic, rawText!, structured!)
       );
-      const isEligible = missingLicenses.length === 0;
-      const eligibilityStatus = isEligible
-        ? 'Eligible'
-        : `Missing Mandatory License: ${missingLicenses.join(', ')}`;
+      const licensesMet = missingLicenses.length === 0;
 
-      // 2. Skill overlap (55 points max: 40 mandatory + 15 preferred)
+      // 2. Skill overlap (55 points max)
       const matchedSkills: string[] = [];
       const missingSkills: string[] = [];
 
@@ -185,83 +198,131 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      if (!isEligible) {
+      if (!licensesMet) {
         for (const lic of missingLicenses) {
           missingSkills.unshift(`${lic} Registration`);
         }
       }
 
-      const mandatoryRatio =
-        mandatorySkills.length > 0
-          ? mandatoryMatchedCount / mandatorySkills.length
-          : 1;
-      const preferredRatio =
-        preferredSkills.length > 0
-          ? preferredMatchedCount / preferredSkills.length
-          : 1;
-      const skillOverlapScore = Math.round(
-        mandatoryRatio * 40 + preferredRatio * 15
-      );
-
-      // 3. Experience fit (15 points max)
-      const minExp = Number(job.experience_min ?? 0);
-      let experienceFitScore = 15;
-      if (candidateExp < minExp) {
-        const gap = minExp - candidateExp;
-        experienceFitScore = gap <= 0.5 ? 10 : gap <= 1 ? 6 : 2;
+      let skillOverlapScore = 0;
+      if (mandatorySkills.length > 0 && preferredSkills.length > 0) {
+        skillOverlapScore = Math.round(
+          (mandatoryMatchedCount / mandatorySkills.length) * 40 +
+            (preferredMatchedCount / preferredSkills.length) * 15
+        );
+      } else if (mandatorySkills.length > 0) {
+        skillOverlapScore = Math.round(
+          (mandatoryMatchedCount / mandatorySkills.length) * 55
+        );
+      } else if (preferredSkills.length > 0) {
+        skillOverlapScore = Math.round(
+          (preferredMatchedCount / preferredSkills.length) * 55
+        );
       }
 
-      // 4. Education fit (15 points max)
-      const educationFitScore = computeEducationFit(
+      // 3. Experience & Education fit (15 points each)
+      const minExp = Number(job.experience_min ?? 0);
+      let expBase = 15;
+      if (candidateExp < minExp) {
+        const gap = minExp - candidateExp;
+        expBase = gap <= 0.5 ? 10 : gap <= 1 ? 6 : 2;
+      }
+
+      const { eduBase, domainRelevance } = computeEducationMetrics(
         job.education_required,
         structured!.education
       );
 
-      // 5. Pakistani city / remote match (15 points max)
+      // 4. Pakistani city / remote match (15 points max)
       const jobCity = (job.city || '').trim().toLowerCase();
-      let locationMatchScore = 6; // Default Pakistan-wide baseline
-      if (job.is_remote) {
-        locationMatchScore = 15;
-      } else if (candidateCity && jobCity && candidateCity.includes(jobCity)) {
-        locationMatchScore = 15;
-      } else if (candidateCity && jobCity && jobCity.includes(candidateCity)) {
+      const isCityMatch = Boolean(
+        candidateCity &&
+          jobCity &&
+          (candidateCity.includes(jobCity) || jobCity.includes(candidateCity))
+      );
+
+      let experienceFitScore = expBase;
+      let educationFitScore = eduBase;
+      let locationMatchScore = 6;
+
+      if (job.is_remote || isCityMatch) {
         locationMatchScore = 15;
       } else if (!candidateCity) {
         locationMatchScore = 8;
       }
 
-      const rawMatchScore = Math.min(
-        100,
-        Math.max(
-          0,
-          skillOverlapScore +
-            experienceFitScore +
-            educationFitScore +
-            locationMatchScore
-        )
-      );
+      // When 0 skills match, scale Exp, Edu, and Location proportionally by domain relevance
+      // so unrelated jobs naturally score between 10% and 24% instead of clustering at 35%.
+      if (matchedSkills.length === 0) {
+        experienceFitScore = Math.max(
+          3,
+          Math.min(8, Math.round(expBase * (0.25 + 0.35 * domainRelevance)))
+        );
+        educationFitScore = Math.max(
+          3,
+          Math.min(7, Math.round(eduBase * (0.45 + 0.45 * domainRelevance)))
+        );
+        locationMatchScore = job.is_remote
+          ? 8
+          : isCityMatch
+          ? 9
+          : !candidateCity
+          ? 5
+          : 4;
+      }
+
+      // Exact sum so breakdown always equals matchScore
       const matchScore =
-        matchedSkills.length === 0 ? Math.min(rawMatchScore, 35) : rawMatchScore;
+        skillOverlapScore +
+        experienceFitScore +
+        educationFitScore +
+        locationMatchScore;
+
+      // 5. Four accurate eligibility statuses
+      let eligibilityTier: EligibilityTier;
+      let eligibilityStatus: string;
+      let isEligible: boolean;
+
+      if (!licensesMet) {
+        eligibilityTier = 'missing_license';
+        eligibilityStatus = `Missing Mandatory License: ${missingLicenses.join(', ')}`;
+        isEligible = false;
+      } else if (matchedSkills.length === 0) {
+        eligibilityTier = 'low_skill';
+        eligibilityStatus = 'Low Skill Alignment';
+        isEligible = false;
+      } else if (matchScore < 70) {
+        eligibilityTier = 'partial_match';
+        eligibilityStatus = 'Partial Match (Skill Gap)';
+        isEligible = true;
+      } else {
+        eligibilityTier = 'eligible_strong';
+        eligibilityStatus = 'Eligible (Strong Fit)';
+        isEligible = true;
+      }
 
       const locationNote = job.is_remote
         ? 'Remote work across Pakistan available'
-        : candidateCity && candidateCity.includes(jobCity)
+        : isCityMatch
         ? `Matches your city (${job.city})`
         : `Based in ${job.city}`;
 
       const explanationParts: string[] = [];
-      if (!isEligible) {
+      if (!licensesMet) {
         explanationParts.push(
           `Ineligible right now because ${missingLicenses.join(', ')} registration is mandatory for this role.`
         );
-      }
-      if (matchedSkills.length > 0) {
+      } else if (matchedSkills.length === 0) {
         explanationParts.push(
-          `Matched ${matchedSkills.length} key skill${matchedSkills.length > 1 ? 's' : ''} (${matchedSkills.slice(0, 3).join(', ')}).`
+          `Low alignment: none of the required skills (${mandatorySkills.join(', ') || 'core domain skills'}) were found in your CV.`
+        );
+      } else if (eligibilityTier === 'partial_match') {
+        explanationParts.push(
+          `Partial match: ${matchedSkills.length} skill${matchedSkills.length > 1 ? 's' : ''} matched (${matchedSkills.slice(0, 3).join(', ')}), but addressing missing skills will strengthen your application.`
         );
       } else {
         explanationParts.push(
-          `No direct overlap with required skills (${mandatorySkills.join(', ') || 'core domain skills'}).`
+          `Strong fit with ${matchedSkills.length} matched skill${matchedSkills.length > 1 ? 's' : ''} (${matchedSkills.slice(0, 3).join(', ')}).`
         );
       }
       explanationParts.push(`${locationNote}.`);
@@ -275,6 +336,7 @@ export async function POST(req: NextRequest) {
         workMode: job.is_remote ? 'Full-time · Remote' : 'Full-time · On-site',
         matchScore,
         eligibilityStatus,
+        eligibilityTier,
         isEligible,
         matchedSkills: Array.from(new Set(matchedSkills)),
         missingSkills: Array.from(new Set(missingSkills)),
@@ -289,11 +351,11 @@ export async function POST(req: NextRequest) {
       };
     });
 
-    // Sort: Eligible jobs first, then by matchScore descending
+    // Sort Order: Eligible (Strong Fit) & Partial Match first, then Missing Mandatory License & Low Skill Alignment
     recommendations.sort((a, b) => {
-      if (a.isEligible !== b.isEligible) {
-        return a.isEligible ? -1 : 1;
-      }
+      const rankDiff =
+        TIER_SORT_RANK[a.eligibilityTier] - TIER_SORT_RANK[b.eligibilityTier];
+      if (rankDiff !== 0) return rankDiff;
       return b.matchScore - a.matchScore;
     });
 

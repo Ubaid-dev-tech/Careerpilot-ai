@@ -133,7 +133,8 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     city: 'Karachi',
     workMode: 'Full-time · On-site',
     matchScore: 92,
-    eligibilityStatus: 'Eligible',
+    eligibilityStatus: 'Eligible (Strong Fit)',
+    eligibilityTier: 'eligible_strong',
     isEligible: true,
     matchedSkills: ['MATLAB', 'ETAP', 'Substation Testing'],
     missingSkills: ['SCADA HMI'],
@@ -156,6 +157,7 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     workMode: 'Full-time · On-site',
     matchScore: 86,
     eligibilityStatus: 'Missing Mandatory License: PEC',
+    eligibilityTier: 'missing_license',
     isEligible: false,
     matchedSkills: ['Simulink', 'Relay Protection', 'AutoCAD'],
     missingSkills: ['PEC Registration', 'PSS/E'],
@@ -177,7 +179,8 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     city: 'Islamabad',
     workMode: 'Full-time · Hybrid',
     matchScore: 81,
-    eligibilityStatus: 'Eligible',
+    eligibilityStatus: 'Eligible (Strong Fit)',
+    eligibilityTier: 'eligible_strong',
     isEligible: true,
     matchedSkills: ['Python', 'C++', 'IoT Sensors'],
     missingSkills: ['MQTT', 'RTOS'],
@@ -199,7 +202,8 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     city: 'Lahore',
     workMode: 'Full-time · Hybrid',
     matchScore: 77,
-    eligibilityStatus: 'Eligible',
+    eligibilityStatus: 'Eligible (Strong Fit)',
+    eligibilityTier: 'eligible_strong',
     isEligible: true,
     matchedSkills: ['Python', 'MATLAB', 'Excel Modeling'],
     missingSkills: ['SQL', 'Power BI'],
@@ -245,6 +249,7 @@ export default function CareerPilotDashboard() {
     'Showing analysis for uploaded sample CV'
   );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [validationNotice, setValidationNotice] = useState<string | null>(null);
 
   const [profile, setProfile] = useState<StructuredCV | null>(null);
   const [ats, setAts] = useState<ATSAnalysisResult>(SAMPLE_ATS);
@@ -257,6 +262,34 @@ export default function CareerPilotDashboard() {
   const handleFileSelected = (file: File | null | undefined) => {
     if (!file) return;
     setErrorMsg(null);
+    setValidationNotice(null);
+
+    const lowerName = file.name.toLowerCase();
+    const isPdf =
+      lowerName.endsWith('.pdf') || file.type === 'application/pdf';
+    const isDocx =
+      lowerName.endsWith('.docx') ||
+      file.type ===
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+    if (!isPdf && !isDocx) {
+      setSelectedFile(null);
+      const msg = `"${file.name}" is not a supported format. Please upload a PDF (.pdf) or Word (.docx) CV file.`;
+      setValidationNotice(msg);
+      setStatusText('Unsupported file format — choose a .pdf or .docx file.');
+      return;
+    }
+
+    const maxBytes = 5 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setSelectedFile(null);
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+      const msg = `"${file.name}" is ${sizeMb} MB, which exceeds the 5 MB upload limit. Please compress your CV under 5 MB and try again.`;
+      setValidationNotice(msg);
+      setStatusText('File exceeds 5 MB limit — please upload a smaller file.');
+      return;
+    }
+
     setSelectedFile(file);
     setSelectedFileName(file.name);
     setStatusText('File ready — click Analyze My CV to run diagnostics');
@@ -608,6 +641,21 @@ export default function CareerPilotDashboard() {
                 </span>
               </div>
             </div>
+
+            {validationNotice && (
+              <div
+                role="status"
+                className="bg-warning-container text-on-warning-container px-4 py-3 rounded-md font-body text-body-md flex items-center gap-2"
+              >
+                <span
+                  className="material-symbols-outlined text-body-lg shrink-0"
+                  aria-hidden="true"
+                >
+                  info
+                </span>
+                <span>{validationNotice}</span>
+              </div>
+            )}
 
             {errorMsg && (
               <div
@@ -1093,7 +1141,7 @@ export default function CareerPilotDashboard() {
                   </header>
 
                   <div>
-                    {job.isEligible ? (
+                    {job.eligibilityTier === 'eligible_strong' ? (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
                         <span
                           className="material-symbols-outlined text-body-md"
@@ -1105,13 +1153,37 @@ export default function CareerPilotDashboard() {
                           {job.eligibilityStatus}
                         </span>
                       </span>
-                    ) : (
+                    ) : job.eligibilityTier === 'partial_match' ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800">
+                        <span
+                          className="material-symbols-outlined text-body-md"
+                          aria-hidden="true"
+                        >
+                          tune
+                        </span>
+                        <span className="font-body text-label-md">
+                          {job.eligibilityStatus}
+                        </span>
+                      </span>
+                    ) : job.eligibilityTier === 'missing_license' ? (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container">
                         <span
                           className="material-symbols-outlined text-body-md"
                           aria-hidden="true"
                         >
                           warning
+                        </span>
+                        <span className="font-body text-label-md">
+                          {job.eligibilityStatus}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant">
+                        <span
+                          className="material-symbols-outlined text-body-md"
+                          aria-hidden="true"
+                        >
+                          info
                         </span>
                         <span className="font-body text-label-md">
                           {job.eligibilityStatus}
