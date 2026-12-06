@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSession, signOut } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type {
   ATSAnalysisResult,
@@ -14,6 +15,10 @@ import AnalysisLoadingState, {
 import ATSScoreSection from '@/components/ATSScoreSection';
 import WeaknessCard from '@/components/WeaknessCard';
 import JobMatchCard from '@/components/JobMatchCard';
+import AuthModal from '@/components/AuthModal';
+import MyReportsDrawer, {
+  type SavedReportRecord,
+} from '@/components/MyReportsDrawer';
 
 const SAMPLE_ATS: ATSAnalysisResult = {
   overallScore: 78,
@@ -246,9 +251,16 @@ function hasMissingKeyCVSections(cv: StructuredCV | null | undefined): boolean {
 }
 
 export default function CareerPilotDashboard() {
+  const { data: session, status: sessionStatus } = useSession();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const scoreSectionRef = useRef<HTMLElement | null>(null);
   const uploadSectionRef = useRef<HTMLElement | null>(null);
+
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [reportsDrawerOpen, setReportsDrawerOpen] = useState(false);
+  const [savedReports, setSavedReports] = useState<SavedReportRecord[]>([]);
+  const [reportsLoading, setReportsLoading] = useState(false);
+  const [reportSavedNotice, setReportSavedNotice] = useState(false);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedFileName, setSelectedFileName] = useState<string>(
@@ -271,6 +283,50 @@ export default function CareerPilotDashboard() {
   const [showAllDatabaseSectors, setShowAllDatabaseSectors] = useState(false);
   const [selectedCity, setSelectedCity] = useState<string>('All Cities');
   const [showAllJobs, setShowAllJobs] = useState(false);
+
+  const fetchSavedReports = useCallback(async () => {
+    if (!session?.user?.email) return;
+    setReportsLoading(true);
+    try {
+      const res = await fetch('/api/reports');
+      if (res.ok) {
+        const data = await res.json();
+        setSavedReports(data.reports || []);
+      }
+    } catch {
+      // ignore background fetch error
+    } finally {
+      setReportsLoading(false);
+    }
+  }, [session?.user?.email]);
+
+  useEffect(() => {
+    if (reportsDrawerOpen && session?.user?.email) {
+      fetchSavedReports();
+    }
+  }, [reportsDrawerOpen, session?.user?.email, fetchSavedReports]);
+
+  const handleLoadSavedReport = (report: SavedReportRecord) => {
+    if (report.analysis_json?.ats) {
+      setAts(report.analysis_json.ats);
+    }
+    if (report.analysis_json?.jobs) {
+      setJobs(report.analysis_json.jobs);
+    }
+    if (report.analysis_json?.profile !== undefined) {
+      setProfile(report.analysis_json.profile);
+    }
+    setSelectedFileName(report.cv_filename);
+    setHasLiveResult(true);
+    setReportSavedNotice(true);
+    setStatusText(`Loaded saved report for ${report.cv_filename}`);
+    setTimeout(() => {
+      scoreSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 100);
+  };
 
   useEffect(() => {
     if (!isProcessing || analysisStage !== 1) return;
@@ -376,7 +432,7 @@ export default function CareerPilotDashboard() {
         throw new Error(jobsData.error || 'Failed to match jobs.');
       }
 
-      setAts({
+      const nextAts: ATSAnalysisResult = {
         overallScore: analyzeData.overallScore,
         badgeLabel: analyzeData.badgeLabel,
         badgeVariant: analyzeData.badgeVariant,
@@ -385,14 +441,40 @@ export default function CareerPilotDashboard() {
         weaknesses: analyzeData.weaknesses,
         recommendedRoles: analyzeData.recommendedRoles || [],
         cvRelevantSectors: analyzeData.cvRelevantSectors || [],
-      });
-      setJobs(jobsData.recommendations || []);
+      };
+      const nextJobs: JobRecommendation[] = jobsData.recommendations || [];
+
+      setAts(nextAts);
+      setJobs(nextJobs);
       setSelectedSector(ALL_RELEVANT_SECTORS);
       setShowAllDatabaseSectors(false);
       setSelectedCity('All Cities');
       setShowAllJobs(false);
       setHasLiveResult(true);
+      setReportSavedNotice(false);
       setStatusText(`Analysis complete for ${uploadData.fileName}`);
+
+      if (session?.user?.email) {
+        fetch('/api/reports', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cv_filename: uploadData.fileName,
+            ats_score: nextAts.overallScore,
+            analysis_json: {
+              profile: uploadData.structured,
+              ats: nextAts,
+              jobs: nextJobs,
+            },
+          }),
+        })
+          .then((r) => {
+            if (r.ok) {
+              setReportSavedNotice(true);
+            }
+          })
+          .catch(() => {});
+      }
 
       if (hasMissingKeyCVSections(uploadData.structured)) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -649,13 +731,62 @@ export default function CareerPilotDashboard() {
           </nav>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+            <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
               <span
                 className="w-2 h-2 rounded-full bg-[#10B981]"
                 aria-hidden="true"
               />
               <span className="font-body text-label-md">HEC &amp; PEC Ready</span>
             </span>
+
+            {sessionStatus !== 'loading' &&
+              (session?.user ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setReportsDrawerOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] border border-slate-200 text-[#0F172A] hover:bg-slate-100 transition-colors duration-150 font-body text-label-md cursor-pointer"
+                  >
+                    <span
+                      className="material-symbols-outlined text-body-md text-[#10B981]"
+                      aria-hidden="true"
+                    >
+                      folder_special
+                    </span>
+                    <span>My Reports</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => signOut({ callbackUrl: '/' })}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors duration-150 font-body text-label-md cursor-pointer"
+                    title={session.user.email || 'Signed in'}
+                  >
+                    <span className="hidden sm:inline max-w-[110px] truncate">
+                      {session.user.name || session.user.email}
+                    </span>
+                    <span
+                      className="material-symbols-outlined text-body-md"
+                      aria-hidden="true"
+                    >
+                      logout
+                    </span>
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer"
+                >
+                  <span
+                    className="material-symbols-outlined text-body-md text-[#10B981]"
+                    aria-hidden="true"
+                  >
+                    login
+                  </span>
+                  <span>Sign In</span>
+                </button>
+              ))}
 
             {hasLiveResult && (
               <button
@@ -925,18 +1056,59 @@ export default function CareerPilotDashboard() {
                       } experience`}
                     </h2>
                   </div>
-                  {profile.certifications.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {profile.certifications.map((cert, i) => (
-                        <span
-                          key={i}
-                          className="px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 font-body text-label-md text-[#0F172A]"
-                        >
-                          {cert}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {profile.certifications.map((cert, i) => (
+                      <span
+                        key={i}
+                        className="px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 font-body text-label-md text-[#0F172A]"
+                      >
+                        {cert}
+                      </span>
+                    ))}
+                    {session?.user ? (
+                      reportSavedNotice ? (
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-body text-label-md">
+                          <span className="material-symbols-outlined text-body-sm">
+                            bookmark_added
+                          </span>
+                          Saved to My Reports
                         </span>
-                      ))}
-                    </div>
-                  )}
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await fetch('/api/reports', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                cv_filename: selectedFileName,
+                                ats_score: ats.overallScore,
+                                analysis_json: { profile, ats, jobs },
+                              }),
+                            });
+                            if (res.ok) setReportSavedNotice(true);
+                          }}
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0F172A] text-white hover:bg-slate-800 font-body text-label-md cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-body-sm">
+                            bookmark_add
+                          </span>
+                          Save Report
+                        </button>
+                      )
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setAuthModalOpen(true)}
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 text-slate-700 hover:bg-slate-100 font-body text-label-md cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-body-sm text-[#10B981]">
+                          bookmark_add
+                        </span>
+                        Sign in to Save Report
+                      </button>
+                    )}
+                  </div>
                 </div>
                 {profile.skills.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2">
@@ -1294,6 +1466,19 @@ export default function CareerPilotDashboard() {
           </span>
         </div>
       </footer>
+
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+      />
+
+      <MyReportsDrawer
+        isOpen={reportsDrawerOpen}
+        onClose={() => setReportsDrawerOpen(false)}
+        reports={savedReports}
+        loading={reportsLoading}
+        onLoadReport={handleLoadSavedReport}
+      />
     </div>
   );
 }

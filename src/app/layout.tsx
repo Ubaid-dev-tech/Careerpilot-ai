@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import Providers from '@/components/Providers';
 
 export const metadata: Metadata = {
   title: 'CareerPilot AI — Evidence-Based CV Analysis & Pakistani Job Matching',
@@ -25,7 +26,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-[#F8FAFC] text-[#0F172A] font-body antialiased selection:bg-[#10B981]/20 selection:text-[#0F172A]">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
