@@ -20,7 +20,7 @@ export async function ensureAuthTables(): Promise<void> {
       image TEXT,
       provider VARCHAR(50) NOT NULL DEFAULT 'credentials',
       is_verified BOOLEAN DEFAULT false,
-      verification_code VARCHAR(16),
+      verification_code VARCHAR(10),
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
   `);
@@ -29,7 +29,10 @@ export async function ensureAuthTables(): Promise<void> {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT false;
   `);
   await pool.query(`
-    ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_code VARCHAR(16);
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_code VARCHAR(10);
+  `);
+  await pool.query(`
+    UPDATE users SET is_verified = true WHERE provider = 'google' AND (is_verified IS NULL OR is_verified = false);
   `);
 
   await pool.query(`
@@ -99,7 +102,7 @@ export const authOptions: NextAuthOptions = {
 
         if (!user.is_verified) {
           throw new Error(
-            'Email not verified. Please complete the 6-digit verification code step.'
+            'Please verify your email address first using the 6-digit code sent to your inbox.'
           );
         }
 

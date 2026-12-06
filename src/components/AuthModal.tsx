@@ -25,6 +25,7 @@ export default function AuthModal({
   const [otpStep, setOtpStep] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
@@ -83,12 +84,16 @@ export default function AuthModal({
           throw new Error(regData.error || 'Failed to create account.');
         }
 
-        setOtpStep(true);
-        setInfoMsg(
-          regData.message ||
-            'A 6-digit verification code has been sent to your email.'
-        );
-        setLoading(false);
+        if (regData.requiresVerification) {
+          setOtpStep(true);
+          setOtpCode('');
+          setInfoMsg(
+            regData.message ||
+              'A 6-digit verification code has been sent to your email.'
+          );
+          setLoading(false);
+          return;
+        }
         return;
       }
 
@@ -154,6 +159,31 @@ export default function AuthModal({
     }
   };
 
+  const handleResendCode = async () => {
+    setError(null);
+    setInfoMsg(null);
+    setResending(true);
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      const regRes = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email: normalizedEmail, password }),
+      });
+      const regData = await regRes.json();
+      if (!regRes.ok) {
+        throw new Error(regData.error || 'Failed to resend verification code.');
+      }
+      setInfoMsg('A fresh 6-digit verification code has been sent to your email.');
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to resend verification code.'
+      );
+    } finally {
+      setResending(false);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
@@ -177,7 +207,7 @@ export default function AuthModal({
             className="font-headline text-headline-md text-[#0F172A]"
           >
             {otpStep
-              ? 'Verify your email address'
+              ? 'Verify Your Email'
               : mode === 'login'
               ? 'Sign in to CareerPilot AI'
               : 'Create your CareerPilot account'}
@@ -320,23 +350,34 @@ export default function AuthModal({
 
             <button
               type="submit"
-              disabled={loading || otpCode.length !== 6}
+              disabled={loading || resending || otpCode.length !== 6}
               className="w-full py-2.5 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-body text-label-lg transition-colors cursor-pointer disabled:opacity-60"
             >
-              {loading ? 'Verifying...' : 'Verify Email & Sign In'}
+              {loading ? 'Verifying...' : 'Verify & Create Account'}
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setOtpStep(false);
-                setError(null);
-                setInfoMsg(null);
-              }}
-              className="text-center font-body text-body-sm text-slate-500 hover:text-[#0F172A] cursor-pointer"
-            >
-              Back to Sign Up
-            </button>
+            <div className="flex items-center justify-between pt-1">
+              <button
+                type="button"
+                disabled={loading || resending}
+                onClick={handleResendCode}
+                className="font-body text-body-sm font-semibold text-[#10B981] hover:text-emerald-700 cursor-pointer disabled:opacity-60"
+              >
+                {resending ? 'Resending...' : 'Resend Code'}
+              </button>
+              <button
+                type="button"
+                disabled={loading || resending}
+                onClick={() => {
+                  setOtpStep(false);
+                  setError(null);
+                  setInfoMsg(null);
+                }}
+                className="font-body text-body-sm text-slate-500 hover:text-[#0F172A] cursor-pointer"
+              >
+                Back to Sign Up
+              </button>
+            </div>
           </form>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">

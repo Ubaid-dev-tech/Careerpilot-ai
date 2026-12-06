@@ -96,6 +96,7 @@ export async function POST(req: NextRequest) {
         `UPDATE users
          SET name = $1,
              password_hash = $2,
+             is_verified = false,
              verification_code = $3,
              provider = 'credentials'
          WHERE email = $4`,
@@ -113,6 +114,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
+        success: true,
         requiresVerification: true,
         email,
         message: 'A 6-digit verification code has been sent to your email.',
