@@ -1,6 +1,7 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
+import { cookies } from 'next/headers';
 import bcrypt from 'bcryptjs';
 import { getPool } from '@/lib/db';
 
@@ -18,8 +19,17 @@ export async function ensureAuthTables(): Promise<void> {
       password_hash TEXT,
       image TEXT,
       provider VARCHAR(50) NOT NULL DEFAULT 'credentials',
+      is_verified BOOLEAN DEFAULT false,
+      verification_code VARCHAR(16),
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+  `);
+
+  await pool.query(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT false;
+  `);
+  await pool.query(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_code VARCHAR(16);
   `);
 
   await pool.query(`
@@ -43,11 +53,16 @@ interface UserRow {
   password_hash: string | null;
   image: string | null;
   provider: string;
+  is_verified: boolean;
 }
 
 export const authOptions: NextAuthOptions = {
   session: {
     strategy: 'jwt',
+  },
+  pages: {
+    signIn: '/',
+    error: '/',
   },
   secret:
     process.env.NEXTAUTH_SECRET ||
@@ -75,13 +90,20 @@ export const authOptions: NextAuthOptions = {
         await ensureAuthTables();
         const pool = getPool();
         const res = await pool.query<UserRow>(
-          `SELECT id, name, email, password_hash, image, provider FROM users WHERE email = $1`,
+          `SELECT id, name, email, password_hash, image, provider, is_verified
+           FROM users WHERE email = $1`,
           [email]
         );
 
         const user = res.rows[0];
         if (!user || !user.password_hash) {
           throw new Error('Invalid email or password.');
+        }
+
+        if (!user.is_verified) {
+          throw new Error(
+            'Email not verified. Please complete the 6-digit verification code step.'
+          );
         }
 
         const isValid = await bcrypt.compare(password, user.password_hash);
@@ -104,14 +126,35 @@ export const authOptions: NextAuthOptions = {
         await ensureAuthTables();
         const pool = getPool();
         const normalizedEmail = user.email.trim().toLowerCase();
-        await pool.query(
-          `INSERT INTO users (name, email, image, provider)
-           VALUES ($1, $2, $3, 'google')
-           ON CONFLICT (email) DO UPDATE SET
-             name = COALESCE(EXCLUDED.name, users.name),
-             image = COALESCE(EXCLUDED.image, users.image)`,
-          [user.name || 'Google User', normalizedEmail, user.image || null]
+
+        const cookieStore = await cookies();
+        const authMode = cookieStore.get('cp_auth_mode')?.value || 'signin';
+
+        const existingRes = await pool.query<{ id: string }>(
+          `SELECT id FROM users WHERE email = $1`,
+          [normalizedEmail]
         );
+
+        if (authMode === 'signin' && existingRes.rows.length === 0) {
+          return '/?authError=NotRegistered';
+        }
+
+        if (existingRes.rows.length === 0) {
+          await pool.query(
+            `INSERT INTO users (name, email, image, provider, is_verified)
+             VALUES ($1, $2, $3, 'google', true)`,
+            [user.name || 'Google User', normalizedEmail, user.image || null]
+          );
+        } else {
+          await pool.query(
+            `UPDATE users
+             SET name = COALESCE($1, name),
+                 image = COALESCE($2, image),
+                 is_verified = true
+             WHERE email = $3`,
+            [user.name || null, user.image || null, normalizedEmail]
+          );
+        }
       }
       return true;
     },

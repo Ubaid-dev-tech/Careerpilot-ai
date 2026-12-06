@@ -257,6 +257,8 @@ export default function CareerPilotDashboard() {
   const uploadSectionRef = useRef<HTMLElement | null>(null);
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
+  const [authInitialError, setAuthInitialError] = useState<string | null>(null);
   const [reportsDrawerOpen, setReportsDrawerOpen] = useState(false);
   const [savedReports, setSavedReports] = useState<SavedReportRecord[]>([]);
   const [reportsLoading, setReportsLoading] = useState(false);
@@ -327,6 +329,18 @@ export default function CareerPilotDashboard() {
       });
     }, 100);
   };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const authError = params.get('authError');
+    if (authError === 'NotRegistered') {
+      setAuthModalMode('login');
+      setAuthInitialError('You have not registered yet. Please sign up first.');
+      setAuthModalOpen(true);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   useEffect(() => {
     if (!isProcessing || analysisStage !== 1) return;
@@ -773,19 +787,30 @@ export default function CareerPilotDashboard() {
                   </button>
                 </>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setAuthModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer"
-                >
-                  <span
-                    className="material-symbols-outlined text-body-md text-[#10B981]"
-                    aria-hidden="true"
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthInitialError(null);
+                      setAuthModalMode('login');
+                      setAuthModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer"
                   >
-                    login
-                  </span>
-                  <span>Sign In</span>
-                </button>
+                    <span>Sign In</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthInitialError(null);
+                      setAuthModalMode('signup');
+                      setAuthModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#10B981] text-white hover:bg-emerald-600 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-sm"
+                  >
+                    <span>Sign Up</span>
+                  </button>
+                </div>
               ))}
 
             {hasLiveResult && (
@@ -1469,7 +1494,12 @@ export default function CareerPilotDashboard() {
 
       <AuthModal
         isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
+        initialMode={authModalMode}
+        initialError={authInitialError}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setAuthInitialError(null);
+        }}
       />
 
       <MyReportsDrawer
