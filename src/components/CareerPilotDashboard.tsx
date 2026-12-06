@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSession, signOut } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type {
   ATSAnalysisResult,
@@ -16,6 +16,7 @@ import ATSScoreSection from '@/components/ATSScoreSection';
 import WeaknessCard from '@/components/WeaknessCard';
 import JobMatchCard from '@/components/JobMatchCard';
 import AuthModal from '@/components/AuthModal';
+import SignOutModal from '@/components/SignOutModal';
 import MyReportsDrawer, {
   type SavedReportRecord,
 } from '@/components/MyReportsDrawer';
@@ -259,6 +260,7 @@ export default function CareerPilotDashboard() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
   const [authInitialError, setAuthInitialError] = useState<string | null>(null);
+  const [signOutModalOpen, setSignOutModalOpen] = useState(false);
   const [reportsDrawerOpen, setReportsDrawerOpen] = useState(false);
   const [savedReports, setSavedReports] = useState<SavedReportRecord[]>([]);
   const [reportsLoading, setReportsLoading] = useState(false);
@@ -771,7 +773,7 @@ export default function CareerPilotDashboard() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => signOut({ callbackUrl: '/' })}
+                    onClick={() => setSignOutModalOpen(true)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors duration-150 font-body text-label-md cursor-pointer"
                     title={session.user.email || 'Signed in'}
                   >
@@ -1500,6 +1502,11 @@ export default function CareerPilotDashboard() {
           setAuthModalOpen(false);
           setAuthInitialError(null);
         }}
+      />
+
+      <SignOutModal
+        isOpen={signOutModalOpen}
+        onClose={() => setSignOutModalOpen(false)}
       />
 
       <MyReportsDrawer

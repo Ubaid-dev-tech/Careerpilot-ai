@@ -64,10 +64,7 @@ export const authOptions: NextAuthOptions = {
     signIn: '/',
     error: '/',
   },
-  secret:
-    process.env.NEXTAUTH_SECRET ||
-    process.env.GEMINI_API_KEY ||
-    'careerpilot-ai-fallback-secret',
+  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID || '',
@@ -128,7 +125,10 @@ export const authOptions: NextAuthOptions = {
         const normalizedEmail = user.email.trim().toLowerCase();
 
         const cookieStore = await cookies();
-        const authMode = cookieStore.get('cp_auth_mode')?.value || 'signin';
+        const authMode =
+          cookieStore.get('auth_mode')?.value ||
+          cookieStore.get('cp_auth_mode')?.value ||
+          'signin';
 
         const existingRes = await pool.query<{ id: string }>(
           `SELECT id FROM users WHERE email = $1`,

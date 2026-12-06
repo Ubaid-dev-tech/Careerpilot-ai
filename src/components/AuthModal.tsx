@@ -45,12 +45,20 @@ export default function AuthModal({
     setError(null);
     setInfoMsg(null);
     setGoogleLoading(true);
+    const timeoutId = window.setTimeout(() => {
+      setGoogleLoading(false);
+      setError(
+        'Google sign-in did not redirect in time. Please check your Google OAuth settings and try again.'
+      );
+    }, 10000);
+
     try {
       const authMode = mode === 'signup' ? 'signup' : 'signin';
-      document.cookie = `cp_auth_mode=${authMode}; path=/; max-age=300; SameSite=Lax`;
+      document.cookie = `auth_mode=${authMode}; path=/; max-age=300; SameSite=Lax`;
       await signIn('google', { callbackUrl: '/' });
     } catch {
-      setError('Failed to start Google sign-in.');
+      window.clearTimeout(timeoutId);
+      setError('Failed to start Google sign-in. Please try again.');
       setGoogleLoading(false);
     }
   };
