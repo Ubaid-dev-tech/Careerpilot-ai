@@ -1,4 +1,5 @@
 import { GoogleGenAI, Type, type Schema } from '@google/genai';
+import { computeATSScore } from '@/lib/ats';
 import type {
   CareerRoleRecommendation,
   StructuredCV,
@@ -197,10 +198,29 @@ ${rawText.slice(0, 25000)}
       ]
     : prompt;
 
-  const text =
-    (await generateJsonWithFallback(contents, 0.1, STRUCTURED_CV_SCHEMA)) || '{}';
-  const parsed = safeParseJson<Partial<StructuredCV>>(text);
+  try {
+    const text =
+      (await generateJsonWithFallback(contents, 0.1, STRUCTURED_CV_SCHEMA)) || '{}';
+    const parsed = safeParseJson<Partial<StructuredCV>>(text);
+    return normalizeStructuredCV(parsed);
+  } catch (err) {
+    // If multimodal PDF call failed, retry text-only once before local fallback
+    if (pdfBase64) {
+      try {
+        const textOnly =
+          (await generateJsonWithFallback(prompt, 0.1, STRUCTURED_CV_SCHEMA)) || '{}';
+        const parsed = safeParseJson<Partial<StructuredCV>>(textOnly);
+        return normalizeStructuredCV(parsed);
+      } catch {
+        // fall through to deterministic local parser
+      }
+    }
+    console.warn('Gemini extractStructuredCV failed, using deterministic fallback:', err);
+    return extractStructuredCVFallback(rawText);
+  }
+}
 
+function normalizeStructuredCV(parsed: Partial<StructuredCV>): StructuredCV {
   return {
     name:
       typeof parsed.name === 'string' && parsed.name.trim()
@@ -225,6 +245,97 @@ ${rawText.slice(0, 25000)}
           (c): c is string => typeof c === 'string' && c.trim().length > 0
         )
       : [],
+  };
+}
+
+function extractStructuredCVFallback(rawText: string): StructuredCV {
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const firstLine = lines[0] || 'Candidate';
+  const name =
+    firstLine.length <= 50 && !/@|http|\d{4}/i.test(firstLine)
+      ? firstLine
+      : 'Candidate';
+
+  const cities = [
+    'Lahore',
+    'Karachi',
+    'Islamabad',
+    'Rawalpindi',
+    'Faisalabad',
+    'Multan',
+    'Peshawar',
+    'Quetta',
+    'Sialkot',
+    'Gujranwala',
+    'Hyderabad',
+  ];
+  const city =
+    cities.find((c) => new RegExp(`\\b${c}\\b`, 'i').test(rawText)) || '';
+
+  const knownSkills = [
+    'Python',
+    'JavaScript',
+    'TypeScript',
+    'React',
+    'Next.js',
+    'Node.js',
+    'Java',
+    'C++',
+    'SQL',
+    'PostgreSQL',
+    'MongoDB',
+    'Docker',
+    'AWS',
+    'Git',
+    'MATLAB',
+    'Simulink',
+    'AutoCAD',
+    'SolidWorks',
+    'ETAP',
+    'PLC',
+    'SCADA',
+    'Excel',
+    'Power BI',
+    'Machine Learning',
+    'TensorFlow',
+    'PyTorch',
+    'Flutter',
+    'HTML',
+    'CSS',
+    'Tailwind CSS',
+  ];
+  const skills = knownSkills.filter((skill) => {
+    const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`\\b${escaped}\\b`, 'i').test(rawText);
+  });
+
+  const certs: string[] = [];
+  if (/\bpec\b/i.test(rawText)) certs.push('PEC');
+  if (/\bpmdc\b|\bpmc\b/i.test(rawText)) certs.push('PMDC');
+  if (/\bacca\b/i.test(rawText)) certs.push('ACCA');
+
+  const degreeMatches = lines.filter((l) =>
+    /\b(bs|b\.s|be|b\.e|bsc|b\.sc|ms|m\.s|mba|bba|mbbs|bachelor|master)\b/i.test(l)
+  );
+  const education = degreeMatches.slice(0, 2).map((d) => ({
+    degree: d.slice(0, 90),
+    institution: '',
+  }));
+
+  const expMatch = rawText.match(/(\d+)\+?\s*years?\s+(?:of\s+)?experience/i);
+  const experience_years = expMatch ? Number(expMatch[1]) || 0 : 0;
+
+  return {
+    name,
+    city,
+    education,
+    skills,
+    experience_years,
+    projects: [],
+    certifications: certs,
   };
 }
 
@@ -444,10 +555,19 @@ RAW CV TEXT:
 ${rawText.slice(0, 25000)}
 """`;
 
-  const text =
-    (await generateJsonWithFallback(prompt, 0.1, COMPREHENSIVE_ANALYSIS_SCHEMA)) ||
-    '{}';
-  const parsed = safeParseJson<Partial<RawComprehensiveAnalysis>>(text);
+  let parsed: Partial<RawComprehensiveAnalysis>;
+  try {
+    const text =
+      (await generateJsonWithFallback(prompt, 0.1, COMPREHENSIVE_ANALYSIS_SCHEMA)) ||
+      '{}';
+    parsed = safeParseJson<Partial<RawComprehensiveAnalysis>>(text);
+  } catch (err) {
+    console.warn(
+      'Gemini analyzeCVComprehensive unavailable, using deterministic fallback:',
+      err
+    );
+    return buildDeterministicFallbackAnalysis(rawText, structured, marketKeywords);
+  }
 
   const qScore = clampScore(parsed.subScores?.quantifiedImpact?.score, 0, 30);
   const rScore = clampScore(parsed.subScores?.roleSkillsAlignment?.score, 0, 30);
@@ -615,4 +735,102 @@ export async function recommendCareerRoles(
 ): Promise<CareerRoleRecommendation[]> {
   const result = await analyzeCVComprehensive(rawText, structured, []);
   return result.matchedRoles;
+}
+
+function buildDeterministicFallbackAnalysis(
+  rawText: string,
+  structured: StructuredCV,
+  marketKeywords: string[]
+): ComprehensiveCVAnalysis {
+  const atsBase = computeATSScore(rawText, structured, marketKeywords);
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 15);
+  const sampleQuote =
+    lines.find((l) => l.length >= 25 && l.length <= 160) ||
+    rawText.trim().slice(0, 140);
+
+  const weaknesses: WeaknessFinding[] = [];
+  if (!/\b\d+(%|\+|x|k|ms|sec|users|projects)\b/i.test(rawText)) {
+    const issue = 'Bullets lack quantified metrics or measurable outcomes.';
+    const improvedRewrite =
+      'Rewrite key project/work bullets with concrete numbers (e.g., "Built [feature] using [tool], improving [metric] by [X%] for [N] users").';
+    weaknesses.push({
+      category: 'Quantified Impact',
+      title: 'Missing Measurable Outcomes',
+      impact: 'High Impact',
+      evidence: sampleQuote,
+      improvement: improvedRewrite,
+      quote: sampleQuote,
+      issue,
+      improvedRewrite,
+    });
+  }
+
+  if (structured.skills.length < 4) {
+    const issue = 'Too few explicit technical or domain skills detected.';
+    const improvedRewrite =
+      'Add a dedicated Skills section listing your core tools, languages, and domain frameworks on single comma-separated lines.';
+    weaknesses.push({
+      category: 'Role & Technical Skills Alignment',
+      title: 'Limited Explicit Skill Keywords',
+      impact: 'Medium Impact',
+      evidence: sampleQuote,
+      improvement: improvedRewrite,
+      quote: sampleQuote,
+      issue,
+      improvedRewrite,
+    });
+  }
+
+  if (weaknesses.length === 0) {
+    const issue = 'Consider tailoring summary and top skills to target job descriptions.';
+    const improvedRewrite =
+      'Align your top 3–5 skills and project outcomes directly with the target role title at the top of your CV.';
+    weaknesses.push({
+      category: 'ATS Optimization',
+      title: 'Role-Specific Keyword Tailoring',
+      impact: 'Medium Impact',
+      evidence: sampleQuote,
+      improvement: improvedRewrite,
+      quote: sampleQuote,
+      issue,
+      improvedRewrite,
+    });
+  }
+
+  const topSkills = structured.skills.slice(0, 3).join(', ') || 'your core skills';
+  const matchedRoles: CareerRoleRecommendation[] = [
+    {
+      roleTitle: 'Associate Specialist',
+      sector: 'IT & Software',
+      fitLevel: 'Strong Fit',
+      whyYouQualify: `Supported by ${topSkills} and academic background in your CV.`,
+      nextSkillToUnlock: 'Portfolio & Domain Certification',
+    },
+  ];
+
+  const strengths: string[] = [];
+  if (structured.education.length > 0) {
+    strengths.push('Academic credentials clearly included.');
+  }
+  if (structured.skills.length > 0) {
+    strengths.push(`Detected ${structured.skills.length} relevant skills.`);
+  }
+
+  return {
+    atsScore: atsBase.overallScore,
+    overallScore: atsBase.overallScore,
+    badgeLabel: atsBase.badgeLabel,
+    badgeVariant: atsBase.badgeVariant,
+    summary: atsBase.summary,
+    overallVerdict: atsBase.summary,
+    subScores: atsBase.subScores,
+    strengths,
+    weaknesses,
+    missingKeywords: [],
+    matchedRoles,
+    recommendedRoles: matchedRoles,
+  };
 }
