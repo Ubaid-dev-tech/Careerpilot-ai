@@ -2,9 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  color-scheme: light;
+  background-color: #f8fafc;
+  color: #0f172a;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
+}
+
+input,
+textarea,
+select {
+  color: #0f172a;
+  background-color: #ffffff;
 }
 
 .material-symbols-outlined,

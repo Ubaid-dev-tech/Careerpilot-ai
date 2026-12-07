@@ -193,7 +193,7 @@ export default function AuthModal({
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-xl p-6 md:p-7 flex flex-col gap-5">
+      <div className="relative w-[95vw] max-w-md max-h-[90dvh] overflow-y-auto bg-white text-slate-900 border border-slate-200 rounded-2xl shadow-xl p-5 sm:p-7 flex flex-col gap-5">
         <button
           type="button"
           onClick={onClose}

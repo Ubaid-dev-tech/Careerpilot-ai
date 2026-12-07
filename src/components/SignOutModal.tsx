@@ -25,7 +25,7 @@ export default function SignOutModal({ isOpen, onClose }: SignOutModalProps) {
       aria-modal="true"
       aria-labelledby="signout-modal-title"
     >
-      <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl shadow-xl p-6 flex flex-col gap-5">
+      <div className="w-[95vw] max-w-sm max-h-[90dvh] overflow-y-auto bg-white text-slate-900 border border-slate-200 rounded-2xl shadow-xl p-5 sm:p-6 flex flex-col gap-5">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-full bg-slate-100 text-[#0F172A] flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-headline-sm">

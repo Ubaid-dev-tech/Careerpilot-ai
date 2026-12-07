@@ -279,6 +279,7 @@ export default function CareerPilotDashboard() {
     'Showing analysis for uploaded sample CV'
   );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pdfError, setPdfError] = useState<string | null>(null);
   const [validationNotice, setValidationNotice] = useState<string | null>(null);
 
   const [profile, setProfile] = useState<StructuredCV | null>(null);
@@ -733,13 +734,13 @@ export default function CareerPilotDashboard() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden">
       {/* Sticky Glassmorphism Top Navbar */}
       <header className="sticky top-0 z-50 bg-[#F8FAFC]/80 backdrop-blur-md border-b border-slate-200/80">
-        <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
-          <a href="#top" className="flex items-center gap-3 shrink-0">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-4">
+          <a href="#top" className="flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
             <span
-              className="w-10 h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-slate-900/10"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-slate-900/10"
               aria-hidden="true"
             >
               <svg
@@ -758,11 +759,11 @@ export default function CareerPilotDashboard() {
                 />
               </svg>
             </span>
-            <div className="flex flex-col">
-              <span className="font-headline text-headline-sm text-[#0F172A] leading-tight">
+            <div className="flex flex-col min-w-0">
+              <span className="font-headline text-headline-sm text-[#0F172A] leading-tight truncate">
                 CareerPilot AI
               </span>
-              <span className="font-body text-body-sm text-slate-500">
+              <span className="hidden sm:block font-body text-body-sm text-slate-500">
                 Pakistan Career Intelligence
               </span>
             </div>
@@ -783,7 +784,7 @@ export default function CareerPilotDashboard() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2.5 shrink-0">
             <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
               <span
                 className="w-2 h-2 rounded-full bg-[#10B981]"
@@ -798,7 +799,7 @@ export default function CareerPilotDashboard() {
                   <button
                     type="button"
                     onClick={() => setReportsDrawerOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8FAFC] border border-slate-200 text-[#0F172A] hover:bg-slate-100 transition-colors duration-150 font-body text-label-md cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#F8FAFC] border border-slate-200 text-[#0F172A] hover:bg-slate-100 transition-colors duration-150 font-body text-label-md cursor-pointer"
                   >
                     <span
                       className="material-symbols-outlined text-body-md text-[#10B981]"
@@ -811,7 +812,7 @@ export default function CareerPilotDashboard() {
                   <button
                     type="button"
                     onClick={() => setSignOutModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors duration-150 font-body text-label-md cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors duration-150 font-body text-label-md cursor-pointer"
                     title={session.user.email || 'Signed in'}
                   >
                     <span className="hidden sm:inline max-w-[110px] truncate">
@@ -826,7 +827,7 @@ export default function CareerPilotDashboard() {
                   </button>
                 </>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -834,7 +835,7 @@ export default function CareerPilotDashboard() {
                       setAuthModalMode('login');
                       setAuthModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer"
                   >
                     <span>Sign In</span>
                   </button>
@@ -845,7 +846,7 @@ export default function CareerPilotDashboard() {
                       setAuthModalMode('signup');
                       setAuthModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#10B981] text-white hover:bg-emerald-600 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-[#10B981] text-white hover:bg-emerald-600 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-sm"
                   >
                     <span>Sign Up</span>
                   </button>
@@ -1200,7 +1201,8 @@ export default function CareerPilotDashboard() {
               ats={ats}
               sectionRef={scoreSectionRef}
               isSignedIn={Boolean(session?.user)}
-              onDownloadPdf={() => {
+              onDownloadPdf={async () => {
+                setPdfError(null);
                 if (!session?.user) {
                   setAuthModalMode('login');
                   setAuthInitialError(null);
@@ -1210,33 +1212,65 @@ export default function CareerPilotDashboard() {
                   setAuthModalOpen(true);
                   return;
                 }
-                exportReportPdf({
-                  fileName: selectedFileName,
-                  ats,
-                  profile,
-                });
+                try {
+                  await exportReportPdf({
+                    fileName: selectedFileName,
+                    ats,
+                    profile,
+                  });
+                } catch (err) {
+                  setPdfError(
+                    err instanceof Error
+                      ? err.message
+                      : 'Failed to generate PDF report. Please try again.'
+                  );
+                }
               }}
             />
 
+            {pdfError && (
+              <div
+                role="alert"
+                className="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl font-body text-body-md flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="material-symbols-outlined text-body-lg text-rose-600 shrink-0"
+                    aria-hidden="true"
+                  >
+                    error
+                  </span>
+                  <span className="break-words whitespace-normal">{pdfError}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPdfError(null)}
+                  className="text-rose-700 hover:text-rose-950 font-body text-label-md shrink-0 cursor-pointer"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+
             {/* 3. CV Weaknesses & Improvements Panel */}
-            <section id="weaknesses" className="flex flex-col gap-6">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="flex flex-col gap-1">
-                  <h2 className="font-headline text-headline-lg text-[#0F172A]">
+            <section id="weaknesses" data-pdf-section className="flex flex-col gap-6 min-w-0">
+              <div data-pdf-header className="flex flex-wrap items-end justify-between gap-4 min-w-0">
+                <div className="flex flex-col gap-1 min-w-0">
+                  <h2 className="font-headline text-headline-lg text-[#0F172A] break-words whitespace-normal">
                     CV Weaknesses &amp; Improvements
                   </h2>
-                  <p className="font-body text-body-md text-slate-600">
+                  <p className="font-body text-body-md text-slate-600 break-words whitespace-normal">
                     Exact issues detected in your uploaded CV, paired with quoted
                     evidence and actionable fixes.
                   </p>
                 </div>
-                <span className="font-body text-label-md text-[#0F172A] bg-white border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shadow-sm">
+                <span className="font-body text-label-md text-[#0F172A] bg-white border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shadow-sm shrink-0">
                   {ats.weaknesses.length} Finding
                   {ats.weaknesses.length === 1 ? '' : 's'} Prioritized
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-5">
+              <div className="grid grid-cols-1 gap-5 min-w-0">
                 {ats.weaknesses.map((w, idx) => (
                   <WeaknessCard key={`${w.title}-${idx}`} weakness={w} />
                 ))}
@@ -1245,29 +1279,30 @@ export default function CareerPilotDashboard() {
 
             {/* 3.5 Recommended Career Roles & Paths Based on Your CV */}
             {ats.recommendedRoles && ats.recommendedRoles.length > 0 && (
-              <section id="career-roles" className="flex flex-col gap-6">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div className="flex flex-col gap-1">
-                    <h2 className="font-headline text-headline-lg text-[#0F172A]">
+              <section id="career-roles" data-pdf-section className="flex flex-col gap-6 min-w-0">
+                <div data-pdf-header className="flex flex-wrap items-end justify-between gap-4 min-w-0">
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <h2 className="font-headline text-headline-lg text-[#0F172A] break-words whitespace-normal">
                       Recommended Career Roles &amp; Paths Based on Your CV
                     </h2>
-                    <p className="font-body text-body-md text-slate-600">
+                    <p className="font-body text-body-md text-slate-600 break-words whitespace-normal">
                       Specific job titles grounded strictly in your verified education,
                       skills, and projects.
                     </p>
                   </div>
-                  <span className="font-body text-label-md text-[#0F172A] bg-white border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shadow-sm">
+                  <span className="font-body text-label-md text-[#0F172A] bg-white border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shadow-sm shrink-0">
                     {ats.recommendedRoles.length} Career Paths
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch min-w-0">
                   {ats.recommendedRoles.map((role, idx) => (
                     <motion.article
                       key={`${role.roleTitle}-${idx}`}
+                      data-pdf-card
                       whileHover={{ y: -3 }}
                       transition={{ duration: 0.18, ease: 'easeOut' }}
-                      className="bg-white border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-6 flex flex-col justify-between gap-4 h-full shadow-sm hover:shadow-md transition-colors duration-200"
+                      className="bg-white border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4 min-w-0 h-auto shadow-sm hover:shadow-md transition-colors duration-200"
                     >
                       <div className="flex flex-col gap-3">
                         <header className="flex items-start justify-between gap-3">

@@ -25,7 +25,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#F8FAFC] text-[#0F172A] font-body antialiased selection:bg-[#10B981]/20 selection:text-[#0F172A]">
+      <body className="bg-[#F8FAFC] text-[#0F172A] font-body antialiased overflow-x-hidden selection:bg-[#10B981]/20 selection:text-[#0F172A]">
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -40,16 +40,17 @@ export default function WeaknessCard({ weakness }: WeaknessCardProps) {
 
   return (
     <motion.article
+      data-pdf-card
       whileHover={{ y: -3 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
-      className="bg-white border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-colors duration-200"
+      className="bg-white border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-4 sm:p-6 flex flex-col gap-4 min-w-0 h-auto shadow-sm hover:shadow-md transition-colors duration-200"
     >
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#0F172A] text-white font-body text-label-md whitespace-nowrap">
+      <header className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#0F172A] text-white font-body text-label-md break-words whitespace-normal">
             {weakness.category}
           </span>
-          <h3 className="font-headline text-headline-sm text-[#0F172A]">
+          <h3 className="font-headline text-headline-sm text-[#0F172A] min-w-0 break-words whitespace-normal">
             {weakness.title}
           </h3>
         </div>
@@ -78,7 +79,7 @@ export default function WeaknessCard({ weakness }: WeaknessCardProps) {
               Evidence Quoted from CV
             </span>
           </div>
-          <blockquote className="font-mono text-mono-sm text-[#0F172A] leading-relaxed break-words">
+          <blockquote className="font-mono text-mono-sm text-[#0F172A] leading-relaxed min-w-0 break-words whitespace-normal">
             {weakness.evidence}
           </blockquote>
         </div>
@@ -108,7 +109,7 @@ export default function WeaknessCard({ weakness }: WeaknessCardProps) {
                 <span>{copied ? 'Copied!' : 'Copy Actionable Tip'}</span>
               </button>
             </div>
-            <p className="font-body text-body-md text-emerald-950 leading-relaxed">
+            <p className="font-body text-body-md text-emerald-950 leading-relaxed min-w-0 break-words whitespace-normal">
               {weakness.improvement}
             </p>
           </div>

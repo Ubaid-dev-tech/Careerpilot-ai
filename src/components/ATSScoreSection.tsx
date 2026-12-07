@@ -42,19 +42,20 @@ export default function ATSScoreSection({
     <section
       ref={sectionRef}
       id="ats-score"
-      className="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm flex flex-col gap-6"
+      data-pdf-section
+      className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 md:p-8 shadow-sm flex flex-col gap-6 min-w-0 h-auto"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-headline text-headline-md text-[#0F172A]">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 min-w-0">
+        <div className="flex flex-col gap-1 min-w-0">
+          <h2 className="font-headline text-headline-md text-[#0F172A] break-words whitespace-normal">
             CareerPilot Transparent ATS-Readiness Assessment
           </h2>
-          <p className="font-body text-body-md text-slate-600">
+          <p className="font-body text-body-md text-slate-600 break-words whitespace-normal">
             Weighted audit across parsing safety, structure, readability, and
             Pakistani industry keywords
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <span
             role="status"
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ${
@@ -76,6 +77,7 @@ export default function ATSScoreSection({
 
           <button
             type="button"
+            data-pdf-hide
             onClick={onDownloadPdf}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-body text-label-md transition-colors duration-150 cursor-pointer shadow-sm"
           >
@@ -139,7 +141,7 @@ export default function ATSScoreSection({
         </div>
 
         {/* 4 Sub-score Bars (animated on scroll) */}
-        <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 min-w-0">
           {ats.subScores.map((sub, idx) => {
             const isPass = sub.status === 'Pass';
             return (
@@ -147,10 +149,10 @@ export default function ATSScoreSection({
                 key={`${sub.name}-${ats.overallScore}`}
                 whileHover={{ y: -3 }}
                 transition={{ duration: 0.18, ease: 'easeOut' }}
-                className="bg-[#F8FAFC] border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-5 flex flex-col gap-3 transition-colors duration-200"
+                className="bg-[#F8FAFC] border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-4 sm:p-5 flex flex-col gap-3 min-w-0 h-auto transition-colors duration-200"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-headline text-headline-sm text-[#0F172A]">
+                <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <span className="font-headline text-headline-sm text-[#0F172A] min-w-0 break-words whitespace-normal">
                     {sub.name}
                   </span>
                   <span
@@ -197,7 +199,7 @@ export default function ATSScoreSection({
                   </span>
                 </div>
 
-                <p className="font-body text-body-sm text-slate-600">
+                <p className="font-body text-body-sm text-slate-600 min-w-0 break-words whitespace-normal">
                   {sub.note}
                 </p>
               </motion.div>

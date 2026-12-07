@@ -45,7 +45,7 @@ export default function MyReportsDrawer({
       aria-modal="true"
       aria-labelledby="my-reports-title"
     >
-      <div className="w-full max-w-md bg-white h-full border-l border-slate-200 shadow-2xl flex flex-col">
+      <div className="w-[95vw] max-w-md h-full max-h-[100dvh] bg-white text-slate-900 border-l border-slate-200 shadow-2xl flex flex-col">
         <header className="px-6 py-5 border-b border-slate-200 flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <h2
@@ -123,13 +123,22 @@ export default function MyReportsDrawer({
                       {rep.analysis_json?.ats && (
                         <button
                           type="button"
-                          onClick={() =>
-                            exportReportPdf({
-                              fileName: rep.cv_filename,
-                              ats: rep.analysis_json.ats!,
-                              profile: rep.analysis_json.profile,
-                            })
-                          }
+                          onClick={async () => {
+                            try {
+                              await exportReportPdf({
+                                fileName: rep.cv_filename,
+                                ats: rep.analysis_json.ats!,
+                                profile: rep.analysis_json.profile,
+                                preferTextFallback: true,
+                              });
+                            } catch (err) {
+                              window.alert(
+                                err instanceof Error
+                                  ? err.message
+                                  : 'Failed to generate PDF report. Please try again.'
+                              );
+                            }
+                          }}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#10B981] text-[#0F172A] font-body text-label-md cursor-pointer"
                           title="Download PDF Report"
                         >

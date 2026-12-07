@@ -1,18 +1,75 @@
+import { toPng } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import type { ATSAnalysisResult, StructuredCV } from '@/types/careerpilot';
 
-interface ExportReportOptions {
+export interface ExportReportOptions {
   fileName: string;
   ats: ATSAnalysisResult;
   profile?: StructuredCV | null;
+  preferTextFallback?: boolean;
 }
 
-export function exportReportPdf({
-  fileName,
-  ats,
-  profile,
-}: ExportReportOptions): void {
-  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+function sanitizeReportFileName(fileName: string): string {
+  const baseName =
+    fileName
+      .replace(/\.(pdf|docx)$/i, '')
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'CV';
+  return `CareerPilot_Report_${baseName}.pdf`;
+}
+
+function triggerBlobDownload(doc: jsPDF, outputFileName: string): void {
+  const blob = doc.output('blob');
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = outputFileName;
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+async function captureNodeToPng(node: HTMLElement): Promise<string> {
+  const pixelRatio =
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 1.5 : 2;
+  try {
+    return await toPng(node, {
+      pixelRatio,
+      cacheBust: true,
+      skipFonts: false,
+      backgroundColor: '#ffffff',
+    });
+  } catch {
+    // Safe fallback if any external font/icon stylesheet fails CORS inlining
+    return await toPng(node, {
+      pixelRatio,
+      cacheBust: true,
+      skipFonts: true,
+      backgroundColor: '#ffffff',
+    });
+  }
+}
+
+function loadImageDimensions(
+  dataUrl: string
+): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () =>
+      resolve({ width: img.naturalWidth || 860, height: img.naturalHeight || 200 });
+    img.onerror = () => reject(new Error('Failed to decode captured section image.'));
+    img.src = dataUrl;
+  });
+}
+
+function buildTextPdf(
+  doc: jsPDF,
+  fileName: string,
+  ats: ATSAnalysisResult,
+  profile?: StructuredCV | null
+): void {
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 44;
@@ -58,7 +115,6 @@ export function exportReportPdf({
     y += 20;
   };
 
-  // Branded Header Banner
   doc.setFillColor(15, 23, 42);
   doc.rect(0, 0, pageWidth, 84, 'F');
   doc.setFont('helvetica', 'bold');
@@ -74,15 +130,10 @@ export function exportReportPdf({
     month: 'short',
     year: 'numeric',
   });
-  doc.text(
-    `CV File: ${fileName}  |  Generated: ${generatedAt}`,
-    margin,
-    58
-  );
+  doc.text(`CV File: ${fileName}  |  Generated: ${generatedAt}`, margin, 58);
 
   y = 108;
 
-  // Candidate Summary (if available)
   if (profile) {
     const metaParts = [
       profile.name || 'Candidate',
@@ -101,7 +152,6 @@ export function exportReportPdf({
     y += 4;
   }
 
-  // Overall ATS Score Box
   const overallScore = ats.atsScore ?? ats.overallScore ?? 0;
   const verdict = ats.overallVerdict || ats.summary || '';
   ensureSpace(72);
@@ -126,7 +176,6 @@ export function exportReportPdf({
   doc.text(verdictLines.slice(0, 2), margin + 105, y + 40);
   y += 74;
 
-  // Sub-Scores
   if (Array.isArray(ats.subScores) && ats.subScores.length > 0) {
     drawSectionHeading('100-Point Rubric Breakdown');
     for (const sub of ats.subScores) {
@@ -140,20 +189,11 @@ export function exportReportPdf({
         [15, 23, 42],
         'bold'
       );
-      writeWrapped(
-        `  ${sub.note}`,
-        margin + 8,
-        maxWidth - 12,
-        9.5,
-        13,
-        [71, 85, 105],
-        'normal'
-      );
+      writeWrapped(`  ${sub.note}`, margin + 8, maxWidth - 12, 9.5, 13, [71, 85, 105]);
       y += 4;
     }
   }
 
-  // Strengths
   if (Array.isArray(ats.strengths) && ats.strengths.length > 0) {
     drawSectionHeading('Key Strengths');
     for (const s of ats.strengths) {
@@ -161,7 +201,6 @@ export function exportReportPdf({
     }
   }
 
-  // Weaknesses & Improved Rewrites
   if (Array.isArray(ats.weaknesses) && ats.weaknesses.length > 0) {
     drawSectionHeading('Evidence-Based Weaknesses & Improved Rewrites');
     for (const w of ats.weaknesses) {
@@ -187,14 +226,7 @@ export function exportReportPdf({
         );
       }
       if (w.issue && w.issue !== w.title) {
-        writeWrapped(
-          `Issue: ${w.issue}`,
-          margin + 10,
-          maxWidth - 16,
-          9.5,
-          13,
-          [180, 83, 9]
-        );
+        writeWrapped(`Issue: ${w.issue}`, margin + 10, maxWidth - 16, 9.5, 13, [180, 83, 9]);
       }
       const rewrite = w.improvedRewrite || w.improvement;
       if (rewrite) {
@@ -211,20 +243,11 @@ export function exportReportPdf({
     }
   }
 
-  // Missing Keywords
   if (Array.isArray(ats.missingKeywords) && ats.missingKeywords.length > 0) {
     drawSectionHeading('Missing Industry Keywords');
-    writeWrapped(
-      ats.missingKeywords.join(', '),
-      margin + 4,
-      maxWidth - 8,
-      10,
-      14,
-      [15, 23, 42]
-    );
+    writeWrapped(ats.missingKeywords.join(', '), margin + 4, maxWidth - 8, 10, 14, [15, 23, 42]);
   }
 
-  // Matched Roles
   const roles = ats.matchedRoles || ats.recommendedRoles || [];
   if (roles.length > 0) {
     drawSectionHeading('Matched Career Roles');
@@ -258,11 +281,141 @@ export function exportReportPdf({
       y += 4;
     }
   }
+}
 
-  const baseName = fileName
-    .replace(/\.(pdf|docx)$/i, '')
-    .replace(/[^a-zA-Z0-9_-]+/g, '_')
-    .replace(/^_+|_+$/g, '') || 'CV';
+export async function exportReportPdf({
+  fileName,
+  ats,
+  profile,
+  preferTextFallback = false,
+}: ExportReportOptions): Promise<void> {
+  const outputFileName = sanitizeReportFileName(fileName);
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
 
-  doc.save(`CareerPilot_Report_${baseName}.pdf`);
+  const domSections =
+    !preferTextFallback && typeof document !== 'undefined'
+      ? Array.from(document.querySelectorAll<HTMLElement>('[data-pdf-section]'))
+      : [];
+
+  if (domSections.length === 0) {
+    buildTextPdf(doc, fileName, ats, profile);
+    triggerBlobDownload(doc, outputFileName);
+    return;
+  }
+
+  // Render into a clean off-screen fixed-width (860px) light-background container
+  // so mobile devices produce the exact crisp desktop layout.
+  const host = document.createElement('div');
+  host.style.position = 'fixed';
+  host.style.left = '-99999px';
+  host.style.top = '0';
+  host.style.width = '860px';
+  host.style.backgroundColor = '#ffffff';
+  host.style.color = '#0f172a';
+  host.style.colorScheme = 'light';
+  host.style.padding = '24px';
+  host.style.boxSizing = 'border-box';
+  host.style.zIndex = '-1';
+
+  try {
+    const header = document.createElement('div');
+    header.style.backgroundColor = '#0f172a';
+    header.style.color = '#ffffff';
+    header.style.padding = '20px 24px';
+    header.style.borderRadius = '12px';
+    header.style.marginBottom = '16px';
+    const dateStr = new Date().toLocaleDateString('en-PK', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    header.innerHTML = `
+      <div style="font-size:20px;font-weight:700;margin-bottom:4px;">CareerPilot AI — ATS &amp; Career Report</div>
+      <div style="font-size:12px;color:#a7f3d0;">CV: ${fileName.replace(/</g, '&lt;')} &nbsp;|&nbsp; Generated: ${dateStr}</div>
+    `;
+    host.appendChild(header);
+
+    const blocksToCapture: HTMLElement[] = [header];
+
+    for (const section of domSections) {
+      const clone = section.cloneNode(true) as HTMLElement;
+      clone.style.width = '100%';
+      clone.style.maxWidth = '812px';
+      clone.style.backgroundColor = '#ffffff';
+      clone.style.color = '#0f172a';
+      clone.style.marginBottom = '16px';
+
+      // Force Framer Motion elements visible (avoid opacity: 0 on off-screen clones)
+      clone.querySelectorAll<HTMLElement>('*').forEach((el) => {
+        if (el.style.opacity === '0') {
+          el.style.opacity = '1';
+        }
+        el.style.transform = 'none';
+      });
+      // Hide interactive-only buttons inside PDF export
+      clone.querySelectorAll<HTMLElement>('[data-pdf-hide]').forEach((el) => {
+        el.style.display = 'none';
+      });
+
+      host.appendChild(clone);
+
+      // Capture individual cards/sub-blocks if marked, otherwise capture the section
+      const subCards = Array.from(
+        clone.querySelectorAll<HTMLElement>('[data-pdf-card]')
+      );
+      if (subCards.length > 0) {
+        const sectionHeader = clone.querySelector<HTMLElement>('[data-pdf-header]');
+        if (sectionHeader) blocksToCapture.push(sectionHeader);
+        blocksToCapture.push(...subCards);
+      } else {
+        blocksToCapture.push(clone);
+      }
+    }
+
+    document.body.appendChild(host);
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 28;
+    const usableWidth = pageWidth - margin * 2;
+    let cursorY = margin;
+
+    for (const block of blocksToCapture) {
+      const dataUrl = await captureNodeToPng(block);
+      const { width, height } = await loadImageDimensions(dataUrl);
+      const renderedWidth = usableWidth;
+      const renderedHeight = (height / width) * renderedWidth;
+
+      if (cursorY + renderedHeight > pageHeight - margin && cursorY > margin) {
+        doc.addPage();
+        cursorY = margin;
+      }
+
+      // If a single block is taller than one page, scale it to fit cleanly
+      const maxPageContentHeight = pageHeight - margin * 2;
+      const finalHeight = Math.min(renderedHeight, maxPageContentHeight);
+      const finalWidth =
+        renderedHeight > maxPageContentHeight
+          ? (renderedWidth * maxPageContentHeight) / renderedHeight
+          : renderedWidth;
+
+      doc.addImage(
+        dataUrl,
+        'PNG',
+        margin,
+        cursorY,
+        finalWidth,
+        finalHeight,
+        undefined,
+        'FAST'
+      );
+      cursorY += finalHeight + 10;
+    }
+
+    triggerBlobDownload(doc, outputFileName);
+  } finally {
+    if (host.parentNode) {
+      host.parentNode.removeChild(host);
+    }
+  }
 }

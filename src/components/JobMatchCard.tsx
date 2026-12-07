@@ -122,11 +122,11 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
     <motion.article
       whileHover={{ y: -3 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
-      className="bg-white border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-6 flex flex-col justify-between gap-5 h-full shadow-sm hover:shadow-md transition-colors duration-200"
+      className="bg-white border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-5 min-w-0 h-auto shadow-sm hover:shadow-md transition-colors duration-200"
     >
-      <div className="flex flex-col gap-4">
-        <header className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3.5 min-w-0">
+      <div className="flex flex-col gap-4 min-w-0">
+        <header className="flex flex-wrap items-start justify-between gap-3 min-w-0">
+          <div className="flex items-start gap-3.5 min-w-0 flex-1">
             <div
               className={`w-11 h-11 rounded-xl ${avatarStyle} flex items-center justify-center font-headline text-label-lg tracking-tight shrink-0 shadow-sm`}
               aria-hidden="true"
@@ -134,10 +134,10 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
               {initials}
             </div>
             <div className="flex flex-col gap-0.5 min-w-0">
-              <h3 className="font-headline text-headline-sm text-[#0F172A] leading-snug">
+              <h3 className="font-headline text-headline-sm text-[#0F172A] leading-snug break-words whitespace-normal">
                 {job.title}
               </h3>
-              <p className="font-body text-body-md text-slate-600 truncate">
+              <p className="font-body text-body-md text-slate-600 break-words whitespace-normal">
                 {job.company} · {job.city}
               </p>
             </div>
@@ -210,7 +210,7 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
           </div>
         </div>
 
-        <p className="font-body text-body-md text-slate-600 leading-relaxed">
+        <p className="font-body text-body-md text-slate-600 leading-relaxed min-w-0 break-words whitespace-normal">
           <strong className="text-[#0F172A]">Why You Match:</strong>{' '}
           {job.explanation}
         </p>
