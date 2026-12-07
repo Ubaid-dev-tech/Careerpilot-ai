@@ -18,3 +18,18 @@ export function getPool(): Pool {
 
   return global.__pgPool;
 }
+
+let cacheTableReady = false;
+
+export async function ensureAnalysisCacheTable(): Promise<void> {
+  if (cacheTableReady) return;
+  const pool = getPool();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS cv_analysis_cache (
+      file_hash VARCHAR(64) PRIMARY KEY,
+      analysis_json JSONB NOT NULL,
+      created_at TIMESTAMP DEFAULT NOW()
+    )
+  `);
+  cacheTableReady = true;
+}

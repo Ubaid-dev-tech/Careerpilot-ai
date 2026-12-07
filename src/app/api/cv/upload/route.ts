@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getPool } from '@/lib/db';
 import { extractStructuredCV } from '@/lib/gemini';
@@ -46,6 +47,8 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const fileHash = crypto.createHash('sha256').update(buffer).digest('hex');
 
     let rawText = '';
     let pdfBase64: string | undefined;
@@ -130,6 +133,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       resumeId,
       fileName,
+      fileHash,
       rawText: cleanedText,
       structured,
       normalizedSkills,

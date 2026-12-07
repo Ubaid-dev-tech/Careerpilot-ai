@@ -7,6 +7,7 @@ interface AuthModalProps {
   isOpen: boolean;
   initialMode?: 'login' | 'signup';
   initialError?: string | null;
+  initialInfo?: string | null;
   onClose: () => void;
   onSuccess?: () => void;
 }
@@ -15,6 +16,7 @@ export default function AuthModal({
   isOpen,
   initialMode = 'login',
   initialError = null,
+  initialInfo = null,
   onClose,
   onSuccess,
 }: AuthModalProps) {
@@ -34,11 +36,11 @@ export default function AuthModal({
     if (isOpen) {
       setMode(initialMode);
       setError(initialError);
-      setInfoMsg(null);
+      setInfoMsg(initialInfo);
       setOtpStep(false);
       setOtpCode('');
     }
-  }, [isOpen, initialMode, initialError]);
+  }, [isOpen, initialMode, initialError, initialInfo]);
 
   if (!isOpen) return null;
 

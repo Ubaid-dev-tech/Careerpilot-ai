@@ -7,11 +7,15 @@ import type { ATSAnalysisResult } from '@/types/careerpilot';
 interface ATSScoreSectionProps {
   ats: ATSAnalysisResult;
   sectionRef: React.RefObject<HTMLElement | null>;
+  isSignedIn: boolean;
+  onDownloadPdf: () => void;
 }
 
 export default function ATSScoreSection({
   ats,
   sectionRef,
+  isSignedIn,
+  onDownloadPdf,
 }: ATSScoreSectionProps) {
   const circumference = 314.16;
   const targetOffset = circumference * (1 - ats.overallScore / 100);
@@ -50,24 +54,40 @@ export default function ATSScoreSection({
             Pakistani industry keywords
           </p>
         </div>
-        <span
-          role="status"
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ${
-            ats.badgeVariant === 'success'
-              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-              : ats.badgeVariant === 'warning'
-              ? 'bg-amber-50 text-amber-800 border-amber-200'
-              : 'bg-rose-50 text-rose-700 border-rose-200'
-          }`}
-        >
+        <div className="flex flex-wrap items-center gap-3">
           <span
-            className="material-symbols-outlined text-body-md"
-            aria-hidden="true"
+            role="status"
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ${
+              ats.badgeVariant === 'success'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : ats.badgeVariant === 'warning'
+                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                : 'bg-rose-50 text-rose-700 border-rose-200'
+            }`}
           >
-            {ats.badgeVariant === 'success' ? 'check_circle' : 'warning'}
+            <span
+              className="material-symbols-outlined text-body-md"
+              aria-hidden="true"
+            >
+              {ats.badgeVariant === 'success' ? 'check_circle' : 'warning'}
+            </span>
+            <span className="font-body text-label-md">{ats.badgeLabel}</span>
           </span>
-          <span className="font-body text-label-md">{ats.badgeLabel}</span>
-        </span>
+
+          <button
+            type="button"
+            onClick={onDownloadPdf}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-body text-label-md transition-colors duration-150 cursor-pointer shadow-sm"
+          >
+            <span
+              className="material-symbols-outlined text-body-md text-[#10B981]"
+              aria-hidden="true"
+            >
+              {isSignedIn ? 'download' : 'lock'}
+            </span>
+            <span>Download PDF Report</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

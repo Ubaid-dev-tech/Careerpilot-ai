@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { exportReportPdf } from '@/lib/exportReportPdf';
 import type {
   ATSAnalysisResult,
   JobRecommendation,
@@ -118,19 +119,40 @@ export default function MyReportsDrawer({
                     <span className="font-body text-body-sm text-slate-500">
                       Saved {dateLabel}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onLoadReport(rep);
-                        onClose();
-                      }}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-body text-label-md cursor-pointer"
-                    >
-                      <span>Open Report</span>
-                      <span className="material-symbols-outlined text-body-md">
-                        arrow_forward
-                      </span>
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {rep.analysis_json?.ats && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            exportReportPdf({
+                              fileName: rep.cv_filename,
+                              ats: rep.analysis_json.ats!,
+                              profile: rep.analysis_json.profile,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#10B981] text-[#0F172A] font-body text-label-md cursor-pointer"
+                          title="Download PDF Report"
+                        >
+                          <span className="material-symbols-outlined text-body-md text-[#10B981]">
+                            download
+                          </span>
+                          <span>PDF</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onLoadReport(rep);
+                          onClose();
+                        }}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-body text-label-md cursor-pointer"
+                      >
+                        <span>Open Report</span>
+                        <span className="material-symbols-outlined text-body-md">
+                          arrow_forward
+                        </span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               );

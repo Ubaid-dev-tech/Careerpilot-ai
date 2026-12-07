@@ -8,6 +8,7 @@ import type {
   JobRecommendation,
   StructuredCV,
 } from '@/types/careerpilot';
+import { exportReportPdf } from '@/lib/exportReportPdf';
 import TrustStrip from '@/components/TrustStrip';
 import AnalysisLoadingState, {
   type AnalysisStage,
@@ -260,6 +261,7 @@ export default function CareerPilotDashboard() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
   const [authInitialError, setAuthInitialError] = useState<string | null>(null);
+  const [authInitialInfo, setAuthInitialInfo] = useState<string | null>(null);
   const [signOutModalOpen, setSignOutModalOpen] = useState(false);
   const [reportsDrawerOpen, setReportsDrawerOpen] = useState(false);
   const [savedReports, setSavedReports] = useState<SavedReportRecord[]>([]);
@@ -452,6 +454,7 @@ export default function CareerPilotDashboard() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             resumeId: uploadData.resumeId,
+            fileHash: uploadData.fileHash,
             rawText: uploadData.rawText,
             structured: uploadData.structured,
           }),
@@ -1193,7 +1196,27 @@ export default function CareerPilotDashboard() {
             )}
 
             {/* 2. ATS-Readiness Score Card */}
-            <ATSScoreSection ats={ats} sectionRef={scoreSectionRef} />
+            <ATSScoreSection
+              ats={ats}
+              sectionRef={scoreSectionRef}
+              isSignedIn={Boolean(session?.user)}
+              onDownloadPdf={() => {
+                if (!session?.user) {
+                  setAuthModalMode('login');
+                  setAuthInitialError(null);
+                  setAuthInitialInfo(
+                    'Sign in or sign up to download your full PDF report.'
+                  );
+                  setAuthModalOpen(true);
+                  return;
+                }
+                exportReportPdf({
+                  fileName: selectedFileName,
+                  ats,
+                  profile,
+                });
+              }}
+            />
 
             {/* 3. CV Weaknesses & Improvements Panel */}
             <section id="weaknesses" className="flex flex-col gap-6">
@@ -1535,9 +1558,11 @@ export default function CareerPilotDashboard() {
         isOpen={authModalOpen}
         initialMode={authModalMode}
         initialError={authInitialError}
+        initialInfo={authInitialInfo}
         onClose={() => {
           setAuthModalOpen(false);
           setAuthInitialError(null);
+          setAuthInitialInfo(null);
         }}
       />
 

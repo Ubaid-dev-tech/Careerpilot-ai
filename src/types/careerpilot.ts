@@ -93,6 +93,7 @@ export interface JobRecommendation {
 export interface UploadResponse {
   resumeId: number | string;
   fileName: string;
+  fileHash?: string;
   rawText: string;
   structured: StructuredCV;
   normalizedSkills: string[];

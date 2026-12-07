@@ -200,7 +200,7 @@ ${rawText.slice(0, 25000)}
 
   try {
     const text =
-      (await generateJsonWithFallback(contents, 0.1, STRUCTURED_CV_SCHEMA)) || '{}';
+      (await generateJsonWithFallback(contents, 0, STRUCTURED_CV_SCHEMA)) || '{}';
     const parsed = safeParseJson<Partial<StructuredCV>>(text);
     return normalizeStructuredCV(parsed);
   } catch (err) {
@@ -208,7 +208,7 @@ ${rawText.slice(0, 25000)}
     if (pdfBase64) {
       try {
         const textOnly =
-          (await generateJsonWithFallback(prompt, 0.1, STRUCTURED_CV_SCHEMA)) || '{}';
+          (await generateJsonWithFallback(prompt, 0, STRUCTURED_CV_SCHEMA)) || '{}';
         const parsed = safeParseJson<Partial<StructuredCV>>(textOnly);
         return normalizeStructuredCV(parsed);
       } catch {
@@ -507,6 +507,7 @@ export interface ComprehensiveCVAnalysis {
   missingKeywords: string[];
   matchedRoles: CareerRoleRecommendation[];
   recommendedRoles: CareerRoleRecommendation[];
+  fromFallback?: boolean;
 }
 
 function toSubScoreStatus(pct: number): 'Pass' | 'Warning' | 'Needs Work' {
@@ -558,7 +559,7 @@ ${rawText.slice(0, 25000)}
   let parsed: Partial<RawComprehensiveAnalysis>;
   try {
     const text =
-      (await generateJsonWithFallback(prompt, 0.1, COMPREHENSIVE_ANALYSIS_SCHEMA)) ||
+      (await generateJsonWithFallback(prompt, 0, COMPREHENSIVE_ANALYSIS_SCHEMA)) ||
       '{}';
     parsed = safeParseJson<Partial<RawComprehensiveAnalysis>>(text);
   } catch (err) {
@@ -832,5 +833,6 @@ function buildDeterministicFallbackAnalysis(
     missingKeywords: [],
     matchedRoles,
     recommendedRoles: matchedRoles,
+    fromFallback: true,
   };
 }

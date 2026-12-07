@@ -1,5 +1,6 @@
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { getPool } from '@/lib/db';
+import { ensureAnalysisCacheTable, getPool } from '@/lib/db';
 import { analyzeCVComprehensive } from '@/lib/gemini';
 import type {
   CareerRoleRecommendation,
@@ -157,10 +158,16 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const resumeId: string | undefined = body.resumeId;
+    const fileHashInput: string | undefined = body.fileHash;
+    const targetSector: string =
+      typeof body.targetSector === 'string' ? body.targetSector.trim() : '';
+    const targetRole: string =
+      typeof body.targetRole === 'string' ? body.targetRole.trim() : '';
     let rawText: string | undefined = body.rawText;
     let structured: StructuredCV | undefined = body.structured;
 
     const pool = getPool();
+    await ensureAnalysisCacheTable();
 
     if (resumeId && (!rawText || !structured)) {
       const res = await pool.query<{
@@ -182,6 +189,55 @@ export async function POST(req: NextRequest) {
         { error: 'Missing CV text or structured profile for analysis.' },
         { status: 400 }
       );
+    }
+
+    const filterKey = `${targetSector}|${targetRole}`.toLowerCase();
+    const baseKey =
+      typeof fileHashInput === 'string' && fileHashInput.trim().length > 0
+        ? fileHashInput.trim()
+        : rawText;
+    const cacheHash = crypto
+      .createHash('sha256')
+      .update(`${baseKey}|${filterKey}`)
+      .digest('hex');
+
+    const cachedRes = await pool.query<{ analysis_json: Record<string, unknown> }>(
+      `SELECT analysis_json FROM cv_analysis_cache WHERE file_hash = $1`,
+      [cacheHash]
+    );
+
+    if (cachedRes.rows.length > 0 && cachedRes.rows[0].analysis_json) {
+      const cachedResult = cachedRes.rows[0].analysis_json;
+      if (resumeId) {
+        await pool.query(
+          `UPDATE resumes
+           SET ats_score = $1,
+               ats_findings = $2::jsonb,
+               weaknesses = $3::jsonb
+           WHERE id = $4`,
+          [
+            Number(cachedResult.overallScore ?? cachedResult.atsScore ?? 0),
+            JSON.stringify({
+              atsScore: cachedResult.atsScore,
+              badgeLabel: cachedResult.badgeLabel,
+              badgeVariant: cachedResult.badgeVariant,
+              summary: cachedResult.summary,
+              overallVerdict: cachedResult.overallVerdict,
+              subScores: cachedResult.subScores,
+              strengths: cachedResult.strengths,
+              missingKeywords: cachedResult.missingKeywords,
+            }),
+            JSON.stringify(cachedResult.weaknesses ?? []),
+            resumeId,
+          ]
+        );
+      }
+
+      return NextResponse.json({
+        resumeId: resumeId ?? null,
+        cached: true,
+        ...cachedResult,
+      });
     }
 
     const jobsRes = await pool.query<{
@@ -212,17 +268,28 @@ export async function POST(req: NextRequest) {
       marketKeywords
     );
 
+    const { fromFallback, ...cleanAnalysis } = analysis;
+
     const cvRelevantSectors = extractCVRelevantSectors(
       rawText,
       structured,
-      analysis.matchedRoles,
+      cleanAnalysis.matchedRoles,
       Array.from(activeDbSectorsSet)
     );
 
     const result = {
-      ...analysis,
+      ...cleanAnalysis,
       cvRelevantSectors,
     };
+
+    if (!fromFallback) {
+      await pool.query(
+        `INSERT INTO cv_analysis_cache (file_hash, analysis_json)
+         VALUES ($1, $2::jsonb)
+         ON CONFLICT (file_hash) DO NOTHING`,
+        [cacheHash, JSON.stringify(result)]
+      );
+    }
 
     if (resumeId) {
       await pool.query(
