@@ -50,7 +50,28 @@ export async function POST(req: NextRequest) {
     let rawText = '';
     let pdfBase64: string | undefined;
 
-    if (lowerName.endsWith('.pdf') || file.type === 'application/pdf') {
+    const isPdfMagic =
+      buffer.length >= 4 && buffer.subarray(0, 4).toString('ascii') === '%PDF';
+    const isZipMagic =
+      buffer.length >= 4 &&
+      buffer[0] === 0x50 &&
+      buffer[1] === 0x4b &&
+      buffer[2] === 0x03 &&
+      buffer[3] === 0x04;
+
+    const isPdf =
+      lowerName.endsWith('.pdf') ||
+      file.type === 'application/pdf' ||
+      file.type === 'application/x-pdf' ||
+      isPdfMagic;
+    const isDocx =
+      !isPdf &&
+      (lowerName.endsWith('.docx') ||
+        file.type ===
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+        isZipMagic);
+
+    if (isPdf) {
       try {
         const pdfParseModule = await import('pdf-parse');
         const pdfParse = (
@@ -65,11 +86,7 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
-    } else if (
-      lowerName.endsWith('.docx') ||
-      file.type ===
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-    ) {
+    } else if (isDocx) {
       try {
         const mammoth = await import('mammoth');
         const result = await mammoth.extractRawText({ buffer });

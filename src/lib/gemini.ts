@@ -10,8 +10,10 @@ import type {
 const PRIMARY_MODEL = 'gemini-4-hydrogen';
 const MODEL_FALLBACK_CHAIN = [
   PRIMARY_MODEL,
+  'gemini-4-argon',
   'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
+  'gemini-4-neon',
 ] as const;
 
 type GeminiContents = Parameters<
@@ -26,7 +28,7 @@ function getClient(): GoogleGenAI {
   return new GoogleGenAI({ apiKey });
 }
 
-function isTransientModelError(err: unknown): boolean {
+function isFallbackableError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   const status =
     typeof err === 'object' && err !== null && 'status' in err
@@ -37,7 +39,8 @@ function isTransientModelError(err: unknown): boolean {
     status === 503 ||
     status === 429 ||
     status === 500 ||
-    /503|429|500|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|try again|ETIMEDOUT|ECONNRESET|fetch failed/i.test(
+    status === 404 ||
+    /503|429|500|404|UNAVAILABLE|RESOURCE_EXHAUSTED|NOT_FOUND|high demand|overloaded|try again|ETIMEDOUT|ECONNRESET|fetch failed/i.test(
       msg
     )
   );
@@ -70,7 +73,7 @@ async function generateJsonWithFallback(
         return response.text ?? '';
       } catch (err) {
         lastError = err;
-        if (!isTransientModelError(err)) {
+        if (!isFallbackableError(err)) {
           throw err;
         }
         if (attempt === 0) {
@@ -81,6 +84,12 @@ async function generateJsonWithFallback(
       }
     }
     console.warn(`Model ${model} unavailable after 2 attempts, falling back...`);
+  }
+
+  if (lastError && isFallbackableError(lastError)) {
+    throw new Error(
+      'AI analysis service is temporarily busy due to high demand. Please wait a few seconds and try again.'
+    );
   }
 
   throw lastError instanceof Error
