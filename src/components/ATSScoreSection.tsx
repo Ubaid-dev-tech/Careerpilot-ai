@@ -77,7 +77,7 @@ export default function ATSScoreSection({
 
           <button
             type="button"
-            data-pdf-hide
+            data-pdf-ignore="true"
             onClick={onDownloadPdf}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-body text-label-md transition-colors duration-150 cursor-pointer shadow-sm"
           >

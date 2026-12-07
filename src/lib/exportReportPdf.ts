@@ -9,6 +9,15 @@ export interface ExportReportOptions {
   preferTextFallback?: boolean;
 }
 
+const EXPORT_WIDTH = 900;
+const PAGE_WIDTH_MM = 210;
+const PAGE_HEIGHT_MM = 297;
+const MARGIN_MM = 10;
+const FOOTER_HEIGHT_MM = 10;
+const CONTENT_WIDTH_MM = PAGE_WIDTH_MM - MARGIN_MM * 2; // 190mm
+const USABLE_BOTTOM_MM = PAGE_HEIGHT_MM - MARGIN_MM - FOOTER_HEIGHT_MM; // 277mm
+const PX_TO_MM = CONTENT_WIDTH_MM / EXPORT_WIDTH;
+
 function sanitizeReportFileName(fileName: string): string {
   const baseName =
     fileName
@@ -31,37 +40,59 @@ function triggerBlobDownload(doc: jsPDF, outputFileName: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+function addPageFooters(doc: jsPDF): void {
+  const totalPages = doc.getNumberOfPages();
+  for (let page = 1; page <= totalPages; page += 1) {
+    doc.setPage(page);
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.25);
+    doc.line(
+      MARGIN_MM,
+      PAGE_HEIGHT_MM - 13,
+      PAGE_WIDTH_MM - MARGIN_MM,
+      PAGE_HEIGHT_MM - 13
+    );
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text(
+      'CareerPilot AI • ATS & Career Report',
+      MARGIN_MM,
+      PAGE_HEIGHT_MM - 7
+    );
+    doc.text(
+      `Page ${page} of ${totalPages}`,
+      PAGE_WIDTH_MM - MARGIN_MM,
+      PAGE_HEIGHT_MM - 7,
+      { align: 'right' }
+    );
+  }
+}
+
 async function captureNodeToPng(node: HTMLElement): Promise<string> {
   const pixelRatio =
     typeof window !== 'undefined' && window.innerWidth < 768 ? 1.5 : 2;
+  const filter = (el: HTMLElement) =>
+    !(el instanceof HTMLElement && el.dataset?.pdfIgnore === 'true');
+
   try {
     return await toPng(node, {
       pixelRatio,
       cacheBust: true,
       skipFonts: false,
       backgroundColor: '#ffffff',
+      filter,
     });
   } catch {
-    // Safe fallback if any external font/icon stylesheet fails CORS inlining
     return await toPng(node, {
       pixelRatio,
       cacheBust: true,
       skipFonts: true,
       backgroundColor: '#ffffff',
+      filter,
     });
   }
-}
-
-function loadImageDimensions(
-  dataUrl: string
-): Promise<{ width: number; height: number }> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () =>
-      resolve({ width: img.naturalWidth || 860, height: img.naturalHeight || 200 });
-    img.onerror = () => reject(new Error('Failed to decode captured section image.'));
-    img.src = dataUrl;
-  });
 }
 
 function buildTextPdf(
@@ -70,16 +101,14 @@ function buildTextPdf(
   ats: ATSAnalysisResult,
   profile?: StructuredCV | null
 ): void {
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const margin = 44;
-  const maxWidth = pageWidth - margin * 2;
-  let y = 50;
+  const margin = MARGIN_MM;
+  const maxWidth = CONTENT_WIDTH_MM;
+  let y = 16;
 
   const ensureSpace = (needed: number) => {
-    if (y + needed > pageHeight - 48) {
+    if (y + needed > USABLE_BOTTOM_MM) {
       doc.addPage();
-      y = 50;
+      y = 16;
     }
   };
 
@@ -104,35 +133,39 @@ function buildTextPdf(
   };
 
   const drawSectionHeading = (title: string) => {
-    ensureSpace(34);
-    y += 10;
+    ensureSpace(14);
+    y += 3;
     doc.setFillColor(241, 245, 249);
-    doc.roundedRect(margin, y - 14, maxWidth, 22, 4, 4, 'F');
+    doc.roundedRect(margin, y - 5, maxWidth, 8, 1.5, 1.5, 'F');
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
+    doc.setFontSize(10.5);
     doc.setTextColor(15, 23, 42);
-    doc.text(title, margin + 8, y + 1);
-    y += 20;
+    doc.text(title, margin + 3, y + 0.5);
+    y += 7;
   };
 
   doc.setFillColor(15, 23, 42);
-  doc.rect(0, 0, pageWidth, 84, 'F');
+  doc.roundedRect(margin, margin, maxWidth, 24, 2.5, 2.5, 'F');
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(18);
+  doc.setFontSize(15);
   doc.setTextColor(255, 255, 255);
-  doc.text('CareerPilot AI — ATS & Career Report', margin, 36);
+  doc.text('CareerPilot AI — ATS & Career Report', margin + 5, margin + 10);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
+  doc.setFontSize(9);
   doc.setTextColor(167, 243, 208);
   const generatedAt = new Date().toLocaleDateString('en-PK', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   });
-  doc.text(`CV File: ${fileName}  |  Generated: ${generatedAt}`, margin, 58);
+  doc.text(
+    `CV File: ${fileName}  |  Generated: ${generatedAt}`,
+    margin + 5,
+    margin + 18
+  );
 
-  y = 108;
+  y = margin + 30;
 
   if (profile) {
     const metaParts = [
@@ -144,73 +177,80 @@ function buildTextPdf(
       `Candidate: ${metaParts.join(' · ')}`,
       margin,
       maxWidth,
-      11,
-      16,
+      10,
+      5,
       [15, 23, 42],
       'bold'
     );
-    y += 4;
+    y += 2;
   }
 
   const overallScore = ats.atsScore ?? ats.overallScore ?? 0;
   const verdict = ats.overallVerdict || ats.summary || '';
-  ensureSpace(72);
+  ensureSpace(24);
   doc.setDrawColor(203, 213, 225);
   doc.setFillColor(248, 250, 252);
-  doc.roundedRect(margin, y, maxWidth, 60, 6, 6, 'FD');
+  doc.roundedRect(margin, y, maxWidth, 20, 2, 2, 'FD');
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(22);
+  doc.setFontSize(18);
   doc.setTextColor(16, 185, 129);
-  doc.text(`${overallScore}/100`, margin + 14, y + 36);
+  doc.text(`${overallScore}/100`, margin + 5, y + 12.5);
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
+  doc.setFontSize(11);
   doc.setTextColor(15, 23, 42);
-  doc.text(ats.badgeLabel || 'ATS Readiness Assessment', margin + 105, y + 24);
+  doc.text(ats.badgeLabel || 'ATS Readiness Assessment', margin + 36, y + 8);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.5);
+  doc.setFontSize(9);
   doc.setTextColor(71, 85, 105);
-  const verdictLines = doc.splitTextToSize(verdict, maxWidth - 120) as string[];
-  doc.text(verdictLines.slice(0, 2), margin + 105, y + 40);
-  y += 74;
+  const verdictLines = doc.splitTextToSize(verdict, maxWidth - 40) as string[];
+  doc.text(verdictLines.slice(0, 2), margin + 36, y + 14);
+  y += 25;
 
   if (Array.isArray(ats.subScores) && ats.subScores.length > 0) {
     drawSectionHeading('100-Point Rubric Breakdown');
     for (const sub of ats.subScores) {
-      ensureSpace(32);
+      ensureSpace(12);
       writeWrapped(
         `• ${sub.name}: ${sub.score}% (${sub.status})`,
-        margin + 4,
-        maxWidth - 8,
-        10.5,
-        14,
+        margin + 2,
+        maxWidth - 4,
+        9.5,
+        4.5,
         [15, 23, 42],
         'bold'
       );
-      writeWrapped(`  ${sub.note}`, margin + 8, maxWidth - 12, 9.5, 13, [71, 85, 105]);
-      y += 4;
+      writeWrapped(
+        `  ${sub.note}`,
+        margin + 4,
+        maxWidth - 6,
+        8.5,
+        4,
+        [71, 85, 105]
+      );
+      y += 1.5;
     }
   }
 
   if (Array.isArray(ats.strengths) && ats.strengths.length > 0) {
     drawSectionHeading('Key Strengths');
     for (const s of ats.strengths) {
-      writeWrapped(`✓ ${s}`, margin + 4, maxWidth - 8, 10, 14, [15, 23, 42]);
+      writeWrapped(`✓ ${s}`, margin + 2, maxWidth - 4, 9, 4.5, [15, 23, 42]);
     }
   }
 
   if (Array.isArray(ats.weaknesses) && ats.weaknesses.length > 0) {
     drawSectionHeading('Evidence-Based Weaknesses & Improved Rewrites');
     for (const w of ats.weaknesses) {
-      ensureSpace(54);
+      ensureSpace(18);
       writeWrapped(
         `[${w.impact}] ${w.category} — ${w.title}`,
-        margin + 4,
-        maxWidth - 8,
-        10.5,
-        14,
+        margin + 2,
+        maxWidth - 4,
+        9.5,
+        4.5,
         [15, 23, 42],
         'bold'
       );
@@ -218,69 +258,88 @@ function buildTextPdf(
       if (quote) {
         writeWrapped(
           `Quoted from CV: "${quote}"`,
-          margin + 10,
-          maxWidth - 16,
-          9.5,
-          13,
+          margin + 4,
+          maxWidth - 6,
+          8.5,
+          4,
           [71, 85, 105]
         );
       }
       if (w.issue && w.issue !== w.title) {
-        writeWrapped(`Issue: ${w.issue}`, margin + 10, maxWidth - 16, 9.5, 13, [180, 83, 9]);
+        writeWrapped(
+          `Issue: ${w.issue}`,
+          margin + 4,
+          maxWidth - 6,
+          8.5,
+          4,
+          [180, 83, 9]
+        );
       }
       const rewrite = w.improvedRewrite || w.improvement;
       if (rewrite) {
         writeWrapped(
           `Improved Rewrite: ${rewrite}`,
-          margin + 10,
-          maxWidth - 16,
-          9.5,
-          13,
+          margin + 4,
+          maxWidth - 6,
+          8.5,
+          4,
           [6, 95, 70]
         );
       }
-      y += 6;
+      y += 2;
     }
   }
 
   if (Array.isArray(ats.missingKeywords) && ats.missingKeywords.length > 0) {
     drawSectionHeading('Missing Industry Keywords');
-    writeWrapped(ats.missingKeywords.join(', '), margin + 4, maxWidth - 8, 10, 14, [15, 23, 42]);
+    writeWrapped(
+      ats.missingKeywords.join(', '),
+      margin + 2,
+      maxWidth - 4,
+      9,
+      4.5,
+      [15, 23, 42]
+    );
   }
 
   const roles = ats.matchedRoles || ats.recommendedRoles || [];
   if (roles.length > 0) {
     drawSectionHeading('Matched Career Roles');
     for (const role of roles) {
-      ensureSpace(40);
+      ensureSpace(14);
       writeWrapped(
         `• ${role.roleTitle} (${role.sector} · ${role.fitLevel})`,
-        margin + 4,
-        maxWidth - 8,
-        10.5,
-        14,
+        margin + 2,
+        maxWidth - 4,
+        9.5,
+        4.5,
         [15, 23, 42],
         'bold'
       );
       writeWrapped(
         `  Why you qualify: ${role.whyYouQualify}`,
-        margin + 8,
-        maxWidth - 12,
-        9.5,
-        13,
+        margin + 4,
+        maxWidth - 6,
+        8.5,
+        4,
         [71, 85, 105]
       );
       writeWrapped(
         `  Next skill to unlock: ${role.nextSkillToUnlock}`,
-        margin + 8,
-        maxWidth - 12,
-        9.5,
-        13,
+        margin + 4,
+        maxWidth - 6,
+        8.5,
+        4,
         [6, 95, 70]
       );
-      y += 4;
+      y += 1.5;
     }
   }
+}
+
+interface CaptureBlock {
+  element: HTMLElement;
+  keepWithNext?: boolean;
 }
 
 export async function exportReportPdf({
@@ -290,7 +349,7 @@ export async function exportReportPdf({
   preferTextFallback = false,
 }: ExportReportOptions): Promise<void> {
   const outputFileName = sanitizeReportFileName(fileName);
-  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
 
   const domSections =
     !preferTextFallback && typeof document !== 'undefined'
@@ -299,119 +358,184 @@ export async function exportReportPdf({
 
   if (domSections.length === 0) {
     buildTextPdf(doc, fileName, ats, profile);
+    addPageFooters(doc);
     triggerBlobDownload(doc, outputFileName);
     return;
   }
 
-  // Render into a clean off-screen fixed-width (860px) light-background container
-  // so mobile devices produce the exact crisp desktop layout.
   const host = document.createElement('div');
   host.style.position = 'fixed';
   host.style.left = '-99999px';
   host.style.top = '0';
-  host.style.width = '860px';
+  host.style.width = `${EXPORT_WIDTH}px`;
   host.style.backgroundColor = '#ffffff';
   host.style.color = '#0f172a';
   host.style.colorScheme = 'light';
-  host.style.padding = '24px';
+  host.style.padding = '0';
+  host.style.margin = '0';
   host.style.boxSizing = 'border-box';
   host.style.zIndex = '-1';
 
   try {
     const header = document.createElement('div');
+    header.style.width = `${EXPORT_WIDTH}px`;
     header.style.backgroundColor = '#0f172a';
     header.style.color = '#ffffff';
-    header.style.padding = '20px 24px';
+    header.style.padding = '18px 24px';
     header.style.borderRadius = '12px';
-    header.style.marginBottom = '16px';
+    header.style.boxSizing = 'border-box';
+    header.style.marginBottom = '12px';
     const dateStr = new Date().toLocaleDateString('en-PK', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     });
+    const candidateLine = profile
+      ? ` &nbsp;|&nbsp; ${(profile.name || 'Candidate').replace(/</g, '&lt;')}${
+          profile.city ? ` (${profile.city.replace(/</g, '&lt;')})` : ''
+        }`
+      : '';
     header.innerHTML = `
       <div style="font-size:20px;font-weight:700;margin-bottom:4px;">CareerPilot AI — ATS &amp; Career Report</div>
-      <div style="font-size:12px;color:#a7f3d0;">CV: ${fileName.replace(/</g, '&lt;')} &nbsp;|&nbsp; Generated: ${dateStr}</div>
+      <div style="font-size:12px;color:#a7f3d0;">CV: ${fileName.replace(
+        /</g,
+        '&lt;'
+      )}${candidateLine} &nbsp;|&nbsp; Generated: ${dateStr}</div>
     `;
     host.appendChild(header);
 
-    const blocksToCapture: HTMLElement[] = [header];
+    const blocks: CaptureBlock[] = [{ element: header }];
 
     for (const section of domSections) {
       const clone = section.cloneNode(true) as HTMLElement;
-      clone.style.width = '100%';
-      clone.style.maxWidth = '812px';
+      clone.style.width = `${EXPORT_WIDTH}px`;
+      clone.style.maxWidth = `${EXPORT_WIDTH}px`;
+      clone.style.boxSizing = 'border-box';
       clone.style.backgroundColor = '#ffffff';
       clone.style.color = '#0f172a';
-      clone.style.marginBottom = '16px';
 
-      // Force Framer Motion elements visible (avoid opacity: 0 on off-screen clones)
       clone.querySelectorAll<HTMLElement>('*').forEach((el) => {
         if (el.style.opacity === '0') {
           el.style.opacity = '1';
         }
         el.style.transform = 'none';
       });
-      // Hide interactive-only buttons inside PDF export
-      clone.querySelectorAll<HTMLElement>('[data-pdf-hide]').forEach((el) => {
-        el.style.display = 'none';
-      });
+      clone
+        .querySelectorAll<HTMLElement>('[data-pdf-ignore="true"], [data-pdf-hide]')
+        .forEach((el) => el.remove());
 
-      host.appendChild(clone);
-
-      // Capture individual cards/sub-blocks if marked, otherwise capture the section
-      const subCards = Array.from(
+      const cards = Array.from(
         clone.querySelectorAll<HTMLElement>('[data-pdf-card]')
       );
-      if (subCards.length > 0) {
-        const sectionHeader = clone.querySelector<HTMLElement>('[data-pdf-header]');
-        if (sectionHeader) blocksToCapture.push(sectionHeader);
-        blocksToCapture.push(...subCards);
+      const sectionHeader = clone.querySelector<HTMLElement>('[data-pdf-header]');
+
+      if (cards.length === 0) {
+        host.appendChild(clone);
+        blocks.push({ element: clone });
+        continue;
+      }
+
+      const layoutMode = section.dataset.pdfLayout || 'stack';
+      const rows: HTMLElement[] = [];
+
+      if (layoutMode === 'grid-2') {
+        for (let i = 0; i < cards.length; i += 2) {
+          const row = document.createElement('div');
+          row.style.width = `${EXPORT_WIDTH}px`;
+          row.style.display = 'grid';
+          row.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+          row.style.gap = '14px';
+          row.style.boxSizing = 'border-box';
+          row.style.backgroundColor = '#ffffff';
+          row.style.paddingBottom = '4px';
+
+          const first = cards[i];
+          first.style.height = 'auto';
+          row.appendChild(first);
+
+          if (i + 1 < cards.length) {
+            const second = cards[i + 1];
+            second.style.height = 'auto';
+            row.appendChild(second);
+          }
+
+          host.appendChild(row);
+          rows.push(row);
+        }
       } else {
-        blocksToCapture.push(clone);
+        for (const card of cards) {
+          const row = document.createElement('div');
+          row.style.width = `${EXPORT_WIDTH}px`;
+          row.style.boxSizing = 'border-box';
+          row.style.backgroundColor = '#ffffff';
+          card.style.width = '100%';
+          card.style.height = 'auto';
+          row.appendChild(card);
+          host.appendChild(row);
+          rows.push(row);
+        }
+      }
+
+      if (sectionHeader && rows.length > 0) {
+        sectionHeader.style.width = `${EXPORT_WIDTH}px`;
+        sectionHeader.style.boxSizing = 'border-box';
+        sectionHeader.style.backgroundColor = '#ffffff';
+        sectionHeader.style.paddingBottom = '6px';
+        host.appendChild(sectionHeader);
+        blocks.push({ element: sectionHeader, keepWithNext: true });
+      }
+      for (const row of rows) {
+        blocks.push({ element: row });
       }
     }
 
     document.body.appendChild(host);
 
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 28;
-    const usableWidth = pageWidth - margin * 2;
-    let cursorY = margin;
+    const measured = blocks.map((b) => ({
+      element: b.element,
+      keepWithNext: Boolean(b.keepWithNext),
+      widthMm: b.element.offsetWidth * PX_TO_MM,
+      heightMm: b.element.offsetHeight * PX_TO_MM,
+    }));
 
-    for (const block of blocksToCapture) {
-      const dataUrl = await captureNodeToPng(block);
-      const { width, height } = await loadImageDimensions(dataUrl);
-      const renderedWidth = usableWidth;
-      const renderedHeight = (height / width) * renderedWidth;
+    let cursorY = MARGIN_MM;
+    const gapMm = 3.5;
 
-      if (cursorY + renderedHeight > pageHeight - margin && cursorY > margin) {
+    for (let i = 0; i < measured.length; i += 1) {
+      const current = measured[i];
+      const next = i + 1 < measured.length ? measured[i + 1] : null;
+      const requiredHeightMm =
+        current.keepWithNext && next
+          ? current.heightMm + gapMm + next.heightMm
+          : current.heightMm;
+
+      if (cursorY + requiredHeightMm > USABLE_BOTTOM_MM && cursorY > MARGIN_MM) {
         doc.addPage();
-        cursorY = margin;
+        cursorY = MARGIN_MM;
       }
 
-      // If a single block is taller than one page, scale it to fit cleanly
-      const maxPageContentHeight = pageHeight - margin * 2;
-      const finalHeight = Math.min(renderedHeight, maxPageContentHeight);
-      const finalWidth =
-        renderedHeight > maxPageContentHeight
-          ? (renderedWidth * maxPageContentHeight) / renderedHeight
-          : renderedWidth;
+      const dataUrl = await captureNodeToPng(current.element);
+      const maxPageContentMm = USABLE_BOTTOM_MM - MARGIN_MM;
+      const drawHeightMm = Math.min(current.heightMm, maxPageContentMm);
+      const drawWidthMm =
+        current.heightMm > maxPageContentMm
+          ? (current.widthMm * maxPageContentMm) / current.heightMm
+          : current.widthMm;
 
       doc.addImage(
         dataUrl,
         'PNG',
-        margin,
+        MARGIN_MM,
         cursorY,
-        finalWidth,
-        finalHeight,
+        drawWidthMm,
+        drawHeightMm,
         undefined,
         'FAST'
       );
-      cursorY += finalHeight + 10;
+      cursorY += drawHeightMm + gapMm;
     }
 
+    addPageFooters(doc);
     triggerBlobDownload(doc, outputFileName);
   } finally {
     if (host.parentNode) {

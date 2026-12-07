@@ -1279,7 +1279,7 @@ export default function CareerPilotDashboard() {
 
             {/* 3.5 Recommended Career Roles & Paths Based on Your CV */}
             {ats.recommendedRoles && ats.recommendedRoles.length > 0 && (
-              <section id="career-roles" data-pdf-section className="flex flex-col gap-6 min-w-0">
+              <section id="career-roles" data-pdf-section data-pdf-layout="grid-2" className="flex flex-col gap-6 min-w-0">
                 <div data-pdf-header className="flex flex-wrap items-end justify-between gap-4 min-w-0">
                   <div className="flex flex-col gap-1 min-w-0">
                     <h2 className="font-headline text-headline-lg text-[#0F172A] break-words whitespace-normal">

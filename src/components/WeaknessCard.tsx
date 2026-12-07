@@ -93,6 +93,7 @@ export default function WeaknessCard({ weakness }: WeaknessCardProps) {
               </span>
               <button
                 type="button"
+                data-pdf-ignore="true"
                 onClick={handleCopyTip}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-body text-label-sm border transition-all duration-150 cursor-pointer ${
                   copied
