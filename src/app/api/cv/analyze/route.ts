@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPool } from '@/lib/db';
-import { computeATSScore } from '@/lib/ats';
-import { analyzeCVWeaknesses, recommendCareerRoles } from '@/lib/gemini';
+import { analyzeCVComprehensive } from '@/lib/gemini';
 import type {
   CareerRoleRecommendation,
   StructuredCV,
@@ -207,23 +206,21 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const atsBase = computeATSScore(rawText, structured, marketKeywords);
-    const [weaknesses, recommendedRoles] = await Promise.all([
-      analyzeCVWeaknesses(rawText, structured),
-      recommendCareerRoles(rawText, structured),
-    ]);
+    const analysis = await analyzeCVComprehensive(
+      rawText,
+      structured,
+      marketKeywords
+    );
 
     const cvRelevantSectors = extractCVRelevantSectors(
       rawText,
       structured,
-      recommendedRoles,
+      analysis.matchedRoles,
       Array.from(activeDbSectorsSet)
     );
 
     const result = {
-      ...atsBase,
-      weaknesses,
-      recommendedRoles,
+      ...analysis,
       cvRelevantSectors,
     };
 
@@ -237,10 +234,14 @@ export async function POST(req: NextRequest) {
         [
           result.overallScore,
           JSON.stringify({
+            atsScore: result.atsScore,
             badgeLabel: result.badgeLabel,
             badgeVariant: result.badgeVariant,
             summary: result.summary,
+            overallVerdict: result.overallVerdict,
             subScores: result.subScores,
+            strengths: result.strengths,
+            missingKeywords: result.missingKeywords,
           }),
           JSON.stringify(result.weaknesses),
           resumeId,

@@ -20,6 +20,8 @@ export interface StructuredCV {
 export interface SubScore {
   name: string;
   score: number;
+  maxScore?: number;
+  points?: number;
   status: 'Pass' | 'Warning' | 'Needs Work';
   note: string;
 }
@@ -30,6 +32,9 @@ export interface WeaknessFinding {
   impact: 'High Impact' | 'Medium Impact' | 'Formatting Risk';
   evidence: string;
   improvement: string;
+  quote?: string;
+  issue?: string;
+  improvedRewrite?: string;
 }
 
 export interface CareerRoleRecommendation {
@@ -42,12 +47,17 @@ export interface CareerRoleRecommendation {
 
 export interface ATSAnalysisResult {
   overallScore: number;
+  atsScore?: number;
   badgeLabel: string;
   badgeVariant: 'success' | 'warning' | 'error';
   summary: string;
+  overallVerdict?: string;
   subScores: SubScore[];
+  strengths?: string[];
   weaknesses: WeaknessFinding[];
+  missingKeywords?: string[];
   recommendedRoles?: CareerRoleRecommendation[];
+  matchedRoles?: CareerRoleRecommendation[];
   cvRelevantSectors?: string[];
 }
 

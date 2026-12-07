@@ -6,6 +6,8 @@ import { loadSkillNormalizationMap, normalizeSkills } from '@/lib/skills';
 export const runtime = 'nodejs';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+const UNREADABLE_FILE_ERROR =
+  'Could not read text from this file. Please upload a clear text-based PDF or DOCX.';
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,6 +17,13 @@ export async function POST(req: NextRequest) {
     if (!file || !(file instanceof File)) {
       return NextResponse.json(
         { error: 'Please upload a PDF or DOCX file.' },
+        { status: 400 }
+      );
+    }
+
+    if (file.size === 0) {
+      return NextResponse.json(
+        { error: UNREADABLE_FILE_ERROR },
         { status: 400 }
       );
     }
@@ -31,23 +40,46 @@ export async function POST(req: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
+    if (buffer.length === 0) {
+      return NextResponse.json(
+        { error: UNREADABLE_FILE_ERROR },
+        { status: 400 }
+      );
+    }
+
     let rawText = '';
+    let pdfBase64: string | undefined;
 
     if (lowerName.endsWith('.pdf') || file.type === 'application/pdf') {
-      const pdfParseModule = await import('pdf-parse');
-      const pdfParse = (
-        'default' in pdfParseModule ? pdfParseModule.default : pdfParseModule
-      ) as (dataBuffer: Buffer) => Promise<{ text: string }>;
-      const parsed = await pdfParse(buffer);
-      rawText = parsed.text || '';
+      try {
+        const pdfParseModule = await import('pdf-parse');
+        const pdfParse = (
+          'default' in pdfParseModule ? pdfParseModule.default : pdfParseModule
+        ) as (dataBuffer: Buffer) => Promise<{ text: string }>;
+        const parsed = await pdfParse(buffer);
+        rawText = parsed.text || '';
+        pdfBase64 = buffer.toString('base64');
+      } catch {
+        return NextResponse.json(
+          { error: UNREADABLE_FILE_ERROR },
+          { status: 400 }
+        );
+      }
     } else if (
       lowerName.endsWith('.docx') ||
       file.type ===
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     ) {
-      const mammoth = await import('mammoth');
-      const result = await mammoth.extractRawText({ buffer });
-      rawText = result.value || '';
+      try {
+        const mammoth = await import('mammoth');
+        const result = await mammoth.extractRawText({ buffer });
+        rawText = result.value || '';
+      } catch {
+        return NextResponse.json(
+          { error: UNREADABLE_FILE_ERROR },
+          { status: 400 }
+        );
+      }
     } else {
       return NextResponse.json(
         { error: 'Unsupported file format. Please upload a .pdf or .docx file.' },
@@ -58,15 +90,12 @@ export async function POST(req: NextRequest) {
     const cleanedText = rawText.replace(/\u0000/g, '').trim();
     if (cleanedText.length < 30) {
       return NextResponse.json(
-        {
-          error:
-            'Could not extract sufficient readable text from this file. Please ensure it is a text-based PDF or DOCX.',
-        },
-        { status: 422 }
+        { error: UNREADABLE_FILE_ERROR },
+        { status: 400 }
       );
     }
 
-    const structured = await extractStructuredCV(cleanedText);
+    const structured = await extractStructuredCV(cleanedText, pdfBase64);
     const { aliasToCanonical } = await loadSkillNormalizationMap();
     const normalizedSkills = normalizeSkills(structured.skills, aliasToCanonical);
     structured.skills = normalizedSkills;

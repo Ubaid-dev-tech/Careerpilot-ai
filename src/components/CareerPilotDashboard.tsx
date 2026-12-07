@@ -450,12 +450,17 @@ export default function CareerPilotDashboard() {
 
       const nextAts: ATSAnalysisResult = {
         overallScore: analyzeData.overallScore,
+        atsScore: analyzeData.atsScore,
         badgeLabel: analyzeData.badgeLabel,
         badgeVariant: analyzeData.badgeVariant,
         summary: analyzeData.summary,
+        overallVerdict: analyzeData.overallVerdict,
         subScores: analyzeData.subScores,
+        strengths: analyzeData.strengths || [],
         weaknesses: analyzeData.weaknesses,
-        recommendedRoles: analyzeData.recommendedRoles || [],
+        missingKeywords: analyzeData.missingKeywords || [],
+        recommendedRoles: analyzeData.recommendedRoles || analyzeData.matchedRoles || [],
+        matchedRoles: analyzeData.matchedRoles || analyzeData.recommendedRoles || [],
         cvRelevantSectors: analyzeData.cvRelevantSectors || [],
       };
       const nextJobs: JobRecommendation[] = jobsData.recommendations || [];
