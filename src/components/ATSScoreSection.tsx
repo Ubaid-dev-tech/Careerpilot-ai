@@ -48,7 +48,7 @@ export default function ATSScoreSection({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 min-w-0">
         <div className="flex flex-col gap-1 min-w-0">
           <h2 className="font-headline text-headline-md text-[#0F172A] break-words whitespace-normal">
-            CareerPilot Transparent ATS-Readiness Assessment
+            Your ATS-Readiness Assessment
           </h2>
           <p className="font-body text-body-md text-slate-600 break-words whitespace-normal">
             Weighted audit across parsing safety, structure, readability, and

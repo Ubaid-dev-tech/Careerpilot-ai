@@ -95,10 +95,10 @@ export default function WeaknessCard({ weakness }: WeaknessCardProps) {
                 type="button"
                 data-pdf-ignore="true"
                 onClick={handleCopyTip}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-body text-label-sm border transition-all duration-150 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-body text-label-sm font-medium border shadow-sm transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] active:scale-[0.98] ${
                   copied
                     ? 'bg-[#10B981] text-white border-[#10B981]'
-                    : 'bg-white text-[#0F172A] border-emerald-200 hover:border-[#10B981] hover:text-emerald-700'
+                    : 'bg-white text-[#0F172A] border-slate-300 hover:border-[#10B981] hover:bg-slate-50 hover:text-emerald-700 active:bg-slate-100'
                 }`}
               >
                 <span
@@ -107,7 +107,7 @@ export default function WeaknessCard({ weakness }: WeaknessCardProps) {
                 >
                   {copied ? 'check' : 'content_copy'}
                 </span>
-                <span>{copied ? 'Copied!' : 'Copy Actionable Tip'}</span>
+                <span>{copied ? 'Copied!' : 'Copy Suggestion'}</span>
               </button>
             </div>
             <p className="font-body text-body-md text-emerald-950 leading-relaxed min-w-0 break-words whitespace-normal">

@@ -210,49 +210,51 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
           </div>
         </div>
 
-        <p className="font-body text-body-md text-slate-600 leading-relaxed min-w-0 break-words whitespace-normal">
+        <p className="pt-4 border-t border-[#F1F5F9] font-body text-body-md text-slate-600 leading-relaxed min-w-0 break-words whitespace-normal">
           <strong className="text-[#0F172A]">Why You Match:</strong>{' '}
           {job.explanation}
         </p>
 
         {/* Segmented Visual Bar for Skills / Exp / Edu / Location */}
-        <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-lg p-3.5 flex flex-col gap-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-body text-label-sm uppercase tracking-wide text-slate-500">
-              Match Score Breakdown
-            </span>
-            <span className="font-body text-label-sm text-[#0F172A] tabular-nums">
-              {totalBreakdown}/100 pts
-            </span>
-          </div>
-
-          <div
-            className="h-2.5 w-full rounded-full bg-slate-200/80 overflow-hidden flex gap-0.5"
-            role="img"
-            aria-label={`Skills ${skillOverlapScore} of 55, Experience ${experienceFitScore} of 15, Education ${educationFitScore} of 15, Location ${locationMatchScore} of 15`}
-          >
-            {segments.map((seg) => (
-              <div
-                key={seg.label}
-                className={`h-full ${seg.color} first:rounded-l-full last:rounded-r-full transition-all duration-300`}
-                style={{ width: `${seg.value}%` }}
-                title={`${seg.label}: ${seg.value}/${seg.max}`}
-              />
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-slate-600 font-body text-body-sm tabular-nums">
-            {segments.map((seg) => (
-              <span key={seg.label} className="inline-flex items-center gap-1.5">
-                <span
-                  className={`w-2 h-2 rounded-full ${seg.dot}`}
-                  aria-hidden="true"
-                />
-                <span>
-                  {seg.label} {seg.value}/{seg.max}
-                </span>
+        <div className="pt-4 border-t border-[#F1F5F9]">
+          <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-lg p-3.5 flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-body text-label-sm uppercase tracking-wide text-slate-500">
+                Match Score Breakdown
               </span>
-            ))}
+              <span className="font-body text-label-sm text-[#0F172A] tabular-nums">
+                {totalBreakdown}/100 pts
+              </span>
+            </div>
+
+            <div
+              className="h-2.5 w-full rounded-full bg-slate-200/80 overflow-hidden flex gap-0.5"
+              role="img"
+              aria-label={`Skills ${skillOverlapScore} of 55, Experience ${experienceFitScore} of 15, Education ${educationFitScore} of 15, Location ${locationMatchScore} of 15`}
+            >
+              {segments.map((seg) => (
+                <div
+                  key={seg.label}
+                  className={`h-full ${seg.color} first:rounded-l-full last:rounded-r-full transition-all duration-300`}
+                  style={{ width: `${seg.value}%` }}
+                  title={`${seg.label}: ${seg.value}/${seg.max}`}
+                />
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-slate-600 font-body text-body-sm tabular-nums">
+              {segments.map((seg) => (
+                <span key={seg.label} className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`w-2 h-2 rounded-full ${seg.dot}`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {seg.label} {seg.value}/{seg.max}
+                  </span>
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>

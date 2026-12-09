@@ -117,7 +117,7 @@ const SAMPLE_ATS: ATSAnalysisResult = {
   ],
 };
 
-const ALL_RELEVANT_SECTORS = 'All Relevant Sectors (CV Match)';
+const ALL_RELEVANT_SECTORS = 'All Matched Sectors';
 const ALL_DATABASE_SECTORS = 'All Database Sectors';
 
 const SECTOR_FILTERS = [
@@ -918,7 +918,7 @@ export default function CareerPilotDashboard() {
             </div>
 
             <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-[#0F172A] text-balance tracking-tight">
-              Evidence-Based CV Analysis &amp; Pakistani Job Matching
+              Get ATS-Ready and Matched to Verified Pakistani Jobs
             </h1>
 
             <p className="font-body text-body-lg text-slate-600 text-pretty max-w-prose leading-relaxed">
@@ -1036,6 +1036,23 @@ export default function CareerPilotDashboard() {
                     : 'Sample'}
                 </span>
               </div>
+
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={handleAnalyze}
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] transition-colors duration-150 cursor-pointer shadow-sm"
+              >
+                <span
+                  className="material-symbols-outlined text-body-lg text-[#10B981]"
+                  aria-hidden="true"
+                >
+                  {isProcessing ? 'hourglass_top' : 'auto_awesome'}
+                </span>
+                <span className="font-body text-label-lg">
+                  {isProcessing ? 'Analyzing...' : 'Analyze My CV'}
+                </span>
+              </button>
             </div>
 
             {validationNotice && (
@@ -1072,22 +1089,6 @@ export default function CareerPilotDashboard() {
               <span className="font-body text-body-sm text-slate-500">
                 {statusText}
               </span>
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={handleAnalyze}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] transition-colors duration-150 cursor-pointer shrink-0 shadow-sm"
-              >
-                <span
-                  className="material-symbols-outlined text-body-lg text-[#10B981]"
-                  aria-hidden="true"
-                >
-                  {isProcessing ? 'hourglass_top' : 'auto_awesome'}
-                </span>
-                <span className="font-body text-label-lg">
-                  {isProcessing ? 'Analyzing...' : 'Analyze My CV'}
-                </span>
-              </button>
             </div>
           </div>
         </section>
@@ -1337,7 +1338,7 @@ export default function CareerPilotDashboard() {
 
                       <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
                         <span className="font-body text-label-md text-slate-500">
-                          1 Skill to Unlock Next:
+                          Recommended Skill to Add:
                         </span>
                         <span className="px-2.5 py-1 rounded-full bg-[#0F172A] text-white font-body text-label-md">
                           {role.nextSkillToUnlock}
