@@ -251,7 +251,6 @@ interface PersistedReportState {
   jobs: JobRecommendation[];
   hasLiveResult: boolean;
   statusText: string;
-  pendingDownload?: boolean;
 }
 
 function hasMissingKeyCVSections(cv: StructuredCV | null | undefined): boolean {
@@ -269,7 +268,6 @@ export default function CareerPilotDashboard() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const scoreSectionRef = useRef<HTMLElement | null>(null);
   const uploadSectionRef = useRef<HTMLElement | null>(null);
-  const pendingDownloadAfterAuthRef = useRef(false);
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
@@ -354,19 +352,14 @@ export default function CareerPilotDashboard() {
       const raw = window.sessionStorage.getItem(PENDING_REPORT_STORAGE_KEY);
       if (raw) {
         const saved = JSON.parse(raw) as PersistedReportState;
-        if (saved?.ats && Array.isArray(saved?.jobs)) {
-          if (saved.hasLiveResult) {
-            setSelectedFileName(saved.fileName || 'Uploaded_CV.pdf');
-            setAts(saved.ats);
-            setProfile(saved.profile ?? null);
-            setJobs(saved.jobs);
-            setHasLiveResult(true);
-            if (saved.statusText) {
-              setStatusText(saved.statusText);
-            }
-          }
-          if (saved.pendingDownload) {
-            pendingDownloadAfterAuthRef.current = true;
+        if (saved?.ats && Array.isArray(saved?.jobs) && saved.hasLiveResult) {
+          setSelectedFileName(saved.fileName || 'Uploaded_CV.pdf');
+          setAts(saved.ats);
+          setProfile(saved.profile ?? null);
+          setJobs(saved.jobs);
+          setHasLiveResult(true);
+          if (saved.statusText) {
+            setStatusText(saved.statusText);
           }
         }
       }
@@ -377,7 +370,6 @@ export default function CareerPilotDashboard() {
     const params = new URLSearchParams(window.location.search);
     const authError = params.get('authError');
     if (authError === 'NotRegistered') {
-      pendingDownloadAfterAuthRef.current = false;
       setAuthModalMode('login');
       setAuthInitialError('You have not registered yet. Please sign up first.');
       setAuthModalOpen(true);
@@ -388,8 +380,6 @@ export default function CareerPilotDashboard() {
   useEffect(() => {
     if (typeof window === 'undefined' || !hasLiveResult) return;
     try {
-      const raw = window.sessionStorage.getItem(PENDING_REPORT_STORAGE_KEY);
-      const existing = raw ? (JSON.parse(raw) as PersistedReportState) : null;
       const payload: PersistedReportState = {
         fileName: selectedFileName,
         ats,
@@ -397,8 +387,6 @@ export default function CareerPilotDashboard() {
         jobs,
         hasLiveResult,
         statusText,
-        pendingDownload:
-          pendingDownloadAfterAuthRef.current || Boolean(existing?.pendingDownload),
       };
       window.sessionStorage.setItem(
         PENDING_REPORT_STORAGE_KEY,
@@ -788,24 +776,17 @@ export default function CareerPilotDashboard() {
   const visibleJobs = showAllJobs ? filteredJobs : filteredJobs.slice(0, 6);
   const eligibleCount = jobs.filter((j) => j.isEligible).length;
 
-  const clearPendingDownloadFlag = useCallback(() => {
-    pendingDownloadAfterAuthRef.current = false;
-    if (typeof window === 'undefined') return;
-    try {
-      const raw = window.sessionStorage.getItem(PENDING_REPORT_STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as PersistedReportState;
-      window.sessionStorage.setItem(
-        PENDING_REPORT_STORAGE_KEY,
-        JSON.stringify({ ...parsed, pendingDownload: false })
-      );
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  const triggerPdfExport = useCallback(async () => {
+  const handleDownloadPdf = useCallback(async () => {
     setPdfError(null);
+    if (!session?.user) {
+      setAuthModalMode('login');
+      setAuthInitialError(null);
+      setAuthInitialInfo(
+        'Please sign in or sign up first to unlock PDF download.'
+      );
+      setAuthModalOpen(true);
+      return;
+    }
     try {
       await exportReportPdf({
         fileName: selectedFileName,
@@ -819,64 +800,7 @@ export default function CareerPilotDashboard() {
           : 'Failed to generate PDF report. Please try again.'
       );
     }
-  }, [selectedFileName, ats, profile]);
-
-  useEffect(() => {
-    if (
-      sessionStatus === 'authenticated' &&
-      session?.user &&
-      pendingDownloadAfterAuthRef.current
-    ) {
-      clearPendingDownloadFlag();
-      const timer = window.setTimeout(() => {
-        void triggerPdfExport();
-      }, 300);
-      return () => window.clearTimeout(timer);
-    }
-  }, [sessionStatus, session?.user, clearPendingDownloadFlag, triggerPdfExport]);
-
-  const handleDownloadPdf = useCallback(async () => {
-    setPdfError(null);
-    if (!session?.user) {
-      pendingDownloadAfterAuthRef.current = true;
-      if (typeof window !== 'undefined') {
-        try {
-          const payload: PersistedReportState = {
-            fileName: selectedFileName,
-            ats,
-            profile,
-            jobs,
-            hasLiveResult,
-            statusText,
-            pendingDownload: true,
-          };
-          window.sessionStorage.setItem(
-            PENDING_REPORT_STORAGE_KEY,
-            JSON.stringify(payload)
-          );
-        } catch {
-          // ignore storage errors
-        }
-      }
-      setAuthModalMode('login');
-      setAuthInitialError(null);
-      setAuthInitialInfo(
-        'Please sign in or sign up first to download your full PDF report.'
-      );
-      setAuthModalOpen(true);
-      return;
-    }
-    await triggerPdfExport();
-  }, [
-    session?.user,
-    selectedFileName,
-    ats,
-    profile,
-    jobs,
-    hasLiveResult,
-    statusText,
-    triggerPdfExport,
-  ]);
+  }, [session?.user, selectedFileName, ats, profile]);
 
   const navItems = [
     { label: 'ATS Audit', href: '#ats-score' },
@@ -1758,16 +1682,7 @@ export default function CareerPilotDashboard() {
         initialMode={authModalMode}
         initialError={authInitialError}
         initialInfo={authInitialInfo}
-        onSuccess={() => {
-          if (pendingDownloadAfterAuthRef.current) {
-            clearPendingDownloadFlag();
-            window.setTimeout(() => {
-              void triggerPdfExport();
-            }, 250);
-          }
-        }}
         onClose={() => {
-          clearPendingDownloadFlag();
           setAuthModalOpen(false);
           setAuthInitialError(null);
           setAuthInitialInfo(null);

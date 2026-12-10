@@ -436,6 +436,21 @@ export async function exportReportPdf({
           bar.style.opacity = '1';
         });
       clone
+        .querySelectorAll<HTMLElement>('[data-pdf-score-value]')
+        .forEach((el) => {
+          if (el.dataset.pdfScoreValue !== undefined) {
+            el.textContent = el.dataset.pdfScoreValue;
+          }
+        });
+      clone
+        .querySelectorAll<SVGElement>('[data-pdf-ring-offset]')
+        .forEach((circle) => {
+          if (circle.dataset.pdfRingOffset !== undefined) {
+            circle.setAttribute('stroke-dashoffset', circle.dataset.pdfRingOffset);
+            circle.style.strokeDashoffset = circle.dataset.pdfRingOffset;
+          }
+        });
+      clone
         .querySelectorAll<HTMLElement>('[data-pdf-ignore="true"], [data-pdf-hide]')
         .forEach((el) => el.remove());
 

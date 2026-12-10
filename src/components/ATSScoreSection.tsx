@@ -111,6 +111,7 @@ export default function ATSScoreSection({
               />
               <motion.circle
                 key={`ring-${ats.overallScore}`}
+                data-pdf-ring-offset={targetOffset}
                 cx="60"
                 cy="60"
                 r="50"
@@ -127,7 +128,10 @@ export default function ATSScoreSection({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-headline text-display-lg text-[#0F172A] tabular-nums">
+              <span
+                data-pdf-score-value={ats.overallScore}
+                className="font-headline text-display-lg text-[#0F172A] tabular-nums"
+              >
                 {displayScore}
               </span>
               <span className="font-body text-label-md text-slate-500 tabular-nums">
