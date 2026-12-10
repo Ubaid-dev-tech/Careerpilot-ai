@@ -381,7 +381,9 @@ export async function exportReportPdf({
     header.style.width = `${EXPORT_WIDTH}px`;
     header.style.backgroundColor = '#0f172a';
     header.style.color = '#ffffff';
-    header.style.padding = '18px 24px';
+    header.style.fontFamily =
+      'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    header.style.padding = '20px 24px';
     header.style.borderRadius = '12px';
     header.style.boxSizing = 'border-box';
     header.style.marginBottom = '12px';
@@ -396,8 +398,8 @@ export async function exportReportPdf({
         }`
       : '';
     header.innerHTML = `
-      <div style="font-size:20px;font-weight:700;margin-bottom:4px;">CareerPilot AI — ATS &amp; Career Report</div>
-      <div style="font-size:12px;color:#a7f3d0;">CV: ${fileName.replace(
+      <div style="font-size:20px;font-weight:700;line-height:1.35;color:#ffffff;margin-bottom:6px;">CareerPilot AI — ATS &amp; Career Report</div>
+      <div style="font-size:13px;font-weight:500;line-height:1.45;color:#e2e8f0;">CV: ${fileName.replace(
         /</g,
         '&lt;'
       )}${candidateLine} &nbsp;|&nbsp; Generated: ${dateStr}</div>
@@ -420,6 +422,19 @@ export async function exportReportPdf({
         }
         el.style.transform = 'none';
       });
+      clone
+        .querySelectorAll<HTMLElement>('[data-pdf-bar-fill]')
+        .forEach((bar) => {
+          const pct = Math.max(
+            0,
+            Math.min(100, Number(bar.dataset.pdfBarFill || 0))
+          );
+          bar.style.width = `${pct}%`;
+          bar.style.minWidth = pct > 0 ? '4px' : '0px';
+          bar.style.height = '100%';
+          bar.style.backgroundColor = bar.dataset.pdfBarColor || '#10B981';
+          bar.style.opacity = '1';
+        });
       clone
         .querySelectorAll<HTMLElement>('[data-pdf-ignore="true"], [data-pdf-hide]')
         .forEach((el) => el.remove());
@@ -480,7 +495,12 @@ export async function exportReportPdf({
         sectionHeader.style.width = `${EXPORT_WIDTH}px`;
         sectionHeader.style.boxSizing = 'border-box';
         sectionHeader.style.backgroundColor = '#ffffff';
-        sectionHeader.style.paddingBottom = '6px';
+        sectionHeader.style.color = '#0f172a';
+        sectionHeader.style.padding = '8px 4px 10px 4px';
+        sectionHeader.style.display = 'flex';
+        sectionHeader.style.flexWrap = 'nowrap';
+        sectionHeader.style.alignItems = 'flex-end';
+        sectionHeader.style.justifyContent = 'space-between';
         host.appendChild(sectionHeader);
         blocks.push({ element: sectionHeader, keepWithNext: true });
       }

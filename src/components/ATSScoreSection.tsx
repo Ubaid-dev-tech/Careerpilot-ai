@@ -177,6 +177,8 @@ export default function ATSScoreSection({
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex-1 h-2.5 rounded-full bg-slate-200 overflow-hidden">
                     <motion.div
+                      data-pdf-bar-fill={sub.score}
+                      data-pdf-bar-color={isPass ? '#10B981' : '#f59e0b'}
                       className={`h-full rounded-full ${
                         isPass ? 'bg-[#10B981]' : 'bg-amber-500'
                       }`}

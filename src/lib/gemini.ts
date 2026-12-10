@@ -1,5 +1,9 @@
 import { GoogleGenAI, Type, type Schema } from '@google/genai';
-import { computeATSScore } from '@/lib/ats';
+import {
+  clampScore,
+  computeATSScore,
+  computeRubricScoreFromSections,
+} from '@/lib/ats';
 import type {
   CareerRoleRecommendation,
   StructuredCV,
@@ -105,13 +109,6 @@ export function safeParseJson<T>(text: string): T {
     .replace(/\s*```$/i, '')
     .trim();
   return JSON.parse(cleaned) as T;
-}
-
-export function clampScore(value: unknown, min: number, max: number): number {
-  if (typeof value !== 'number' || Number.isNaN(value) || !Number.isFinite(value)) {
-    return min;
-  }
-  return Math.min(max, Math.max(min, Math.round(value)));
 }
 
 const STRUCTURED_CV_SCHEMA: Schema = {
@@ -359,7 +356,6 @@ const PAKISTANI_SECTORS = [
 const COMPREHENSIVE_ANALYSIS_SCHEMA: Schema = {
   type: Type.OBJECT,
   properties: {
-    atsScore: { type: Type.INTEGER },
     subScores: {
       type: Type.OBJECT,
       properties: {
@@ -462,7 +458,6 @@ const COMPREHENSIVE_ANALYSIS_SCHEMA: Schema = {
     overallVerdict: { type: Type.STRING },
   },
   required: [
-    'atsScore',
     'subScores',
     'strengths',
     'weaknesses',
@@ -473,7 +468,6 @@ const COMPREHENSIVE_ANALYSIS_SCHEMA: Schema = {
 };
 
 interface RawComprehensiveAnalysis {
-  atsScore: number;
   subScores: {
     quantifiedImpact: { score: number; note: string };
     roleSkillsAlignment: { score: number; note: string };
@@ -510,10 +504,171 @@ export interface ComprehensiveCVAnalysis {
   fromFallback?: boolean;
 }
 
-function toSubScoreStatus(pct: number): 'Pass' | 'Warning' | 'Needs Work' {
-  if (pct >= 75) return 'Pass';
-  if (pct >= 55) return 'Warning';
-  return 'Needs Work';
+const MEASURED_NUMBERS_NOTE = 'Use only numbers you have measured.';
+
+function ensureMeasuredNumbersNote(tip: string): string {
+  const trimmed = tip.trim();
+  if (!trimmed) {
+    return `Add specific, measurable details from your actual project outcomes. ${MEASURED_NUMBERS_NOTE}`;
+  }
+  if (/use only numbers you have measured/i.test(trimmed)) {
+    return trimmed;
+  }
+  return `${trimmed.replace(/\s+$/, '')} ${MEASURED_NUMBERS_NOTE}`;
+}
+
+function isStudentOrFreshGrad(rawText: string, structured: StructuredCV): boolean {
+  if (structured.experience_years === 0) return true;
+  if (
+    /\b(student|undergraduate|fresh graduate|final year|fyp|expected\s+20\d{2}|in\s+progress|currently\s+pursuing|pursuing\s+(?:bs|b\.s|be|b\.e|bsc|bachelor|ms|mba))\b/i.test(
+      rawText
+    )
+  ) {
+    return structured.experience_years <= 1;
+  }
+  return false;
+}
+
+function normalizeSector(sector: string | undefined): string {
+  const raw = (sector || '').trim();
+  if (!raw) return 'IT & Software';
+  const exact = PAKISTANI_SECTORS.find(
+    (s) => s.toLowerCase() === raw.toLowerCase()
+  );
+  if (exact) return exact;
+
+  const lower = raw.toLowerCase();
+  if (/ai|ml|data|robot/.test(lower)) return 'Robotics, AI & Data';
+  if (/software|web|mobile|it|cloud|dev/.test(lower)) return 'IT & Software';
+  if (/cyber|telecom|network/.test(lower)) return 'Telecom & Cyber Security';
+  if (/bank|fin|account|audit/.test(lower)) return 'Banking & FinTech';
+  if (/med|health|clinic|pharma|bio/.test(lower)) return 'Medical & Healthcare';
+  if (/energy|oil|gas|power|solar/.test(lower)) return 'Energy, Oil & Gas';
+  if (/eng|mech|civil|elec/.test(lower)) return 'Engineering';
+  if (/acad|research|teach|univ/.test(lower)) return 'Academia & Research';
+  if (/ecom|logist|supply/.test(lower)) return 'E-Commerce & Logistics';
+  if (/textile|fmcg|manufact/.test(lower)) return 'Textile, FMCG & Manufacturing';
+  if (/media|design|market|content/.test(lower)) return 'Media, Design & Marketing';
+  if (/law|legal|policy/.test(lower)) return 'Law & Public Policy';
+  if (/agri/.test(lower)) return 'Agriculture & AgriTech';
+  if (/gov|public/.test(lower)) return 'Government & Public Sector';
+  return 'IT & Software';
+}
+
+const EMAIL_TYPO_DOMAINS: Record<string, string> = {
+  'gmial.com': 'gmail.com',
+  'gmal.com': 'gmail.com',
+  'gamil.com': 'gmail.com',
+  'gnail.com': 'gmail.com',
+  'gmail.co': 'gmail.com',
+  'gmaill.com': 'gmail.com',
+  'yaho.com': 'yahoo.com',
+  'yahooo.com': 'yahoo.com',
+  'yhoo.com': 'yahoo.com',
+  'hotmal.com': 'hotmail.com',
+  'hotmial.com': 'hotmail.com',
+  'hotamil.com': 'hotmail.com',
+  'outlok.com': 'outlook.com',
+  'outllok.com': 'outlook.com',
+  'iclod.com': 'icloud.com',
+  'protonmal.com': 'protonmail.com',
+};
+
+function detectDeterministicCVChecks(
+  rawText: string,
+  structured: StructuredCV
+): WeaknessFinding[] {
+  const findings: WeaknessFinding[] = [];
+  const trimmedText = rawText.trim();
+  const lines = trimmedText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  // 1. Possible email typo (phrased as a question, not an error)
+  const emailMatches = trimmedText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+  for (const email of emailMatches) {
+    const [localPart, domainPart] = email.split('@');
+    const lowerDomain = (domainPart || '').toLowerCase();
+    const suggestedDomain = EMAIL_TYPO_DOMAINS[lowerDomain];
+    if (suggestedDomain) {
+      const suggestion = `${localPart}@${suggestedDomain}`;
+      const issue = `Is your email address spelled correctly? Found "${email}" — did you mean "${suggestion}"?`;
+      const improvedRewrite = `Double-check your contact header and update "${email}" to "${suggestion}" if that was a typo.`;
+      findings.push({
+        category: 'Contact Details',
+        title: 'Possible Email Address Typo?',
+        impact: 'Formatting Risk',
+        evidence: email,
+        improvement: improvedRewrite,
+        quote: email,
+        issue,
+        improvedRewrite,
+      });
+      break;
+    }
+  }
+
+  // 2. Missing project or demo links
+  const hasProjectContent =
+    structured.projects.length > 0 || /\bprojects?\b/i.test(trimmedText);
+  const hasProjectLink =
+    /(https?:\/\/|github\.com|gitlab\.com|bitbucket\.org|vercel\.app|netlify\.app|herokuapp\.com|behance\.net|dribbble\.com|kaggle\.com)/i.test(
+      trimmedText
+    );
+  if (hasProjectContent && !hasProjectLink) {
+    const projectLine =
+      structured.projects[0]?.title ||
+      lines.find((l) => /\bprojects?\b/i.test(l)) ||
+      trimmedText.slice(0, 120);
+    const issue =
+      'Projects are listed without GitHub repository, live demo, or portfolio links for recruiters to verify your work.';
+    const improvedRewrite = ensureMeasuredNumbersNote(
+      'Add a clickable GitHub repo or live demo URL next to each project title (e.g., "Project Title — [GitHub / Live Demo Link]").'
+    );
+    findings.push({
+      category: 'Project Verification',
+      title: 'Missing Project or Demo Links',
+      impact: 'Medium Impact',
+      evidence: projectLine,
+      improvement: improvedRewrite,
+      quote: projectLine,
+      issue,
+      improvedRewrite,
+    });
+  }
+
+  // 3. Certifications without clear names or dates
+  const certSectionLine = lines.find((l) => /\bcertifications?\b/i.test(l));
+  const incompleteCert = structured.certifications.find((cert) => {
+    const c = cert.trim();
+    const hasYear = /\b(19|20)\d{2}\b/.test(c);
+    const isTooVague = c.split(/\s+/).length < 2 && !/^(PEC|PMDC|ACCA|ICAP|CFA|AWS|PMP)$/i.test(c);
+    return !hasYear || isTooVague;
+  });
+  if (incompleteCert) {
+    const certLine =
+      lines.find((l) => l.toLowerCase().includes(incompleteCert.toLowerCase())) ||
+      certSectionLine ||
+      incompleteCert;
+    const issue =
+      'One or more certifications are missing a full credential name/issuer or completion year/date.';
+    const improvedRewrite = ensureMeasuredNumbersNote(
+      `Format each certification with full name, issuing organization, and year (e.g., "${incompleteCert} — [Issuing Organization], [Year]").`
+    );
+    findings.push({
+      category: 'Credentials & Certifications',
+      title: 'Certification Missing Name or Date',
+      impact: 'Medium Impact',
+      evidence: certLine,
+      improvement: improvedRewrite,
+      quote: certLine,
+      issue,
+      improvedRewrite,
+    });
+  }
+
+  return findings;
 }
 
 export async function analyzeCVComprehensive(
@@ -524,26 +679,32 @@ export async function analyzeCVComprehensive(
   const uniqueMarketKeywords = Array.from(
     new Set(marketKeywords.map((k) => k.trim()).filter(Boolean))
   ).slice(0, 60);
+  const studentOrFresh = isStudentOrFreshGrad(rawText, structured);
 
   const prompt = `You are CareerPilot AI, an expert ATS auditor and career advisor calibrated for both Pakistani hiring standards (HEC-recognized degrees, PEC registration for engineers, PMDC/PMC for medical, ICAP/ACCA for finance, local & remote tech) and global hiring standards.
 
-Evaluate the candidate's CV using the TRANSPARENT 100-POINT RUBRIC below:
+Evaluate the candidate's CV using the TRANSPARENT 100-POINT RUBRIC below (score each section independently; the application computes the total in code):
 1. quantifiedImpact (0 to 30 pts): Measurable outcomes, metrics (%, PKR/USD, latency, scale, throughput), and concrete project/work impact rather than passive duties.
 2. roleSkillsAlignment (0 to 30 pts): Alignment of candidate's technical/domain skills, certifications/licenses (PEC, PMDC, etc.), and projects with target industry roles.
 3. clarityActionVerbs (0 to 20 pts): Strong action verbs, concise bullet structure, absence of vague filler, and clear technical/domain articulation.
 4. formattingCompleteness (0 to 20 pts): ATS-safe layout, presence of essential sections (contact, education, skills, projects/experience), and clean readability.
-- atsScore MUST equal the exact sum: quantifiedImpact.score + roleSkillsAlignment.score + clarityActionVerbs.score + formattingCompleteness.score (0 to 100).
 
-ZERO-HALLUCINATION GROUNDING RULES:
-1. ONLY cite quotes in weaknesses[].quote that appear VERBATIM in the CV text below. NEVER fabricate, paraphrase, or invent quotes.
-2. NEVER fabricate experience, degrees, metrics, or skills the candidate does not have.
-3. For every weak bullet or gap in weaknesses (return 3 to 5 high-value findings), provide:
-   - quote: exact verbatim snippet from the CV
-   - issue: clear diagnosis of why it hurts ATS or recruiter screening
-   - improvedRewrite: a concrete, copy-pasteable improved rewrite (using placeholders like [X%] or [N users] only if the candidate needs to fill in their own real metric—never invent fake numbers as facts)
-4. Calibrate missingKeywords strictly to the candidate's actual domain and target roles (compare against active market keywords when relevant).
-5. Recommend 5 to 6 realistic matchedRoles grounded strictly in the CV's education, skills, and projects, mapping each sector to one of:
-   ${PAKISTANI_SECTORS.join(', ')}.
+STRICT ACCURACY & GROUNDING RULES:
+1. EVERY claim in strengths, weaknesses, matchedRoles[].whyYouQualify, and overallVerdict MUST be directly supported by the CV text below.
+2. ONLY cite quotes in weaknesses[].quote that appear VERBATIM in the CV text below. NEVER fabricate, paraphrase, or invent quotes.
+3. NEVER move or attribute a skill/technology from one project or role to a different project or role. Keep each project's technologies strictly bound to that project as written in the CV.
+4. NEVER add unverified qualifiers or buzzwords such as "production-grade", "enterprise-scale", "mission-critical", or "industry-leading" unless those exact words appear in the CV.
+5. NEVER invent metrics, percentages, or user counts. For weaknesses[].improvedRewrite:
+   - Use bracketed placeholders (like [X%] or [N ms]) ONLY for quantities that the specific project could realistically measure (never suggest "[N users]" for an offline script, coursework assignment, or simulation without users).
+   - End every improvedRewrite with the exact sentence: "Use only numbers you have measured."
+6. Return 3 to 5 high-value findings in weaknesses, checking specifically for:
+   - Missing project/demo/GitHub links when projects are listed without URLs,
+   - Certifications missing a clear credential name/issuer or completion date/year,
+   - Possible email address typos (phrase as a polite question, e.g., "Is your email address spelled correctly? Found '...' — did you mean '...'?", NOT as a hard error).
+7. Calibrate missingKeywords strictly to the candidate's actual domain and target roles (compare against active market keywords when relevant).
+8. Recommend 5 to 6 realistic matchedRoles grounded strictly in the CV's education, skills, and projects:
+   - ${studentOrFresh ? 'Because the candidate is a student or fresh/early-career graduate, recommend ONLY Intern, Trainee, or Junior/Associate roles (never Senior, Lead, or Mid-level roles).' : 'Match role seniority strictly to the candidate’s verified experience.'}
+   - Map EVERY role's sector to the most accurate value from: ${PAKISTANI_SECTORS.join(', ')}.
 
 ACTIVE MARKET KEYWORDS REFERENCE:
 ${uniqueMarketKeywords.join(', ') || 'General Pakistani & global industry standards'}
@@ -570,68 +731,29 @@ ${rawText.slice(0, 25000)}
     return buildDeterministicFallbackAnalysis(rawText, structured, marketKeywords);
   }
 
-  const qScore = clampScore(parsed.subScores?.quantifiedImpact?.score, 0, 30);
-  const rScore = clampScore(parsed.subScores?.roleSkillsAlignment?.score, 0, 30);
-  const cScore = clampScore(parsed.subScores?.clarityActionVerbs?.score, 0, 20);
-  const fScore = clampScore(parsed.subScores?.formattingCompleteness?.score, 0, 20);
-
-  const atsScore = clampScore(qScore + rScore + cScore + fScore, 0, 100);
-
-  const qPct = clampScore((qScore / 30) * 100, 0, 100);
-  const rPct = clampScore((rScore / 30) * 100, 0, 100);
-  const cPct = clampScore((cScore / 20) * 100, 0, 100);
-  const fPct = clampScore((fScore / 20) * 100, 0, 100);
-
-  const subScores: SubScore[] = [
-    {
-      name: 'Quantified Impact',
-      score: qPct,
-      points: qScore,
-      maxScore: 30,
-      status: toSubScoreStatus(qPct),
-      note: `[${qScore}/30 pts] ${parsed.subScores?.quantifiedImpact?.note?.trim() || 'Measures concrete metrics and verifiable outcomes.'}`,
+  const rubric = computeRubricScoreFromSections({
+    quantifiedImpact: {
+      score: parsed.subScores?.quantifiedImpact?.score ?? 0,
+      note: parsed.subScores?.quantifiedImpact?.note,
     },
-    {
-      name: 'Role & Technical Skills Alignment',
-      score: rPct,
-      points: rScore,
-      maxScore: 30,
-      status: toSubScoreStatus(rPct),
-      note: `[${rScore}/30 pts] ${parsed.subScores?.roleSkillsAlignment?.note?.trim() || 'Measures alignment with target industry roles and credentials.'}`,
+    roleSkillsAlignment: {
+      score: parsed.subScores?.roleSkillsAlignment?.score ?? 0,
+      note: parsed.subScores?.roleSkillsAlignment?.note,
     },
-    {
-      name: 'Clarity & Action Verbs',
-      score: cPct,
-      points: cScore,
-      maxScore: 20,
-      status: toSubScoreStatus(cPct),
-      note: `[${cScore}/20 pts] ${parsed.subScores?.clarityActionVerbs?.note?.trim() || 'Measures active phrasing and bullet conciseness.'}`,
+    clarityActionVerbs: {
+      score: parsed.subScores?.clarityActionVerbs?.score ?? 0,
+      note: parsed.subScores?.clarityActionVerbs?.note,
     },
-    {
-      name: 'Formatting & Completeness',
-      score: fPct,
-      points: fScore,
-      maxScore: 20,
-      status: toSubScoreStatus(fPct),
-      note: `[${fScore}/20 pts] ${parsed.subScores?.formattingCompleteness?.note?.trim() || 'Measures ATS layout safety and required CV sections.'}`,
+    formattingCompleteness: {
+      score: parsed.subScores?.formattingCompleteness?.score ?? 0,
+      note: parsed.subScores?.formattingCompleteness?.note,
     },
-  ];
+  });
 
-  let badgeLabel = 'ATS Compatible (Good)';
-  let badgeVariant: 'success' | 'warning' | 'error' = 'success';
-  if (atsScore >= 85) {
-    badgeLabel = 'ATS Compatible (Strong)';
-    badgeVariant = 'success';
-  } else if (atsScore >= 65) {
-    badgeLabel = 'ATS Compatible (Good)';
-    badgeVariant = 'success';
-  } else if (atsScore >= 45) {
-    badgeLabel = 'Needs ATS Optimization';
-    badgeVariant = 'warning';
-  } else {
-    badgeLabel = 'High ATS Parsing Risk';
-    badgeVariant = 'error';
-  }
+  const atsScore = rubric.overallScore;
+  const subScores = rubric.subScores;
+  const badgeLabel = rubric.badgeLabel;
+  const badgeVariant = rubric.badgeVariant;
 
   const strengths = Array.isArray(parsed.strengths)
     ? parsed.strengths.filter(
@@ -639,8 +761,8 @@ ${rawText.slice(0, 25000)}
       )
     : [];
 
-  const weaknesses: WeaknessFinding[] = Array.isArray(parsed.weaknesses)
-    ? parsed.weaknesses.slice(0, 6).map((item) => {
+  const rawWeaknesses: WeaknessFinding[] = Array.isArray(parsed.weaknesses)
+    ? parsed.weaknesses.slice(0, 5).map((item) => {
         const quote =
           typeof item.quote === 'string' && item.quote.trim()
             ? item.quote.trim()
@@ -649,10 +771,11 @@ ${rawText.slice(0, 25000)}
           typeof item.issue === 'string' && item.issue.trim()
             ? item.issue.trim()
             : 'Needs stronger evidence or clearer phrasing.';
-        const improvedRewrite =
+        const improvedRewrite = ensureMeasuredNumbersNote(
           typeof item.improvedRewrite === 'string' && item.improvedRewrite.trim()
             ? item.improvedRewrite.trim()
-            : 'Add specific, measurable details using your actual project outcomes.';
+            : 'Add specific, measurable details using your actual project outcomes.'
+        );
         const title =
           typeof item.title === 'string' && item.title.trim()
             ? item.title.trim()
@@ -676,6 +799,23 @@ ${rawText.slice(0, 25000)}
       })
     : [];
 
+  const deterministicChecks = detectDeterministicCVChecks(rawText, structured);
+  const weaknesses: WeaknessFinding[] = [...rawWeaknesses];
+  for (const check of deterministicChecks) {
+    const alreadyCovered = weaknesses.some(
+      (w) =>
+        w.title.toLowerCase() === check.title.toLowerCase() ||
+        (check.category === 'Contact Details' && /email/i.test(w.title + w.issue)) ||
+        (check.category === 'Project Verification' &&
+          /(link|github|demo|url)/i.test(w.title + w.issue)) ||
+        (check.category === 'Credentials & Certifications' &&
+          /certif/i.test(w.title + w.issue))
+    );
+    if (!alreadyCovered) {
+      weaknesses.push(check);
+    }
+  }
+
   const missingKeywords = Array.isArray(parsed.missingKeywords)
     ? parsed.missingKeywords.filter(
         (k): k is string => typeof k === 'string' && k.trim().length > 0
@@ -686,8 +826,8 @@ ${rawText.slice(0, 25000)}
     parsed.matchedRoles
   )
     ? parsed.matchedRoles.slice(0, 6).map((item) => ({
-        roleTitle: item.roleTitle?.trim() || 'Associate Specialist',
-        sector: item.sector?.trim() || 'IT & Software',
+        roleTitle: item.roleTitle?.trim() || (studentOrFresh ? 'Junior Associate' : 'Associate Specialist'),
+        sector: normalizeSector(item.sector),
         fitLevel: item.fitLevel === 'Emerging Fit' ? 'Emerging Fit' : 'Strong Fit',
         whyYouQualify:
           item.whyYouQualify?.trim() ||
@@ -752,11 +892,12 @@ function buildDeterministicFallbackAnalysis(
     lines.find((l) => l.length >= 25 && l.length <= 160) ||
     rawText.trim().slice(0, 140);
 
-  const weaknesses: WeaknessFinding[] = [];
+  const weaknesses: WeaknessFinding[] = [...detectDeterministicCVChecks(rawText, structured)];
   if (!/\b\d+(%|\+|x|k|ms|sec|users|projects)\b/i.test(rawText)) {
     const issue = 'Bullets lack quantified metrics or measurable outcomes.';
-    const improvedRewrite =
-      'Rewrite key project/work bullets with concrete numbers (e.g., "Built [feature] using [tool], improving [metric] by [X%] for [N] users").';
+    const improvedRewrite = ensureMeasuredNumbersNote(
+      'Rewrite key project/work bullets with concrete numbers that apply to your work (e.g., "Built [feature] using [tool], improving [measurable metric] by [X%]").'
+    );
     weaknesses.push({
       category: 'Quantified Impact',
       title: 'Missing Measurable Outcomes',
@@ -771,8 +912,9 @@ function buildDeterministicFallbackAnalysis(
 
   if (structured.skills.length < 4) {
     const issue = 'Too few explicit technical or domain skills detected.';
-    const improvedRewrite =
-      'Add a dedicated Skills section listing your core tools, languages, and domain frameworks on single comma-separated lines.';
+    const improvedRewrite = ensureMeasuredNumbersNote(
+      'Add a dedicated Skills section listing your core tools, languages, and domain frameworks on single comma-separated lines.'
+    );
     weaknesses.push({
       category: 'Role & Technical Skills Alignment',
       title: 'Limited Explicit Skill Keywords',
@@ -787,8 +929,9 @@ function buildDeterministicFallbackAnalysis(
 
   if (weaknesses.length === 0) {
     const issue = 'Consider tailoring summary and top skills to target job descriptions.';
-    const improvedRewrite =
-      'Align your top 3–5 skills and project outcomes directly with the target role title at the top of your CV.';
+    const improvedRewrite = ensureMeasuredNumbersNote(
+      'Align your top 3–5 skills and project outcomes directly with the target role title at the top of your CV.'
+    );
     weaknesses.push({
       category: 'ATS Optimization',
       title: 'Role-Specific Keyword Tailoring',
@@ -802,9 +945,10 @@ function buildDeterministicFallbackAnalysis(
   }
 
   const topSkills = structured.skills.slice(0, 3).join(', ') || 'your core skills';
+  const studentOrFresh = isStudentOrFreshGrad(rawText, structured);
   const matchedRoles: CareerRoleRecommendation[] = [
     {
-      roleTitle: 'Associate Specialist',
+      roleTitle: studentOrFresh ? 'Junior / Intern Specialist' : 'Associate Specialist',
       sector: 'IT & Software',
       fitLevel: 'Strong Fit',
       whyYouQualify: `Supported by ${topSkills} and academic background in your CV.`,

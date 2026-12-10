@@ -1444,8 +1444,8 @@ export default function CareerPilotDashboard() {
             {/* 3.5 Recommended Career Roles & Paths Based on Your CV */}
             {ats.recommendedRoles && ats.recommendedRoles.length > 0 && (
               <section id="career-roles" data-pdf-section data-pdf-layout="grid-2" className="flex flex-col gap-6 min-w-0">
-                <div data-pdf-header className="flex flex-wrap items-end justify-between gap-4 min-w-0">
-                  <div className="flex flex-col gap-1 min-w-0">
+                <div data-pdf-header className="flex flex-wrap sm:flex-nowrap items-end justify-between gap-4 min-w-0">
+                  <div className="flex flex-col gap-1 min-w-0 flex-1">
                     <h2 className="font-headline text-headline-lg text-[#0F172A] break-words whitespace-normal">
                       Recommended Career Roles &amp; Paths Based on Your CV
                     </h2>
@@ -1454,7 +1454,7 @@ export default function CareerPilotDashboard() {
                       skills, and projects.
                     </p>
                   </div>
-                  <span className="font-body text-label-md text-[#0F172A] bg-white border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shadow-sm shrink-0">
+                  <span className="font-body text-label-md text-[#0F172A] bg-white border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shadow-sm shrink-0 whitespace-nowrap">
                     {ats.recommendedRoles.length} Career Paths
                   </span>
                 </div>
