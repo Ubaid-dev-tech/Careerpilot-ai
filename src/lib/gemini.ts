@@ -351,6 +351,16 @@ const PAKISTANI_SECTORS = [
   'Law & Public Policy',
   'Agriculture & AgriTech',
   'Government & Public Sector',
+  'Cloud & DevOps',
+  'Mobile App Development',
+  'Game Development & XR',
+  'Embedded & IoT Systems',
+  'Accounting, Audit & Tax',
+  'Construction, Civil & Architecture',
+  'Aviation, Aerospace & Defense',
+  'Biotech, Pharma & Life Sciences',
+  'HR, Talent & Operations',
+  'Hospitality, Tourism & Aviation',
 ] as const;
 
 const COMPREHENSIVE_ANALYSIS_SCHEMA: Schema = {
@@ -538,6 +548,16 @@ function normalizeSector(sector: string | undefined): string {
   if (exact) return exact;
 
   const lower = raw.toLowerCase();
+  if (/cloud|devops|sre|kubernetes|infra/.test(lower)) return 'Cloud & DevOps';
+  if (/mobile|android|ios|flutter|react native/.test(lower)) return 'Mobile App Development';
+  if (/game|unity|unreal|xr|vr|ar/.test(lower)) return 'Game Development & XR';
+  if (/embed|iot|firmware|pcb|rtos|stm32|esp32/.test(lower)) return 'Embedded & IoT Systems';
+  if (/account|audit|tax|acca|icap|ifrs/.test(lower)) return 'Accounting, Audit & Tax';
+  if (/civil|construct|architect|revit|structural/.test(lower)) return 'Construction, Civil & Architecture';
+  if (/aviat|aerospace|defense|defence|avionic/.test(lower)) return 'Aviation, Aerospace & Defense';
+  if (/biotech|pharma|life science|molecular/.test(lower)) return 'Biotech, Pharma & Life Sciences';
+  if (/\bhr\b|human resource|talent|recruit|people ops/.test(lower)) return 'HR, Talent & Operations';
+  if (/hospitality|tourism|hotel|travel/.test(lower)) return 'Hospitality, Tourism & Aviation';
   if (/ai|ml|data|robot/.test(lower)) return 'Robotics, AI & Data';
   if (/software|web|mobile|it|cloud|dev/.test(lower)) return 'IT & Software';
   if (/cyber|telecom|network/.test(lower)) return 'Telecom & Cyber Security';

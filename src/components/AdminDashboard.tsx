@@ -39,6 +39,16 @@ const DEFAULT_SECTORS = [
   'Law & Public Policy',
   'Agriculture & AgriTech',
   'Government & Public Sector',
+  'Cloud & DevOps',
+  'Mobile App Development',
+  'Game Development & XR',
+  'Embedded & IoT Systems',
+  'Accounting, Audit & Tax',
+  'Construction, Civil & Architecture',
+  'Aviation, Aerospace & Defense',
+  'Biotech, Pharma & Life Sciences',
+  'HR, Talent & Operations',
+  'Hospitality, Tourism & Aviation',
 ];
 
 export default function AdminDashboard({
