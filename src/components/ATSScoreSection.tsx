@@ -135,7 +135,7 @@ export default function ATSScoreSection({
               </span>
             </div>
           </div>
-          <p className="font-body text-body-sm text-slate-600 text-center leading-relaxed">
+          <p className="font-body text-body-sm text-slate-600 text-center leading-relaxed break-words whitespace-normal w-full">
             {ats.summary}
           </p>
         </div>

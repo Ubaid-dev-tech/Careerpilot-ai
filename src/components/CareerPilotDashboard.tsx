@@ -726,6 +726,32 @@ export default function CareerPilotDashboard() {
   const visibleJobs = showAllJobs ? filteredJobs : filteredJobs.slice(0, 6);
   const eligibleCount = jobs.filter((j) => j.isEligible).length;
 
+  const handleDownloadPdf = useCallback(async () => {
+    setPdfError(null);
+    if (!session?.user) {
+      setAuthModalMode('login');
+      setAuthInitialError(null);
+      setAuthInitialInfo(
+        'Please sign in or sign up first to download your full PDF report.'
+      );
+      setAuthModalOpen(true);
+      return;
+    }
+    try {
+      await exportReportPdf({
+        fileName: selectedFileName,
+        ats,
+        profile,
+      });
+    } catch (err) {
+      setPdfError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to generate PDF report. Please try again.'
+      );
+    }
+  }, [session?.user, selectedFileName, ats, profile]);
+
   const navItems = [
     { label: 'ATS Audit', href: '#ats-score' },
     { label: 'Weaknesses', href: '#weaknesses' },
@@ -854,19 +880,34 @@ export default function CareerPilotDashboard() {
               ))}
 
             {hasLiveResult && (
-              <button
-                type="button"
-                onClick={handleUploadNewCV}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F172A] text-white hover:bg-slate-800 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-sm"
-              >
-                <span
-                  className="material-symbols-outlined text-body-md text-[#10B981]"
-                  aria-hidden="true"
+              <>
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-xs"
                 >
-                  upload_file
-                </span>
-                <span>Upload New CV</span>
-              </button>
+                  <span
+                    className="material-symbols-outlined text-body-md text-[#10B981]"
+                    aria-hidden="true"
+                  >
+                    {session?.user ? 'download' : 'lock'}
+                  </span>
+                  <span>Download Report</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleUploadNewCV}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F172A] text-white hover:bg-slate-800 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-sm"
+                >
+                  <span
+                    className="material-symbols-outlined text-body-md text-[#10B981]"
+                    aria-hidden="true"
+                  >
+                    upload_file
+                  </span>
+                  <span>Upload New CV</span>
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -874,7 +915,7 @@ export default function CareerPilotDashboard() {
 
       <main
         id="top"
-        className="flex-1 max-w-6xl w-full mx-auto px-6 py-10 flex flex-col gap-10"
+        className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col gap-8 sm:gap-10 min-w-0"
       >
         {hasLiveResult && hasMissingKeyCVSections(profile) && (
           <div
@@ -1111,13 +1152,13 @@ export default function CareerPilotDashboard() {
           <>
             {/* Extracted Profile Summary Strip (shown after real CV upload) */}
             {hasLiveResult && profile && (
-              <section className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col gap-4 shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-col gap-0.5">
+              <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 flex flex-col gap-4 shadow-sm min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+                  <div className="flex flex-col gap-0.5 min-w-0">
                     <span className="font-body text-label-md text-slate-500">
                       Extracted Candidate Profile (Saved to Neon)
                     </span>
-                    <h2 className="font-headline text-headline-sm text-[#0F172A]">
+                    <h2 className="font-headline text-headline-sm text-[#0F172A] break-words whitespace-normal">
                       {profile.name}
                       {profile.city ? ` · ${profile.city}` : ''}
                       {` · ${profile.experience_years} yr${
@@ -1168,7 +1209,14 @@ export default function CareerPilotDashboard() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setAuthModalOpen(true)}
+                        onClick={() => {
+                          setAuthModalMode('login');
+                          setAuthInitialError(null);
+                          setAuthInitialInfo(
+                            'Please sign in or sign up first to save your CV report.'
+                          );
+                          setAuthModalOpen(true);
+                        }}
                         className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 text-slate-700 hover:bg-slate-100 font-body text-label-md cursor-pointer"
                       >
                         <span className="material-symbols-outlined text-body-sm text-[#10B981]">
@@ -1177,6 +1225,19 @@ export default function CareerPilotDashboard() {
                         Sign in to Save Report
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={handleDownloadPdf}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0F172A] text-white hover:bg-slate-800 font-body text-label-md cursor-pointer shadow-xs"
+                    >
+                      <span
+                        className="material-symbols-outlined text-body-sm text-[#10B981]"
+                        aria-hidden="true"
+                      >
+                        {session?.user ? 'download' : 'lock'}
+                      </span>
+                      <span>Download PDF</span>
+                    </button>
                   </div>
                 </div>
                 {profile.skills.length > 0 && (
@@ -1202,31 +1263,7 @@ export default function CareerPilotDashboard() {
               ats={ats}
               sectionRef={scoreSectionRef}
               isSignedIn={Boolean(session?.user)}
-              onDownloadPdf={async () => {
-                setPdfError(null);
-                if (!session?.user) {
-                  setAuthModalMode('login');
-                  setAuthInitialError(null);
-                  setAuthInitialInfo(
-                    'Sign in or sign up to download your full PDF report.'
-                  );
-                  setAuthModalOpen(true);
-                  return;
-                }
-                try {
-                  await exportReportPdf({
-                    fileName: selectedFileName,
-                    ats,
-                    profile,
-                  });
-                } catch (err) {
-                  setPdfError(
-                    err instanceof Error
-                      ? err.message
-                      : 'Failed to generate PDF report. Please try again.'
-                  );
-                }
-              }}
+              onDownloadPdf={handleDownloadPdf}
             />
 
             {pdfError && (
@@ -1336,11 +1373,11 @@ export default function CareerPilotDashboard() {
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                      <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 min-w-0">
                         <span className="font-body text-label-md text-slate-500">
                           Recommended Skill to Add:
                         </span>
-                        <span className="px-2.5 py-1 rounded-full bg-[#0F172A] text-white font-body text-label-md">
+                        <span className="px-2.5 py-1 rounded-full bg-[#0F172A] text-white font-body text-label-md break-words whitespace-normal">
                           {role.nextSkillToUnlock}
                         </span>
                       </div>

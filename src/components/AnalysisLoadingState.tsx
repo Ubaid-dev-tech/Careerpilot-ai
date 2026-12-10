@@ -42,12 +42,12 @@ export default function AnalysisLoadingState({
       transition={{ duration: 0.25 }}
       aria-live="polite"
       aria-busy="true"
-      className="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm flex flex-col gap-6"
+      className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 md:p-8 shadow-sm flex flex-col gap-6 min-w-0 overflow-hidden"
     >
       {/* Header & Progress Bar */}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-3 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1 basis-full sm:basis-auto">
             <div className="w-10 h-10 rounded-lg bg-[#0F172A] text-white flex items-center justify-center shrink-0">
               <motion.span
                 animate={{ rotate: 360 }}
@@ -58,17 +58,17 @@ export default function AnalysisLoadingState({
                 sync
               </motion.span>
             </div>
-            <div className="flex flex-col">
-              <h2 className="font-headline text-headline-sm text-[#0F172A]">
+            <div className="flex flex-col min-w-0 flex-1">
+              <h2 className="font-headline text-headline-sm text-[#0F172A] break-words whitespace-normal">
                 Running CareerPilot AI Diagnostics
               </h2>
-              <p className="font-mono text-mono-sm text-slate-500 truncate max-w-md">
+              <p className="font-mono text-mono-sm text-slate-500 truncate w-full max-w-full sm:max-w-md">
                 {fileName}
               </p>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-body text-label-md tabular-nums">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-body text-label-md tabular-nums shrink-0">
             <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
             Step {stage + 1} of {STEPS.length}
           </span>
@@ -119,15 +119,15 @@ export default function AnalysisLoadingState({
                   {isDone ? 'check' : step.icon}
                 </span>
               </div>
-              <div className="flex flex-col gap-1 min-w-0">
+              <div className="flex flex-col gap-1 min-w-0 flex-1">
                 <span
-                  className={`font-headline text-label-lg leading-snug ${
+                  className={`font-headline text-label-lg leading-snug break-words whitespace-normal ${
                     isActive || isDone ? 'text-[#0F172A]' : 'text-slate-500'
                   }`}
                 >
                   {step.label}
                 </span>
-                <span className="font-body text-body-sm text-slate-500">
+                <span className="font-body text-body-sm text-slate-500 break-words whitespace-normal">
                   {step.detail}
                 </span>
               </div>

@@ -221,6 +221,18 @@ export default function AuthModal({
           </p>
         </div>
 
+        {infoMsg && (
+          <div
+            role="status"
+            className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-2.5 rounded-xl font-body text-body-sm flex items-center gap-2"
+          >
+            <span className="material-symbols-outlined text-body-md shrink-0">
+              {otpStep ? 'mark_email_read' : 'info'}
+            </span>
+            <span>{infoMsg}</span>
+          </div>
+        )}
+
         {!otpStep && (
           <>
             {/* Continue with Google */}
@@ -272,7 +284,6 @@ export default function AuthModal({
                 onClick={() => {
                   setMode('login');
                   setError(null);
-                  setInfoMsg(null);
                 }}
                 className={`py-2 rounded-lg font-body text-label-md transition-colors cursor-pointer ${
                   mode === 'login'
@@ -287,7 +298,6 @@ export default function AuthModal({
                 onClick={() => {
                   setMode('signup');
                   setError(null);
-                  setInfoMsg(null);
                 }}
                 className={`py-2 rounded-lg font-body text-label-md transition-colors cursor-pointer ${
                   mode === 'signup'
@@ -299,18 +309,6 @@ export default function AuthModal({
               </button>
             </div>
           </>
-        )}
-
-        {infoMsg && (
-          <div
-            role="status"
-            className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-2.5 rounded-xl font-body text-body-sm flex items-center gap-2"
-          >
-            <span className="material-symbols-outlined text-body-md shrink-0">
-              mark_email_read
-            </span>
-            <span>{infoMsg}</span>
-          </div>
         )}
 
         {error && (
