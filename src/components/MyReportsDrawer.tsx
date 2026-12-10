@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { exportReportPdf } from '@/lib/exportReportPdf';
 import type {
   ATSAnalysisResult,
@@ -27,6 +27,7 @@ interface MyReportsDrawerProps {
   reports: SavedReportRecord[];
   loading: boolean;
   onLoadReport: (report: SavedReportRecord) => void;
+  onDeleteReport?: (reportId: string) => void;
 }
 
 export default function MyReportsDrawer({
@@ -35,7 +36,29 @@ export default function MyReportsDrawer({
   reports,
   loading,
   onLoadReport,
+  onDeleteReport,
 }: MyReportsDrawerProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const filteredReports = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return reports;
+    return reports.filter((r) => r.cv_filename.toLowerCase().includes(q));
+  }, [reports, searchQuery]);
+
+  const handleDelete = async (reportId: string) => {
+    setDeletingId(reportId);
+    try {
+      const res = await fetch(`/api/reports/${reportId}`, { method: 'DELETE' });
+      if (res.ok) {
+        onDeleteReport?.(reportId);
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -69,6 +92,21 @@ export default function MyReportsDrawer({
         </header>
 
         <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-3">
+          {reports.length > 0 && (
+            <div className="relative">
+              <span className="material-symbols-outlined text-body-md text-slate-400 absolute left-3 top-1/2 -translate-y-1/2">
+                search
+              </span>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter reports by filename..."
+                aria-label="Filter saved reports"
+                className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-[#F8FAFC] text-body-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#10B981]"
+              />
+            </div>
+          )}
           {loading ? (
             <div className="py-12 text-center font-body text-body-md text-slate-500">
               Loading your saved reports...
@@ -86,8 +124,12 @@ export default function MyReportsDrawer({
                 automatically.
               </p>
             </div>
+          ) : filteredReports.length === 0 ? (
+            <div className="py-8 text-center font-body text-body-sm text-slate-500">
+              No reports match &ldquo;{searchQuery}&rdquo;.
+            </div>
           ) : (
-            reports.map((rep) => {
+            filteredReports.map((rep) => {
               const dateLabel = new Date(rep.created_at).toLocaleDateString(
                 'en-PK',
                 {
@@ -161,6 +203,20 @@ export default function MyReportsDrawer({
                           arrow_forward
                         </span>
                       </button>
+                      {onDeleteReport && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(rep.id)}
+                          disabled={deletingId === rep.id}
+                          aria-label={`Delete ${rep.cv_filename}`}
+                          title="Delete saved report"
+                          className="w-8 h-8 rounded-lg flex items-center justify-center border border-slate-200 text-slate-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-body-md">
+                            delete
+                          </span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

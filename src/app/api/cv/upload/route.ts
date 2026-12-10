@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPool } from '@/lib/db';
 import { extractStructuredCV } from '@/lib/gemini';
 import { loadSkillNormalizationMap, normalizeSkills } from '@/lib/skills';
+import { checkAndIncrementAiRateLimit } from '@/lib/rateLimit';
 
 export const runtime = 'nodejs';
 
@@ -115,6 +116,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const rateLimit = await checkAndIncrementAiRateLimit(req);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            rateLimit.subjectType === 'guest'
+              ? `Guest daily limit (${rateLimit.limit}/day) reached. Sign in for up to 20 analyses per day.`
+              : `Daily AI analysis limit (${rateLimit.limit}/day) reached. Please try again tomorrow.`,
+        },
+        { status: 429 }
+      );
+    }
+
     const structured = await extractStructuredCV(cleanedText, pdfBase64);
     const { aliasToCanonical } = await loadSkillNormalizationMap();
     const normalizedSkills = normalizeSkills(structured.skills, aliasToCanonical);
@@ -140,8 +154,9 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error('Error in /api/cv/upload:', err);
-    const message =
-      err instanceof Error ? err.message : 'Failed to process uploaded CV.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to process uploaded CV. Please try again.' },
+      { status: 500 }
+    );
   }
 }

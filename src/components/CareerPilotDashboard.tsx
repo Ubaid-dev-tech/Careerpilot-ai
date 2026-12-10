@@ -1613,6 +1613,9 @@ export default function CareerPilotDashboard() {
         reports={savedReports}
         loading={reportsLoading}
         onLoadReport={handleLoadSavedReport}
+        onDeleteReport={(deletedId) =>
+          setSavedReports((prev) => prev.filter((r) => r.id !== deletedId))
+        }
       />
     </div>
   );

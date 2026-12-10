@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions, ensureAuthTables } from '@/lib/auth';
 import { getPool } from '@/lib/db';
+import { SaveReportRequestSchema } from '@/lib/validators';
 
 export const runtime = 'nodejs';
 
@@ -49,14 +50,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await req.json();
-    const cvFilename =
-      typeof body.cv_filename === 'string' && body.cv_filename.trim()
-        ? body.cv_filename.trim()
-        : 'Uploaded_CV';
-    const atsScore =
-      typeof body.ats_score === 'number' ? Math.round(body.ats_score) : 0;
-    const analysisJson = body.analysis_json ?? {};
+    const parsed = SaveReportRequestSchema.safeParse(await req.json());
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Invalid report payload.' },
+        { status: 400 }
+      );
+    }
+    const cvFilename = parsed.data.cv_filename;
+    const atsScore = Math.round(parsed.data.ats_score);
+    const analysisJson = parsed.data.analysis_json;
 
     await ensureAuthTables();
     const pool = getPool();

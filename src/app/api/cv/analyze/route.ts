@@ -2,6 +2,8 @@ import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { ensureAnalysisCacheTable, getPool } from '@/lib/db';
 import { analyzeCVComprehensive } from '@/lib/gemini';
+import { checkAndIncrementAiRateLimit } from '@/lib/rateLimit';
+import { AnalyzeCvRequestSchema } from '@/lib/validators';
 import type {
   CareerRoleRecommendation,
   StructuredCV,
@@ -156,15 +158,22 @@ function extractCVRelevantSectors(
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const parsedBody = AnalyzeCvRequestSchema.safeParse(await req.json());
+    if (!parsedBody.success) {
+      return NextResponse.json(
+        { error: 'Invalid analysis request payload.' },
+        { status: 400 }
+      );
+    }
+    const body = parsedBody.data;
     const resumeId: string | undefined = body.resumeId;
     const fileHashInput: string | undefined = body.fileHash;
-    const targetSector: string =
-      typeof body.targetSector === 'string' ? body.targetSector.trim() : '';
-    const targetRole: string =
-      typeof body.targetRole === 'string' ? body.targetRole.trim() : '';
+    const targetSector: string = body.targetSector;
+    const targetRole: string = body.targetRole;
     let rawText: string | undefined = body.rawText;
-    let structured: StructuredCV | undefined = body.structured;
+    let structured: StructuredCV | undefined = body.structured as
+      | StructuredCV
+      | undefined;
 
     const pool = getPool();
     await ensureAnalysisCacheTable();
@@ -262,6 +271,19 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const rateLimit = await checkAndIncrementAiRateLimit(req);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            rateLimit.subjectType === 'guest'
+              ? `Guest daily limit (${rateLimit.limit}/day) reached. Sign in for up to 20 analyses per day.`
+              : `Daily AI analysis limit (${rateLimit.limit}/day) reached. Please try again tomorrow.`,
+        },
+        { status: 429 }
+      );
+    }
+
     const analysis = await analyzeCVComprehensive(
       rawText,
       structured,
@@ -322,8 +344,9 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error('Error in /api/cv/analyze:', err);
-    const message =
-      err instanceof Error ? err.message : 'Failed to analyze CV.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Analysis failed. Please try again in a moment.' },
+      { status: 500 }
+    );
   }
 }
