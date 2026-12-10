@@ -2,7 +2,7 @@
 
 **One-Line Pitch:** For Pakistani graduates and early-career job seekers whose CVs are filtered out by ATS parsers or mismatched to local requirements, **CareerPilot AI** is a full-stack Next.js web application that extracts structured CV data, audits ATS readiness with a 100-point rubric, and matches candidates against local Pakistan job listings and licensing rules (PEC/PMDC). Unlike generic chatbots, it persists user reports, normalizes skills against a PostgreSQL job catalog, and enforces deterministic eligibility tiers.
 
-> **Live Vercel URL:**https://careerpilot-ai-xi-ecru.vercel.app/
+> **Live Vercel URL:** https://careerpilot-ai-xi-ecru.vercel.app/
 
 ---
 
@@ -98,4 +98,4 @@
 ## Credits & AI-Tool Usage Declaration
 
 - **Open-Source Libraries:** Next.js, React, Tailwind CSS, NextAuth.js, `pg`, `bcryptjs`, `pdf-parse`, `mammoth`, `jspdf`, `zod`, `@google/genai`.
-- **AI Coding Tools:** `- **AI Coding Tools:** Used **Antigravity (Gemini)** and **Google Gemini** as coding assistants for scaffolding Next.js UI components (`src/components/`), API route boilerplate (`src/app/api/`), and TypeScript types. All AI-generated code—including the Gemini pipeline (`src/lib/gemini.ts`), ATS scoring logic (`src/lib/ats.ts`), PostgreSQL queries (`src/lib/db.ts`), and authentication/rate-limiting (`src/lib/auth.ts`, `src/lib/rateLimit.ts`)—was reviewed, tested, and modified by me.`
+- **AI Coding Tools:** Used **Antigravity (Gemini)** and **Google Gemini** as coding assistants for scaffolding Next.js UI components (`src/components/`), API route boilerplate (`src/app/api/`), and TypeScript types. All AI-generated code—including the Gemini pipeline (`src/lib/gemini.ts`), ATS scoring logic (`src/lib/ats.ts`), PostgreSQL queries (`src/lib/db.ts`), and authentication/rate-limiting (`src/lib/auth.ts`, `src/lib/rateLimit.ts`)—was reviewed, tested, and modified by me.
