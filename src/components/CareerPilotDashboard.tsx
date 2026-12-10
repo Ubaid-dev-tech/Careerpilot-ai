@@ -813,7 +813,7 @@ export default function CareerPilotDashboard() {
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden">
       {/* Sticky Glassmorphism Top Navbar */}
       <header className="sticky top-0 z-50 bg-[#F8FAFC]/80 backdrop-blur-md border-b border-slate-200/80">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <a href="#top" className="flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
             <span
               className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-slate-900/10"
@@ -846,28 +846,30 @@ export default function CareerPilotDashboard() {
           </a>
 
           <nav
-            className="hidden lg:flex items-center gap-1.5 bg-white/80 border border-slate-200/90 rounded-full p-1 shadow-sm"
+            className="hidden xl:flex items-center gap-1 bg-white/80 border border-slate-200/90 rounded-full p-1 shadow-sm shrink-0"
             aria-label="Primary sections"
           >
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="px-3.5 py-1.5 rounded-full font-body text-label-md text-slate-600 hover:text-[#0F172A] hover:bg-slate-100/90 transition-colors duration-150"
+                className="px-3 py-1.5 rounded-full font-body text-label-md text-slate-600 hover:text-[#0F172A] hover:bg-slate-100/90 transition-colors duration-150 whitespace-nowrap"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2.5 shrink-0">
-            <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-              <span
-                className="w-2 h-2 rounded-full bg-[#10B981]"
-                aria-hidden="true"
-              />
-              <span className="font-body text-label-md">HEC &amp; PEC Ready</span>
-            </span>
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
+            {!hasLiveResult && (
+              <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap">
+                <span
+                  className="w-2 h-2 rounded-full bg-[#10B981]"
+                  aria-hidden="true"
+                />
+                <span className="font-body text-label-md">HEC &amp; PEC Ready</span>
+              </span>
+            )}
 
             {sessionStatus !== 'loading' &&
               (session?.user ? (
