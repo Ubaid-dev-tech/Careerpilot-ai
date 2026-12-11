@@ -21,7 +21,6 @@ import SignOutModal from '@/components/SignOutModal';
 import MyReportsDrawer, {
   type SavedReportRecord,
 } from '@/components/MyReportsDrawer';
-import JobApplicationModal from '@/components/JobApplicationModal';
 
 const SAMPLE_ATS: ATSAnalysisResult = {
   overallScore: 78,
@@ -180,7 +179,7 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     },
     explanation:
       'Your 132kV substation internship and ETAP load-flow project directly align with Engro’s graduate rotation requirements.',
-    applyUrl: '#jobs',
+    applyUrl: 'https://www.engro.com/careers/',
   },
   {
     id: 'sample-2',
@@ -203,7 +202,7 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     },
     explanation:
       'Strong academic fit on grid protection and AutoCAD drafting; add your active PEC number before applying.',
-    applyUrl: '#jobs',
+    applyUrl: 'https://www.nespak.com.pk/careers/',
   },
   {
     id: 'sample-3',
@@ -226,7 +225,7 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     },
     explanation:
       'Your Python telemetry scripts and final-year smart-meter hardware prototype match Jazz’s IoT gateway team.',
-    applyUrl: '#jobs',
+    applyUrl: 'https://jobs.jazz.com.pk/',
   },
   {
     id: 'sample-4',
@@ -249,7 +248,7 @@ const SAMPLE_JOBS: JobRecommendation[] = [
     },
     explanation:
       'Solid quantitative and Python scripting background; completing a weekend SQL refresher will boost interview odds.',
-    applyUrl: '#jobs',
+    applyUrl: 'https://www.systemsltd.com/careers',
   },
 ];
 
@@ -289,8 +288,6 @@ export default function CareerPilotDashboard() {
   const [savedReports, setSavedReports] = useState<SavedReportRecord[]>([]);
   const [reportsLoading, setReportsLoading] = useState(false);
   const [reportSavedNotice, setReportSavedNotice] = useState(false);
-  const [applyingJob, setApplyingJob] = useState<JobRecommendation | null>(null);
-  const [appliedJobIds, setAppliedJobIds] = useState<Set<string>>(() => new Set());
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedFileName, setSelectedFileName] = useState<string>(
@@ -336,24 +333,6 @@ export default function CareerPilotDashboard() {
       fetchSavedReports();
     }
   }, [reportsDrawerOpen, session?.user?.email, fetchSavedReports]);
-
-  useEffect(() => {
-    if (sessionStatus !== 'authenticated') return;
-    let cancelled = false;
-    fetch('/api/jobs/apply')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && data && Array.isArray(data.appliedJobIds)) {
-          setAppliedJobIds(new Set(data.appliedJobIds.map(String)));
-        }
-      })
-      .catch(() => {
-        // ignore background fetch error
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [sessionStatus]);
 
   const handleLoadSavedReport = (report: SavedReportRecord) => {
     if (report.analysis_json?.ats) {
@@ -1665,12 +1644,7 @@ export default function CareerPilotDashboard() {
                 <>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
                     {visibleJobs.map((job) => (
-                      <JobMatchCard
-                        key={job.id}
-                        job={job}
-                        onApply={(selectedJob) => setApplyingJob(selectedJob)}
-                        isApplied={appliedJobIds.has(String(job.id))}
-                      />
+                      <JobMatchCard key={job.id} job={job} />
                     ))}
                   </div>
 
@@ -1741,22 +1715,6 @@ export default function CareerPilotDashboard() {
         onDeleteReport={(deletedId) =>
           setSavedReports((prev) => prev.filter((r) => r.id !== deletedId))
         }
-      />
-
-      <JobApplicationModal
-        job={applyingJob}
-        profile={profile}
-        cvFilename={selectedFileName}
-        userEmail={session?.user?.email}
-        userName={session?.user?.name}
-        onClose={() => setApplyingJob(null)}
-        onSubmitted={(jobId) => {
-          setAppliedJobIds((prev) => {
-            const next = new Set(prev);
-            next.add(jobId);
-            return next;
-          });
-        }}
       />
     </div>
   );

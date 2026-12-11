@@ -65,15 +65,9 @@ function getStatusPillConfig(tier: EligibilityTier): {
 
 interface JobMatchCardProps {
   job: JobRecommendation;
-  onApply?: (job: JobRecommendation) => void;
-  isApplied?: boolean;
 }
 
-export default function JobMatchCard({
-  job,
-  onApply,
-  isApplied = false,
-}: JobMatchCardProps) {
+export default function JobMatchCard({ job }: JobMatchCardProps) {
   const initials = getCompanyInitials(job.company);
   const avatarStyle = getAvatarStyle(job.company);
   const statusConfig = getStatusPillConfig(job.eligibilityTier);
@@ -265,52 +259,32 @@ export default function JobMatchCard({
         </div>
       </div>
 
-      <footer className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
+      <footer className="pt-4 border-t border-slate-200 flex items-center justify-between">
         <span className="font-body text-body-sm text-slate-500">
           {job.workMode}
         </span>
-        {onApply ? (
-          <button
-            type="button"
-            onClick={() => onApply(job)}
-            className={`inline-flex items-center gap-1.5 font-body text-label-lg cursor-pointer transition-colors duration-150 ${
-              isApplied
-                ? 'text-[#10B981] hover:text-emerald-700'
-                : 'text-[#0F172A] hover:text-[#10B981]'
-            }`}
+        <a
+          href={job.applyUrl || '#jobs'}
+          target={
+            job.applyUrl && job.applyUrl.startsWith('http')
+              ? '_blank'
+              : undefined
+          }
+          rel={
+            job.applyUrl && job.applyUrl.startsWith('http')
+              ? 'noopener noreferrer'
+              : undefined
+          }
+          className="inline-flex items-center gap-1.5 font-body text-label-lg text-[#0F172A] hover:text-[#10B981] transition-colors duration-150"
+        >
+          <span>Apply Now</span>
+          <span
+            className="material-symbols-outlined text-body-lg"
+            aria-hidden="true"
           >
-            <span>{isApplied ? 'Applied · View Form' : 'Apply Now'}</span>
-            <span
-              className="material-symbols-outlined text-body-lg"
-              aria-hidden="true"
-            >
-              {isApplied ? 'check_circle' : 'arrow_forward'}
-            </span>
-          </button>
-        ) : (
-          <a
-            href={job.applyUrl || '#jobs'}
-            target={
-              job.applyUrl && job.applyUrl.startsWith('http')
-                ? '_blank'
-                : undefined
-            }
-            rel={
-              job.applyUrl && job.applyUrl.startsWith('http')
-                ? 'noopener noreferrer'
-                : undefined
-            }
-            className="inline-flex items-center gap-1.5 font-body text-label-lg text-[#0F172A] hover:text-[#10B981] transition-colors duration-150"
-          >
-            <span>Apply Now</span>
-            <span
-              className="material-symbols-outlined text-body-lg"
-              aria-hidden="true"
-            >
-              arrow_forward
-            </span>
-          </a>
-        )}
+            arrow_forward
+          </span>
+        </a>
       </footer>
     </motion.article>
   );

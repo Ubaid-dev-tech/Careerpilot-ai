@@ -214,7 +214,7 @@ const PAKISTAN_JOBS = [
     mandatory_skills: ['ROS2', 'Python', 'Computer Vision'],
     preferred_skills: ['Deep Learning', 'Embedded Systems'],
     description: 'Develop autonomous navigation, SLAM, and perception pipelines at the National Center of Artificial Intelligence.',
-    application_url: 'https://ncai.nust.edu.pk/',
+    application_url: 'https://ncai.pk/careers/',
   },
   {
     title: 'Junior Machine Learning Engineer',
@@ -890,7 +890,7 @@ const PAKISTAN_JOBS = [
     mandatory_skills: ['Content Strategy', 'Digital Marketing'],
     preferred_skills: ['Data Analytics'],
     description: 'Produce data-driven multimedia stories, newsletters, and audience engagement reports.',
-    application_url: 'https://www.dawn.com/',
+    application_url: 'https://www.dawn.com/classifieds',
   },
   {
     title: 'Social Media & Broadcast Growth Associate',
@@ -904,7 +904,7 @@ const PAKISTAN_JOBS = [
     mandatory_skills: ['Digital Marketing', 'Content Strategy'],
     preferred_skills: ['UI/UX Design'],
     description: 'Grow YouTube, OTT, and social reach for flagship broadcast programming across Pakistan.',
-    application_url: 'https://arydigital.tv/',
+    application_url: 'https://arydigitalnetwork.tv/careers/',
   },
 
   // 12. Law & Public Policy (3 institutions, Bar Council for legal practice)

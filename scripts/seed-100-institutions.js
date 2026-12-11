@@ -260,7 +260,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Embedded Systems', 'MATLAB', 'Python'],
     preferred_skills: ['Computer Vision', 'ROS2'],
     description: 'Work on satellite payload avionics, telemetry processing, and remote-sensing ground systems.',
-    application_url: 'https://suparco.gov.pk/',
+    application_url: 'https://suparco.gov.pk/careers/',
   },
   {
     title: 'Control & Embedded Systems Engineer',
@@ -274,7 +274,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Embedded Systems', 'MATLAB', 'SolidWorks'],
     preferred_skills: ['Python', 'PLC Programming'],
     description: 'Design real-time control algorithms, hardware-in-the-loop testbeds, and precision avionics.',
-    application_url: 'https://www.nescom.gov.pk/',
+    application_url: 'https://www.careerjobs1737.com/',
   },
   {
     title: 'Avionics & Aircraft Systems Engineer',
@@ -288,7 +288,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Embedded Systems', 'MATLAB', 'AutoCAD'],
     preferred_skills: ['SolidWorks', 'Quality Assurance'],
     description: 'Support aircraft avionics integration, structural testing, and aerospace manufacturing QA.',
-    application_url: 'https://www.pac.org.pk/',
+    application_url: 'https://careers.pac.org.pk/',
   },
   {
     title: 'Autonomous Systems & AI Researcher',
@@ -302,7 +302,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Python', 'ROS2', 'Computer Vision'],
     preferred_skills: ['Deep Learning', 'Embedded Systems'],
     description: 'Develop autonomous UAV navigation, sensor fusion, and aerospace AI prototypes at NASTP.',
-    application_url: 'https://nastp.gov.pk/',
+    application_url: 'https://njp.gov.pk/',
   },
   {
     title: 'Robotics & AI Research Engineer',
@@ -316,7 +316,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Python', 'Deep Learning', 'ROS2'],
     preferred_skills: ['Computer Vision', 'Machine Learning'],
     description: 'Conduct applied R&D in autonomous robotics, medical imaging, and Urdu NLP across NCAI labs.',
-    application_url: 'https://ncai.pk/',
+    application_url: 'https://ncai.pk/careers/',
   },
   {
     title: 'Embedded Robotics & Defense Systems Engineer',
@@ -402,7 +402,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Academic Research', 'MATLAB', 'AutoCAD'],
     preferred_skills: ['Embedded Systems', 'Curriculum Design'],
     description: 'Manage engineering lab apparatus, supervise FYPs, and assist faculty research at UET Lahore.',
-    application_url: 'https://www.uet.edu.pk/',
+    application_url: 'https://jobs.uet.edu.pk/',
   },
   {
     title: 'Research Assistant (Computing & Engineering)',
@@ -416,7 +416,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Academic Research', 'Python', 'Machine Learning'],
     preferred_skills: ['MATLAB', 'Data Analytics'],
     description: 'Assist HEC-funded research projects and publish empirical findings in peer-reviewed journals.',
-    application_url: 'https://www.comsats.edu.pk/',
+    application_url: 'https://lahore.comsats.edu.pk/',
   },
   {
     title: 'Graduate Research Engineer',
@@ -444,7 +444,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Academic Research', 'MATLAB', 'Python'],
     preferred_skills: ['Embedded Systems', 'Machine Learning'],
     description: 'Participate in computational modeling, instrumentation, and energy systems research at PIEAS.',
-    application_url: 'https://www.pieas.edu.pk/',
+    application_url: 'https://www.pieas.edu.pk/jobs/',
   },
   {
     title: 'Lecturer / Academic Coordinator',
@@ -472,7 +472,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Academic Research', 'Data Analytics'],
     preferred_skills: ['Python', 'Curriculum Design'],
     description: 'Support academic data collection, statistical analysis, and research center publications.',
-    application_url: 'https://pu.edu.pk/',
+    application_url: 'https://jobs.pu.edu.pk/',
   },
   {
     title: 'Research Associate (FinTech & Data)',
@@ -500,7 +500,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Academic Research', 'AutoCAD', 'MATLAB'],
     preferred_skills: ['Embedded Systems', 'Curriculum Design'],
     description: 'Facilitate practical engineering labs, OBE accreditation documentation, and FYP prototyping.',
-    application_url: 'https://www.neduet.edu.pk/',
+    application_url: 'https://www.neduet.edu.pk/jobs',
   },
 
   // 4. Banking & FinTech (13)
@@ -1054,7 +1054,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Power Systems', 'AutoCAD'],
     preferred_skills: ['MATLAB', 'HSE Compliance'],
     description: 'Support hydropower generation maintenance, dam instrumentation, and grid synchronization.',
-    application_url: 'https://www.wapda.gov.pk/',
+    application_url: 'https://njp.gov.pk/',
   },
   {
     title: 'Plant Electrical & Automation Engineer',
@@ -1296,7 +1296,7 @@ const INSTITUTIONS_JOBS = [
     mandatory_skills: ['Public Sector Governance', 'Data Analytics', 'SQL'],
     preferred_skills: ['Risk Management', 'Python'],
     description: 'Support digital invoicing, customs automated clearance (WeBOC), and revenue data analytics.',
-    application_url: 'https://www.fbr.gov.pk/',
+    application_url: 'https://fbr.gov.pk/category/jobs-vacancy-announcements/511',
   },
   {
     title: 'AI Surveillance & Network Systems Engineer',
