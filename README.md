@@ -14,7 +14,7 @@
 ## Key Features
 
 - **CV Upload & Multimodal Parsing (`PDF` / `DOCX`):** Validates file type via magic bytes and size (max 5 MB), extracts text, and uses Gemini structured JSON output (`responseSchema`) to build a normalized candidate profile.
-- **100-Point ATS Audit & Weakness Diagnosis:** Evaluates Readability, Section Completeness, Formatting Safety, and Keyword Density, highlighting high-impact fixes with exact CV evidence.
+- **100-Point ATS Audit & Weakness Diagnosis:** Evaluates Quantified Impact (30 pts), Role & Technical Skills Alignment (30 pts), Clarity & Action Verbs (20 pts), and Formatting & Completeness (20 pts), highlighting high-impact fixes with exact CV evidence.
 - **Pakistan Job Market Matching:** Matches the parsed CV against an active PostgreSQL `jobs` catalog with deterministic eligibility tiers, city/sector filters, and missing-skill gaps.
 - **Authentication & Saved Reports History:** NextAuth (Google OAuth + Email/Password with `bcryptjs` and 6-digit email OTP verification), saved report drawer with search/filter, delete, and PDF export.
 - **Admin Dashboard (`/admin`):** Password-protected management for the job catalog and SHA-256 CV analysis cache.
@@ -47,7 +47,7 @@
    ├── /api/reports        (Auth-scoped CRUD for saved user reports)
    └── /api/auth/*         (NextAuth, registration, 6-digit email OTP)
        │
-       ├──► [PostgreSQL] (users, resumes, jobs, user_reports, cv_analysis_cache, ai_rate_limits)
+       ├──► [PostgreSQL] (users, resumes, jobs, skills, skill_aliases, user_reports, cv_analysis_cache, ai_rate_limits)
        └──► [Google Gemini API] (isolated in src/lib/gemini.ts with model fallback chain)
 ```
 
@@ -80,10 +80,11 @@
    npm run dev
    ```
    Open [http://localhost:3000](http://localhost:3000).
-5. **Lint & Type Check:**
+5. **Lint, Type Check & Tests:**
    ```bash
    npm run lint
    npx tsc --noEmit
+   npm test
    ```
 
 ---
