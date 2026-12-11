@@ -21,6 +21,7 @@ import SignOutModal from '@/components/SignOutModal';
 import MyReportsDrawer, {
   type SavedReportRecord,
 } from '@/components/MyReportsDrawer';
+import JobApplicationModal from '@/components/JobApplicationModal';
 
 const SAMPLE_ATS: ATSAnalysisResult = {
   overallScore: 78,
@@ -288,6 +289,8 @@ export default function CareerPilotDashboard() {
   const [savedReports, setSavedReports] = useState<SavedReportRecord[]>([]);
   const [reportsLoading, setReportsLoading] = useState(false);
   const [reportSavedNotice, setReportSavedNotice] = useState(false);
+  const [applyingJob, setApplyingJob] = useState<JobRecommendation | null>(null);
+  const [appliedJobIds, setAppliedJobIds] = useState<Set<string>>(() => new Set());
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedFileName, setSelectedFileName] = useState<string>(
@@ -333,6 +336,24 @@ export default function CareerPilotDashboard() {
       fetchSavedReports();
     }
   }, [reportsDrawerOpen, session?.user?.email, fetchSavedReports]);
+
+  useEffect(() => {
+    if (sessionStatus !== 'authenticated') return;
+    let cancelled = false;
+    fetch('/api/jobs/apply')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data && Array.isArray(data.appliedJobIds)) {
+          setAppliedJobIds(new Set(data.appliedJobIds.map(String)));
+        }
+      })
+      .catch(() => {
+        // ignore background fetch error
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionStatus]);
 
   const handleLoadSavedReport = (report: SavedReportRecord) => {
     if (report.analysis_json?.ats) {
@@ -1644,7 +1665,12 @@ export default function CareerPilotDashboard() {
                 <>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
                     {visibleJobs.map((job) => (
-                      <JobMatchCard key={job.id} job={job} />
+                      <JobMatchCard
+                        key={job.id}
+                        job={job}
+                        onApply={(selectedJob) => setApplyingJob(selectedJob)}
+                        isApplied={appliedJobIds.has(String(job.id))}
+                      />
                     ))}
                   </div>
 
@@ -1715,6 +1741,22 @@ export default function CareerPilotDashboard() {
         onDeleteReport={(deletedId) =>
           setSavedReports((prev) => prev.filter((r) => r.id !== deletedId))
         }
+      />
+
+      <JobApplicationModal
+        job={applyingJob}
+        profile={profile}
+        cvFilename={selectedFileName}
+        userEmail={session?.user?.email}
+        userName={session?.user?.name}
+        onClose={() => setApplyingJob(null)}
+        onSubmitted={(jobId) => {
+          setAppliedJobIds((prev) => {
+            const next = new Set(prev);
+            next.add(jobId);
+            return next;
+          });
+        }}
       />
     </div>
   );
