@@ -6,7 +6,7 @@ import { SaveReportRequestSchema } from '@/lib/validators';
 
 export const runtime = 'nodejs';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     const email = session?.user?.email?.trim().toLowerCase();
@@ -14,8 +14,38 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { searchParams } = new URL(req.url);
+    const pageParam = Number.parseInt(searchParams.get('page') || '1', 10);
+    const limitParam = Number.parseInt(searchParams.get('limit') || '20', 10);
+    const search = (searchParams.get('search') || '').trim();
+
+    const page = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 1;
+    const limit =
+      Number.isFinite(limitParam) && limitParam > 0
+        ? Math.min(limitParam, 50)
+        : 20;
+    const offset = (page - 1) * limit;
+
     await ensureAuthTables();
     const pool = getPool();
+
+    const whereClause = search
+      ? 'WHERE user_email = $1 AND cv_filename ILIKE $2'
+      : 'WHERE user_email = $1';
+    const countParams = search ? [email, `%${search}%`] : [email];
+    const countRes = await pool.query<{ total: string }>(
+      `SELECT COUNT(*)::text AS total FROM user_reports ${whereClause}`,
+      countParams
+    );
+    const total = Number.parseInt(countRes.rows[0]?.total || '0', 10);
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+
+    const queryParams = search
+      ? [email, `%${search}%`, limit, offset]
+      : [email, limit, offset];
+    const limitPlaceholder = search ? '$3' : '$2';
+    const offsetPlaceholder = search ? '$4' : '$3';
+
     const res = await pool.query<{
       id: string;
       user_email: string;
@@ -26,13 +56,21 @@ export async function GET() {
     }>(
       `SELECT id, user_email, cv_filename, ats_score, analysis_json, created_at
        FROM user_reports
-       WHERE user_email = $1
+       ${whereClause}
        ORDER BY created_at DESC
-       LIMIT 30`,
-      [email]
+       LIMIT ${limitPlaceholder} OFFSET ${offsetPlaceholder}`,
+      queryParams
     );
 
-    return NextResponse.json({ reports: res.rows });
+    return NextResponse.json({
+      reports: res.rows,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+      },
+    });
   } catch (err) {
     console.error('Error in GET /api/reports:', err);
     return NextResponse.json(

@@ -32,6 +32,12 @@ export async function ensureAuthTables(): Promise<void> {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_code VARCHAR(10);
   `);
   await pool.query(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS preferred_language VARCHAR(20) DEFAULT 'en';
+  `);
+  await pool.query(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS target_sector VARCHAR(120) DEFAULT '';
+  `);
+  await pool.query(`
     UPDATE users SET is_verified = true WHERE provider = 'google' AND (is_verified IS NULL OR is_verified = false);
   `);
 
@@ -44,6 +50,26 @@ export async function ensureAuthTables(): Promise<void> {
       analysis_json JSONB NOT NULL,
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
+  `);
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_user_reports_email_created
+    ON user_reports (user_email, created_at DESC);
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS ai_feedback (
+      id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+      user_email VARCHAR(255),
+      cv_filename VARCHAR(255) NOT NULL,
+      ats_score INTEGER NOT NULL,
+      was_correct BOOLEAN NOT NULL,
+      comment TEXT DEFAULT '',
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  `);
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_ai_feedback_created
+    ON ai_feedback (created_at DESC);
   `);
 
   tablesInitialized = true;

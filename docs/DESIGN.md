@@ -39,16 +39,28 @@
 
 | Table | Key Columns | Purpose |
 | --- | --- | --- |
-| `users` | `id` (UUID PK), `name`, `email` (UNIQUE), `password_hash`, `image`, `provider`, `is_verified`, `verification_code`, `created_at` | User accounts and email OTP verification |
+| `users` | `id` (UUID PK), `name`, `email` (UNIQUE), `password_hash`, `image`, `provider`, `is_verified`, `verification_code`, `preferred_language`, `target_sector`, `created_at` | User accounts, email OTP verification, and saved preferences |
 | `resumes` | `id` (UUID PK), `file_name`, `extracted_text`, `structured_profile` (JSONB), `ats_score`, `ats_findings` (JSONB), `weaknesses` (JSONB) | Parsed CV text, structured profile, and ATS results |
-| `user_reports` | `id` (UUID PK), `user_email` (FK → `users.email`), `cv_filename`, `ats_score`, `analysis_json` (JSONB), `created_at` | Persistent per-user report history |
+| `user_reports` | `id` (UUID PK), `user_email` (FK → `users.email`), `cv_filename`, `ats_score`, `analysis_json` (JSONB), `created_at` | Persistent per-user report history (indexed on `user_email, created_at DESC`) |
+| `ai_feedback` | `id` (UUID PK), `user_email`, `cv_filename`, `ats_score`, `was_correct`, `comment`, `created_at` | User accuracy feedback ("Was this correct?") for AI audit quality |
 | `jobs` | `id`, `title`, `company`, `sector`, `city`, `country`, `is_remote`, `experience_min`, `education_required`, `mandatory_licenses`, `mandatory_skills`, `preferred_skills`, `status` | Active Pakistan job catalog |
 | `cv_analysis_cache` | `file_hash` (VARCHAR 64 PK), `analysis_json` (JSONB), `created_at` | SHA-256 cache for deterministic repeat CV analyses |
 | `ai_rate_limits` | `subject_key`, `usage_date` (PK composite), `request_count` | Daily per-user (20/day) and per-IP guest (5/day) AI quota |
 
 ---
 
-## 3. API Design
+## 3. System Architecture
+
+```mermaid
+flowchart LR
+  Browser["User Browser (Next.js React UI, 360px+ Responsive)"] -->|HTTPS| API["Next.js App Router API Routes (Node.js)"]
+  API -->|Zod + Rate Limit| Gemini["Google Gemini API (src/lib/gemini.ts + src/lib/prompts.ts)"]
+  API -->|Pooled SQL (pg)| Postgres["PostgreSQL (users, user_reports, jobs, cv_analysis_cache, ai_feedback)"]
+```
+
+---
+
+## 4. API Design
 
 | Method | Endpoint | Purpose | Auth |
 | --- | --- | --- | --- |
@@ -57,9 +69,32 @@
 | `GET/POST` | `/api/auth/[...nextauth]` | NextAuth session, Google OAuth, Credentials login | Public |
 | `POST` | `/api/cv/upload` | Validate & parse PDF/DOCX, extract structured CV | Rate-limited |
 | `POST` | `/api/cv/analyze` | Run ATS audit (cache-first) & return weaknesses/roles | Rate-limited |
+| `POST` | `/api/cv/feedback` | Store user accuracy feedback (`was_correct`) | Public / User |
 | `POST` | `/api/jobs/recommend` | Match candidate against active PostgreSQL jobs | Public |
-| `GET` | `/api/reports` | List current user's saved reports | User |
+| `GET` | `/api/reports` | Paginated list of current user's saved reports | User |
 | `POST` | `/api/reports` | Save a new CV report for current user | User |
 | `GET` | `/api/reports/[id]` | Fetch single report (owner-only) | User |
 | `DELETE` | `/api/reports/[id]` | Delete single report (owner-only) | User |
+| `GET/PATCH` | `/api/profile` | View/update profile preferences & ATS score trend insights | User |
 | `GET/POST` | `/api/admin/*` | Admin login, job catalog CRUD, cache management | Admin |
+
+---
+
+## 5. Wireframes (Mobile-First Flow)
+
+```text
++----------------------------------+     +----------------------------------+
+| [CareerPilot AI]  [Reports][Auth]|     | ATS Audit: 78/100 (Strong)       |
+|----------------------------------|     | [Quantified] [Skills] [Clarity]  |
+|  Upload PDF / DOCX CV (<= 5 MB)  | --> | Weakness Cards + Quote Evidence  |
+|  [ Target Sector (Optional)    ] |     | [Yes, accurate] [Needs work]     |
+|  [ Analyze CV Now ]              |     |----------------------------------|
++----------------------------------+     | Matched Pakistan Jobs (Filtered) |
+                                         +----------------------------------+
++----------------------------------+
+| Profile & Insights (/profile)    |
+| [Saved Audits] [Avg] [Best]      |
+| [ SVG ATS Score Progress Chart ] |
+| Name / Language / Target Sector  |
++----------------------------------+
+```

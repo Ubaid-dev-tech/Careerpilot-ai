@@ -31,5 +31,9 @@ export async function ensureAnalysisCacheTable(): Promise<void> {
       created_at TIMESTAMP DEFAULT NOW()
     )
   `);
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_cv_analysis_cache_created_at
+    ON cv_analysis_cache (created_at DESC)
+  `);
   cacheTableReady = true;
 }

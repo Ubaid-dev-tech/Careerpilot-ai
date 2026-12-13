@@ -40,12 +40,21 @@ export default function MyReportsDrawer({
 }: MyReportsDrawerProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const pageSize = 6;
 
   const filteredReports = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return reports;
     return reports.filter((r) => r.cv_filename.toLowerCase().includes(q));
   }, [reports, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredReports.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedReports = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredReports.slice(start, start + pageSize);
+  }, [filteredReports, safePage]);
 
   const handleDelete = async (reportId: string) => {
     setDeletingId(reportId);
@@ -100,7 +109,10 @@ export default function MyReportsDrawer({
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Filter reports by filename..."
                 aria-label="Filter saved reports"
                 className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-[#F8FAFC] text-body-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#10B981]"
@@ -129,7 +141,7 @@ export default function MyReportsDrawer({
               No reports match &ldquo;{searchQuery}&rdquo;.
             </div>
           ) : (
-            filteredReports.map((rep) => {
+            paginatedReports.map((rep) => {
               const dateLabel = new Date(rep.created_at).toLocaleDateString(
                 'en-PK',
                 {
@@ -224,6 +236,29 @@ export default function MyReportsDrawer({
             })
           )}
         </div>
+        {filteredReports.length > pageSize && (
+          <footer className="px-6 py-3 border-t border-slate-200 bg-[#F8FAFC] flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={safePage <= 1}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-body text-label-md hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            >
+              Previous
+            </button>
+            <span className="font-body text-label-md text-slate-600 tabular-nums">
+              Page {safePage} of {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={safePage >= totalPages}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-body text-label-md hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            >
+              Next
+            </button>
+          </footer>
+        )}
       </div>
     </div>
   );

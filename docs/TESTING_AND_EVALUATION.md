@@ -12,6 +12,10 @@
 | TC-06 | Unauthorized report access | Call `GET /api/reports` without session cookie | `401 Unauthorized` | Pass |
 | TC-07 | Cross-user report deletion | User B calls `DELETE /api/reports/<userA_report_id>` | `404 Not found`, User A's report remains intact | Pass |
 | TC-08 | Daily AI rate limit | Exceed daily limit on `/api/cv/analyze` | `429 Too Many Requests` with clear limit message | Pass |
+| TC-09 | AI accuracy feedback | Click "Yes, accurate" or "Needs work" on ATS score section | `POST /api/cv/feedback` returns `201`, stored in `ai_feedback` | Pass |
+| TC-10 | Profile & preferences persistence | Update name/language/sector on `/profile`, log out, log back in | `PATCH /api/profile` persists to `users`; `GET /api/profile` restores values | Pass |
+| TC-11 | Paginated report history | Request `/api/reports?page=1&limit=10` or page through drawer | Returns `reports` slice and `pagination` metadata | Pass |
+| TC-12 | Privacy & data-use page | Navigate to `/privacy` from footer | Renders CV handling, server-side AI, and deletion policy | Pass |
 
 ---
 

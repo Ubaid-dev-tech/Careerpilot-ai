@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type {
@@ -897,6 +898,19 @@ export default function CareerPilotDashboard() {
                     </span>
                     <span>My Reports</span>
                   </button>
+                  <Link
+                    href="/profile"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#F8FAFC] border border-slate-200 text-[#0F172A] hover:bg-slate-100 transition-colors duration-150 font-body text-label-md"
+                    title="Profile & ATS Insights"
+                  >
+                    <span
+                      className="material-symbols-outlined text-body-md text-[#10B981]"
+                      aria-hidden="true"
+                    >
+                      insights
+                    </span>
+                    <span className="hidden sm:inline">Insights</span>
+                  </Link>
                   <button
                     type="button"
                     onClick={() => setSignOutModalOpen(true)}
@@ -1683,9 +1697,15 @@ export default function CareerPilotDashboard() {
             CareerPilot AI · Transparent CV Diagnostics &amp; Verified Pakistani
             Job Matching
           </span>
-          <span className="font-body text-body-sm text-slate-500">
-            Lahore · Islamabad · Karachi
-          </span>
+          <div className="flex items-center gap-4 font-body text-body-sm text-slate-500">
+            <Link
+              href="/privacy"
+              className="hover:text-[#0F172A] underline underline-offset-4"
+            >
+              Privacy &amp; Data Use
+            </Link>
+            <span>Lahore · Islamabad · Karachi</span>
+          </div>
         </div>
       </footer>
 

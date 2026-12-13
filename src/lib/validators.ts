@@ -31,3 +31,20 @@ export const RegisterRequestSchema = z.object({
     .min(6, 'Password must be at least 6 characters long.')
     .max(128),
 });
+
+export const FeedbackRequestSchema = z.object({
+  cv_filename: z.string().trim().max(255).optional().default('Uploaded_CV'),
+  ats_score: z.number().min(0).max(100),
+  was_correct: z.boolean(),
+  comment: z.string().trim().max(500).optional().default(''),
+});
+
+export const UpdateProfileRequestSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Name must be at least 2 characters.')
+    .max(120),
+  preferred_language: z.enum(['en', 'ur']).default('en'),
+  target_sector: z.string().trim().max(120).optional().default(''),
+});

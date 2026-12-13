@@ -22,6 +22,29 @@ export default function ATSScoreSection({
 
   const countValue = useMotionValue(0);
   const [displayScore, setDisplayScore] = useState(0);
+  const [feedbackSent, setFeedbackSent] = useState<'yes' | 'no' | null>(null);
+  const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
+
+  const handleFeedback = async (wasCorrect: boolean) => {
+    if (feedbackSubmitting || feedbackSent) return;
+    setFeedbackSubmitting(true);
+    try {
+      const res = await fetch('/api/cv/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cv_filename: 'ATS_Audit',
+          ats_score: ats.overallScore,
+          was_correct: wasCorrect,
+        }),
+      });
+      if (res.ok) {
+        setFeedbackSent(wasCorrect ? 'yes' : 'no');
+      }
+    } finally {
+      setFeedbackSubmitting(false);
+    }
+  };
 
   useEffect(() => {
     countValue.set(0);
@@ -211,6 +234,46 @@ export default function ATSScoreSection({
               </motion.div>
             );
           })}
+        </div>
+      </div>
+
+      {/* AI Accuracy Feedback Bar (Guide Section 12.4) */}
+      <div
+        data-pdf-ignore="true"
+        className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3"
+      >
+        <p className="font-body text-body-sm text-slate-600">
+          {feedbackSent
+            ? 'Thank you! Your feedback helps us measure and improve AI accuracy.'
+            : 'Was this ATS audit accurate and helpful?'}
+        </p>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={feedbackSubmitting || feedbackSent !== null}
+            onClick={() => handleFeedback(true)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-body text-label-md transition-colors cursor-pointer ${
+              feedbackSent === 'yes'
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50 disabled:opacity-50'
+            }`}
+          >
+            <span className="material-symbols-outlined text-body-sm">thumb_up</span>
+            <span>Yes, accurate</span>
+          </button>
+          <button
+            type="button"
+            disabled={feedbackSubmitting || feedbackSent !== null}
+            onClick={() => handleFeedback(false)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-body text-label-md transition-colors cursor-pointer ${
+              feedbackSent === 'no'
+                ? 'bg-rose-50 border-rose-300 text-rose-700'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-rose-300 hover:bg-rose-50/50 disabled:opacity-50'
+            }`}
+          >
+            <span className="material-symbols-outlined text-body-sm">thumb_down</span>
+            <span>Needs work</span>
+          </button>
         </div>
       </div>
     </section>

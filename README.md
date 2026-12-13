@@ -16,7 +16,8 @@
 - **CV Upload & Multimodal Parsing (`PDF` / `DOCX`):** Validates file type via magic bytes and size (max 5 MB), extracts text, and uses Gemini structured JSON output (`responseSchema`) to build a normalized candidate profile.
 - **100-Point ATS Audit & Weakness Diagnosis:** Evaluates Quantified Impact (30 pts), Role & Technical Skills Alignment (30 pts), Clarity & Action Verbs (20 pts), and Formatting & Completeness (20 pts), highlighting high-impact fixes with exact CV evidence.
 - **Pakistan Job Market Matching:** Matches the parsed CV against an active PostgreSQL `jobs` catalog with deterministic eligibility tiers, city/sector filters, and missing-skill gaps.
-- **Authentication & Saved Reports History:** NextAuth (Google OAuth + Email/Password with `bcryptjs` and 6-digit email OTP verification), saved report drawer with search/filter, delete, and PDF export.
+- **Authentication, Profile & Saved Reports History:** NextAuth (Google OAuth + Email/Password with `bcryptjs` and 6-digit email OTP verification), `/profile` Insights & Preferences page (ATS score trend chart, language/sector preferences), paginated saved report drawer with search/filter, delete, and PDF export.
+- **AI Accuracy Feedback & Privacy:** Inline "Was this ATS audit accurate?" feedback stored in `ai_feedback` (`/api/cv/feedback`) and a dedicated `/privacy` data-use policy page.
 - **Admin Dashboard (`/admin`):** Password-protected management for the job catalog and SHA-256 CV analysis cache.
 - **Rate Limiting & Caching:** PostgreSQL-backed daily AI usage limits (20/day signed-in users, 5/day guests) and SHA-256 analysis caching (`cv_analysis_cache`) to protect API quota.
 
@@ -30,7 +31,7 @@
 | **Backend** | Next.js API Route Handlers (`nodejs` runtime), Zod validation |
 | **Database** | PostgreSQL (`pg` connection pool cached in `global.__pgPool`) |
 | **Authentication** | NextAuth.js (Google OAuth + Credentials + `bcryptjs` + Nodemailer OTP) |
-| **AI Provider** | Google Gemini (`@google/genai`) isolated in `src/lib/gemini.ts` |
+| **AI Provider** | Google Gemini (`@google/genai`) isolated in `src/lib/gemini.ts` & `src/lib/prompts.ts` |
 | **PDF Export** | `jspdf`, `html-to-image` |
 | **Hosting** | Vercel |
 
@@ -43,12 +44,14 @@
 [Next.js App Router on Vercel (Node.js API Routes)]
    ├── /api/cv/upload      (Magic-byte check, PDF/DOCX parse, rate limit, Gemini extraction)
    ├── /api/cv/analyze     (Zod validation, SHA-256 cache, rate limit, Gemini ATS audit)
+   ├── /api/cv/feedback    (User accuracy feedback stored in ai_feedback)
    ├── /api/jobs/recommend (Deterministic eligibility & skill matching against PostgreSQL)
-   ├── /api/reports        (Auth-scoped CRUD for saved user reports)
+   ├── /api/reports        (Auth-scoped paginated CRUD for saved user reports)
+   ├── /api/profile        (Auth-scoped profile preferences & ATS score trend insights)
    └── /api/auth/*         (NextAuth, registration, 6-digit email OTP)
        │
-       ├──► [PostgreSQL] (users, resumes, jobs, skills, skill_aliases, user_reports, cv_analysis_cache, ai_rate_limits)
-       └──► [Google Gemini API] (isolated in src/lib/gemini.ts with model fallback chain)
+       ├──► [PostgreSQL] (users, resumes, jobs, skills, skill_aliases, user_reports, cv_analysis_cache, ai_rate_limits, ai_feedback)
+       └──► [Google Gemini API] (isolated in src/lib/gemini.ts & src/lib/prompts.ts)
 ```
 
 ---
