@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 
 interface CareerPilotFooterProps {
@@ -12,8 +12,6 @@ export default function CareerPilotFooter({
 }: CareerPilotFooterProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const textRef = useRef<SVGTextElement | null>(null);
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
 
   useEffect(() => {
     const fitWatermark = () => {
@@ -41,13 +39,6 @@ export default function CareerPilotFooter({
     window.addEventListener('resize', fitWatermark);
     return () => window.removeEventListener('resize', fitWatermark);
   }, []);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !email.includes('@')) return;
-    setSubscribed(true);
-    setEmail('');
-  };
 
   return (
     <section
@@ -466,7 +457,7 @@ export default function CareerPilotFooter({
                 </svg>
               </a>
               <a
-                href="https://www.linkedin.com"
+                href="https://www.linkedin.com/in/ubaid-ullah-4b369140a?utm_source=share_via&utm_content=profile&utm_medium=member_android"
                 target="_blank"
                 rel="noreferrer"
                 className="cp-social-icon"
@@ -474,17 +465,6 @@ export default function CareerPilotFooter({
               >
                 <svg viewBox="0 0 24 24">
                   <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                </svg>
-              </a>
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noreferrer"
-                className="cp-social-icon"
-                aria-label="X"
-              >
-                <svg viewBox="0 0 24 24">
-                  <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
                 </svg>
               </a>
             </div>
@@ -552,26 +532,6 @@ export default function CareerPilotFooter({
                 Hiring moves fast.
                 <strong>Stay ahead with CareerPilot.</strong>
               </h4>
-              {subscribed ? (
-                <div className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
-                  Subscribed! You&apos;ll receive Pakistani job &amp; ATS updates.
-                </div>
-              ) : (
-                <form
-                  onSubmit={handleSubscribe}
-                  className="cp-footer-subscribe-row"
-                >
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter email address"
-                    aria-label="Email address for job updates"
-                  />
-                  <button type="submit">Subscribe</button>
-                </form>
-              )}
             </div>
           </div>
         </div>
