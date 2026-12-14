@@ -22,6 +22,7 @@ import SignOutModal from '@/components/SignOutModal';
 import MyReportsDrawer, {
   type SavedReportRecord,
 } from '@/components/MyReportsDrawer';
+import CareerPilotFooter from '@/components/CareerPilotFooter';
 
 const ALL_RELEVANT_SECTORS = 'All Matched Sectors';
 const ALL_DATABASE_SECTORS = 'All Database Sectors';
@@ -1551,30 +1552,8 @@ export default function CareerPilotDashboard() {
         )}
       </main>
 
-      {/* Clean Minimal Footer */}
-      <footer className="bg-white border-t border-slate-200 mt-8">
-        <div className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4">
-          <span className="font-body text-body-sm text-slate-500">
-            CareerPilot AI · Transparent CV Diagnostics &amp; Verified Pakistani
-            Job Matching
-          </span>
-          <div className="flex items-center gap-4 font-body text-body-sm text-slate-500">
-            <Link
-              href="/privacy"
-              className="hover:text-[#0F172A] underline underline-offset-4"
-            >
-              Privacy &amp; Data Use
-            </Link>
-            <Link
-              href="/profile"
-              className="hover:text-[#0F172A] underline underline-offset-4"
-            >
-              Profile &amp; Insights
-            </Link>
-            <span>Across Pakistan</span>
-          </div>
-        </div>
-      </footer>
+      {/* CareerPilot AI Editorial Footer */}
+      <CareerPilotFooter onUploadClick={handleUploadNewCV} />
 
       <AuthModal
         isOpen={authModalOpen}
