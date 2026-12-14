@@ -41,23 +41,23 @@ function getStatusPillConfig(tier: EligibilityTier): {
   switch (tier) {
     case 'eligible_strong':
       return {
-        classes: 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60',
+        classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         icon: 'check_circle',
       };
     case 'partial_match':
       return {
-        classes: 'bg-sky-950/60 text-sky-300 border-sky-700/60',
+        classes: 'bg-blue-50 text-blue-700 border-blue-200',
         icon: 'tune',
       };
     case 'missing_license':
       return {
-        classes: 'bg-amber-950/60 text-amber-300 border-amber-700/60',
+        classes: 'bg-amber-50 text-amber-800 border-amber-200',
         icon: 'warning',
       };
     case 'low_skill':
     default:
       return {
-        classes: 'bg-bg text-muted border-stroke',
+        classes: 'bg-slate-100 text-slate-700 border-slate-200',
         icon: 'info',
       };
   }
@@ -122,7 +122,7 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
     <motion.article
       whileHover={{ y: -3 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
-      className="bg-surface border border-stroke hover:border-[#89AACC]/60 rounded-2xl p-4 sm:p-6 flex flex-col justify-between gap-5 min-w-0 h-auto shadow-sm transition-colors duration-200"
+      className="bg-white border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-5 min-w-0 h-auto shadow-sm hover:shadow-md transition-colors duration-200"
     >
       <div className="flex flex-col gap-4 min-w-0">
         <header className="flex flex-wrap items-start justify-between gap-3 min-w-0">
@@ -134,16 +134,16 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
               {initials}
             </div>
             <div className="flex flex-col gap-0.5 min-w-0">
-              <h3 className="font-headline text-headline-sm text-text-primary leading-snug break-words whitespace-normal">
+              <h3 className="font-headline text-headline-sm text-[#0F172A] leading-snug break-words whitespace-normal">
                 {job.title}
               </h3>
-              <p className="font-body text-body-md text-muted break-words whitespace-normal">
+              <p className="font-body text-body-md text-slate-600 break-words whitespace-normal">
                 {job.company} · {job.city}
               </p>
             </div>
           </div>
 
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-bg border border-stroke text-[#89AACC] tabular-nums shrink-0">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#0F172A] text-white tabular-nums shrink-0">
             <span className="font-body text-label-md">
               {job.matchScore}% Match
             </span>
@@ -167,7 +167,7 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="font-body text-label-md text-muted">
+          <span className="font-body text-label-md text-slate-500">
             Matched Skills
           </span>
           <div className="flex flex-wrap gap-2">
@@ -175,13 +175,13 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
               job.matchedSkills.map((skill) => (
                 <span
                   key={skill}
-                  className="px-2.5 py-1 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-700/60 font-body text-label-md"
+                  className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-body text-label-md"
                 >
                   {skill}
                 </span>
               ))
             ) : (
-              <span className="font-body text-body-sm text-muted">
+              <span className="font-body text-body-sm text-slate-500">
                 None detected
               </span>
             )}
@@ -189,7 +189,7 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="font-body text-label-md text-muted">
+          <span className="font-body text-label-md text-slate-500">
             Missing Skills
           </span>
           <div className="flex flex-wrap gap-2">
@@ -197,13 +197,13 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
               job.missingSkills.map((skill) => (
                 <span
                   key={skill}
-                  className="px-2.5 py-1 rounded-full bg-rose-950/60 text-rose-300 border border-rose-700/60 font-body text-label-md"
+                  className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 font-body text-label-md"
                 >
                   {skill}
                 </span>
               ))
             ) : (
-              <span className="font-body text-body-sm text-emerald-300">
+              <span className="font-body text-body-sm text-emerald-700">
                 All required skills matched
               </span>
             )}

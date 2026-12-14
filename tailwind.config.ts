@@ -10,11 +10,6 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: 'hsl(var(--bg))',
-        surface: 'hsl(var(--surface))',
-        'text-primary': 'hsl(var(--text))',
-        muted: 'hsl(var(--muted))',
-        stroke: 'hsl(var(--stroke))',
         success: '#059669',
         'on-success': '#1C1C1C',
         'success-container': '#D1FAE5',
@@ -110,7 +105,7 @@ const config: Config = {
         'page-margin': '24px',
       },
       fontFamily: {
-        display: ['"Instrument Serif"', 'serif'],
+        display: ['"Inter"', 'sans-serif'],
         headline: ['"Inter"', 'sans-serif'],
         body: ['"Inter"', 'sans-serif'],
         label: ['"Inter"', 'sans-serif'],

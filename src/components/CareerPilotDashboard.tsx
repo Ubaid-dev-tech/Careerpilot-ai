@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import gsap from 'gsap';
 import type {
   ATSAnalysisResult,
   JobRecommendation,
@@ -12,12 +11,6 @@ import type {
 } from '@/types/careerpilot';
 import { exportReportPdf } from '@/lib/exportReportPdf';
 import TrustStrip from '@/components/TrustStrip';
-import LoadingScreen from '@/components/LoadingScreen';
-import HlsBackgroundVideo from '@/components/HlsBackgroundVideo';
-import {
-  EditorialCapabilitiesAndJournal,
-  EditorialFooter,
-} from '@/components/EditorialShowcaseSections';
 import AnalysisLoadingState, {
   type AnalysisStage,
 } from '@/components/AnalysisLoadingState';
@@ -319,55 +312,6 @@ export default function CareerPilotDashboard() {
   const [showAllDatabaseSectors, setShowAllDatabaseSectors] = useState(false);
   const [selectedCity, setSelectedCity] = useState<string>('All Cities');
   const [showAllJobs, setShowAllJobs] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [scrolled, setScrolled] = useState(false);
-
-  const heroRoles = ['Engineers', 'Developers', 'Graduates', 'Clinicians'];
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.sessionStorage.getItem('cp_loaded') === '1') {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % heroRoles.length);
-    }, 2000);
-    return () => window.clearInterval(timer);
-  }, [heroRoles.length]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 100);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (isLoading) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.name-reveal',
-        { opacity: 0, y: 50 },
-        { opacity: 1, y: 0, duration: 1.2, delay: 0.1, ease: 'power3.out' }
-      );
-      gsap.fromTo(
-        '.blur-in',
-        { opacity: 0, filter: 'blur(10px)', y: 20 },
-        {
-          opacity: 1,
-          filter: 'blur(0px)',
-          y: 0,
-          duration: 1,
-          stagger: 0.1,
-          delay: 0.3,
-          ease: 'power3.out',
-        }
-      );
-    });
-    return () => ctx.revert();
-  }, [isLoading]);
 
   const fetchSavedReports = useCallback(async () => {
     if (!session?.user?.email) return;
@@ -869,228 +813,193 @@ export default function CareerPilotDashboard() {
     }
   }, [session?.user, selectedFileName, ats, profile]);
 
-  const navItems = hasLiveResult
-    ? [
-        { label: 'Audit', href: '#ats-score' },
-        { label: 'Weaknesses', href: '#weaknesses' },
-        { label: 'Roles', href: '#career-roles' },
-        { label: 'Jobs', href: '#jobs' },
-      ]
-    : [
-        { label: 'Home', href: '#top' },
-        { label: 'Modules', href: '#works' },
-        { label: 'Upload', href: '#upload' },
-        { label: 'Jobs', href: '#jobs' },
-      ];
-
-  const scrollToUpload = useCallback(() => {
-    uploadSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
-
-  const scrollToJobs = useCallback(() => {
-    document
-      .getElementById('jobs')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
+  const navItems = [
+    { label: 'ATS Audit', href: '#ats-score' },
+    { label: 'Weaknesses', href: '#weaknesses' },
+    { label: 'Career Roles', href: '#career-roles' },
+    { label: 'Pakistani Jobs', href: '#jobs' },
+  ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-bg text-text-primary overflow-x-hidden">
-      {isLoading && (
-        <LoadingScreen
-          onComplete={() => {
-            if (typeof window !== 'undefined') {
-              window.sessionStorage.setItem('cp_loaded', '1');
-            }
-            setIsLoading(false);
-          }}
-        />
-      )}
-
-      {/* Floating Pill Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-4 md:pt-6 px-4 pointer-events-none">
-        <div
-          className={`pointer-events-auto inline-flex items-center flex-wrap justify-center gap-1 rounded-full backdrop-blur-md border border-white/10 bg-surface/90 px-2 py-2 transition-shadow duration-300 ${
-            scrolled ? 'shadow-md shadow-black/40' : ''
-          }`}
-        >
-          <a
-            href="#top"
-            className="group relative w-9 h-9 rounded-full p-[1.5px] accent-gradient hover:accent-gradient-reverse transition-transform duration-200 hover:scale-110 shrink-0"
-            title="CareerPilot AI"
-          >
-            <span className="w-full h-full rounded-full bg-bg flex items-center justify-center font-display italic text-[13px] text-text-primary">
-              CP
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden">
+      {/* Sticky Glassmorphism Top Navbar */}
+      <header className="sticky top-0 z-50 bg-[#F8FAFC]/85 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <a href="#top" className="flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
+            <span
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-slate-900/10"
+              aria-hidden="true"
+            >
+              <svg
+                className="w-5 h-5 text-[#10B981]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <polygon
+                  points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"
+                  fill="currentColor"
+                />
+              </svg>
             </span>
+            <div className="flex flex-col min-w-0">
+              <span className="font-headline text-headline-sm text-[#0F172A] leading-tight truncate">
+                CareerPilot AI
+              </span>
+              <span className="hidden sm:block font-body text-body-sm text-slate-500">
+                Pakistan Career Intelligence
+              </span>
+            </div>
           </a>
 
-          <span className="hidden sm:block w-px h-5 bg-stroke mx-1" aria-hidden="true" />
-
-          <nav className="hidden md:flex items-center gap-0.5" aria-label="Primary sections">
-            {navItems.map((item, idx) => (
+          <nav
+            className="hidden xl:flex items-center gap-1 bg-white/90 border border-slate-200/90 rounded-full p-1 shadow-sm shrink-0"
+            aria-label="Primary sections"
+          >
+            {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className={`text-xs sm:text-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 transition-colors whitespace-nowrap ${
-                  idx === 0
-                    ? 'text-text-primary bg-stroke/50'
-                    : 'text-muted hover:text-text-primary hover:bg-stroke/50'
-                }`}
+                className="px-3 py-1.5 rounded-full font-body text-label-md text-slate-600 hover:text-[#0F172A] hover:bg-slate-100/90 transition-colors duration-150 whitespace-nowrap"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          <span className="hidden md:block w-px h-5 bg-stroke mx-1" aria-hidden="true" />
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
+            {!hasLiveResult && (
+              <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap">
+                <span
+                  className="w-2 h-2 rounded-full bg-[#10B981]"
+                  aria-hidden="true"
+                />
+                <span className="font-body text-label-md">HEC &amp; PEC Ready</span>
+              </span>
+            )}
 
-          <div className="flex items-center gap-1.5">
             {sessionStatus !== 'loading' &&
               (session?.user ? (
                 <>
                   <button
                     type="button"
                     onClick={() => setReportsDrawerOpen(true)}
-                    className="text-xs sm:text-sm rounded-full px-3 sm:px-3.5 py-1.5 sm:py-2 text-muted hover:text-text-primary hover:bg-stroke/50 transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer"
                   >
-                    Reports
+                    <span
+                      className="material-symbols-outlined text-body-md text-[#10B981]"
+                      aria-hidden="true"
+                    >
+                      folder_special
+                    </span>
+                    <span>My Reports</span>
                   </button>
                   <Link
                     href="/profile"
-                    className="text-xs sm:text-sm rounded-full px-3 sm:px-3.5 py-1.5 sm:py-2 text-muted hover:text-text-primary hover:bg-stroke/50 transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md"
+                    title="Profile & ATS Insights"
                   >
-                    Insights
+                    <span
+                      className="material-symbols-outlined text-body-md text-[#10B981]"
+                      aria-hidden="true"
+                    >
+                      insights
+                    </span>
+                    <span className="hidden sm:inline">Insights</span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => setSignOutModalOpen(true)}
-                    className="text-xs sm:text-sm rounded-full px-3 py-1.5 sm:py-2 text-muted hover:text-text-primary hover:bg-stroke/50 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors duration-150 font-body text-label-md cursor-pointer"
                     title={session.user.email || 'Signed in'}
                   >
-                    Sign Out
+                    <span className="hidden sm:inline max-w-[110px] truncate">
+                      {session.user.name || session.user.email}
+                    </span>
+                    <span
+                      className="material-symbols-outlined text-body-md"
+                      aria-hidden="true"
+                    >
+                      logout
+                    </span>
                   </button>
                 </>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthInitialError(null);
-                    setAuthModalMode('login');
-                    setAuthModalOpen(true);
-                  }}
-                  className="text-xs sm:text-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-muted hover:text-text-primary hover:bg-stroke/50 transition-colors cursor-pointer"
-                >
-                  Sign In
-                </button>
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthInitialError(null);
+                      setAuthModalMode('login');
+                      setAuthModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer"
+                  >
+                    <span>Sign In</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthInitialError(null);
+                      setAuthModalMode('signup');
+                      setAuthModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-[#10B981] text-white hover:bg-emerald-600 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-sm"
+                  >
+                    <span>Sign Up</span>
+                  </button>
+                </div>
               ))}
 
             {hasLiveResult && (
-              <button
-                type="button"
-                onClick={handleUploadNewCV}
-                className="text-xs sm:text-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 bg-stroke/60 text-text-primary hover:bg-stroke transition-colors cursor-pointer whitespace-nowrap"
-              >
-                New CV
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-xs"
+                >
+                  <span
+                    className="material-symbols-outlined text-body-md text-[#10B981]"
+                    aria-hidden="true"
+                  >
+                    {session?.user ? 'download' : 'lock'}
+                  </span>
+                  <span>Download Report</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleUploadNewCV}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F172A] text-white hover:bg-slate-800 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-sm"
+                >
+                  <span
+                    className="material-symbols-outlined text-body-md text-[#10B981]"
+                    aria-hidden="true"
+                  >
+                    upload_file
+                  </span>
+                  <span>Upload New CV</span>
+                </button>
+              </>
             )}
-
-            <button
-              type="button"
-              onClick={hasLiveResult ? handleDownloadPdf : scrollToUpload}
-              className="group relative inline-flex items-center rounded-full text-xs sm:text-sm px-3.5 sm:px-4 py-1.5 sm:py-2 cursor-pointer"
-            >
-              <span
-                className="absolute rounded-full accent-gradient opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                style={{ inset: '-2px' }}
-                aria-hidden="true"
-              />
-              <span className="relative z-10 inline-flex items-center gap-1 rounded-full bg-surface backdrop-blur-md px-1 text-text-primary whitespace-nowrap">
-                <span>{hasLiveResult ? 'PDF' : 'Analyze CV'}</span>
-                <span aria-hidden="true">↗</span>
-              </span>
-            </button>
           </div>
         </div>
       </header>
 
-      {/* Section 2: Full-Viewport HLS Hero */}
-      <section
-        id="top"
-        className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden px-6 pt-28 pb-20"
-      >
-        <HlsBackgroundVideo />
-        <div className="absolute inset-0 bg-black/35 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-bg to-transparent pointer-events-none" />
-
-        <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
-          <span className="blur-in text-xs text-muted uppercase tracking-[0.3em] mb-6">
-            PAKISTAN CAREER INTELLIGENCE &apos;26
-          </span>
-
-          <h1 className="name-reveal text-6xl md:text-8xl lg:text-9xl font-display italic leading-[0.9] tracking-tight text-text-primary mb-6">
-            CareerPilot AI
-          </h1>
-
-          <p className="blur-in text-base md:text-xl text-muted mb-5">
-            Built for{' '}
-            <span
-              key={roleIndex}
-              className="font-display italic text-text-primary text-xl md:text-2xl animate-role-fade-in inline-block"
-            >
-              {heroRoles[roleIndex]}
-            </span>{' '}
-            across Pakistan.
-          </p>
-
-          <p className="blur-in text-sm md:text-base text-muted max-w-md mb-10 leading-relaxed">
-            Evidence-based 100-point ATS diagnostics, verbatim CV weakness rewrites, and verified local job matching across Lahore, Islamabad, and Karachi.
-          </p>
-
-          <div className="blur-in inline-flex flex-wrap items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={scrollToUpload}
-              className="group relative rounded-full p-[2px] hover:scale-105 transition-transform duration-200 cursor-pointer"
-            >
-              <span className="absolute inset-0 rounded-full accent-gradient opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <span className="relative block rounded-full bg-text-primary text-bg group-hover:bg-bg group-hover:text-text-primary text-sm px-7 py-3.5 font-medium transition-colors">
-                Upload CV
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={scrollToJobs}
-              className="group relative rounded-full p-[2px] hover:scale-105 transition-transform duration-200 cursor-pointer"
-            >
-              <span className="absolute inset-0 rounded-full accent-gradient opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <span className="relative block rounded-full border-2 border-stroke group-hover:border-transparent bg-bg text-text-primary text-sm px-7 py-3.5 font-medium transition-colors">
-                Explore Jobs
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 pointer-events-none">
-          <span className="text-[10px] text-muted uppercase tracking-[0.2em]">
-            SCROLL
-          </span>
-          <div className="relative w-px h-10 bg-stroke overflow-hidden">
-            <div className="w-full h-1/2 bg-text-primary animate-scroll-down" />
-          </div>
-        </div>
-      </section>
-
       <main
-        className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 md:px-10 py-10 flex flex-col gap-10 min-w-0"
+        id="top"
+        className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col gap-8 sm:gap-10 min-w-0"
       >
         {hasLiveResult && hasMissingKeyCVSections(profile) && (
           <div
             role="alert"
-            className="bg-amber-950/60 border border-amber-700/60 text-amber-200 px-5 py-4 rounded-xl font-body text-body-md flex items-center gap-3 shadow-sm"
+            className="bg-amber-50 border border-amber-200 text-amber-900 px-5 py-4 rounded-xl font-body text-body-md flex items-center gap-3 shadow-sm"
           >
             <span
-              className="material-symbols-outlined text-headline-sm text-amber-400 shrink-0"
+              className="material-symbols-outlined text-headline-sm text-amber-600 shrink-0"
               aria-hidden="true"
             >
               warning
@@ -1101,44 +1010,44 @@ export default function CareerPilotDashboard() {
           </div>
         )}
 
-        {/* 1. CV Upload & Diagnostics Workspace */}
+        {/* 1. Hero & CV Upload Section */}
         <section
           ref={uploadSectionRef}
           id="upload"
-          className="relative overflow-hidden bg-surface border border-stroke rounded-3xl p-6 md:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-2xl"
+          className="relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-6 md:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm"
         >
           <div
-            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#89AACC]/10 blur-3xl"
+            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#10B981]/5 blur-3xl"
             aria-hidden="true"
           />
 
           <div className="lg:col-span-6 flex flex-col gap-4 relative">
-            <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-bg border border-stroke">
+            <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200">
               <span
-                className="material-symbols-outlined text-body-md text-[#89AACC]"
+                className="material-symbols-outlined text-body-md text-[#10B981]"
                 aria-hidden="true"
               >
                 verified
               </span>
-              <span className="font-body text-label-md text-text-primary">
+              <span className="font-body text-label-md text-[#0F172A]">
                 Built for Pakistani Students &amp; Graduates
               </span>
             </div>
 
-            <h2 className="font-display italic text-4xl md:text-5xl text-text-primary text-balance tracking-tight leading-[1.02]">
+            <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-[#0F172A] text-balance tracking-tight">
               Get ATS-Ready and Matched to Verified Pakistani Jobs
-            </h2>
+            </h1>
 
-            <p className="font-body text-body-lg text-muted text-pretty max-w-prose leading-relaxed">
+            <p className="font-body text-body-lg text-slate-600 text-pretty max-w-prose leading-relaxed">
               Upload your CV to receive a transparent ATS-readiness breakdown,
               line-by-line evidence of weak phrasing, and verified job matches
-              across Lahore, Islamabad, and Karachi.
+              across Pakistan.
             </p>
 
             <div className="flex flex-wrap items-center gap-5 pt-2">
-              <div className="flex items-center gap-2 text-text-primary/80">
+              <div className="flex items-center gap-2 text-slate-700">
                 <span
-                  className="material-symbols-outlined text-body-lg text-[#89AACC]"
+                  className="material-symbols-outlined text-body-lg text-[#10B981]"
                   aria-hidden="true"
                 >
                   check_circle
@@ -1147,9 +1056,9 @@ export default function CareerPilotDashboard() {
                   Quoted CV Evidence
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-text-primary/80">
+              <div className="flex items-center gap-2 text-slate-700">
                 <span
-                  className="material-symbols-outlined text-body-lg text-[#89AACC]"
+                  className="material-symbols-outlined text-body-lg text-[#10B981]"
                   aria-hidden="true"
                 >
                   check_circle
@@ -1176,13 +1085,13 @@ export default function CareerPilotDashboard() {
               }}
               className={`border-2 border-dashed ${
                 isDragging
-                  ? 'border-[#89AACC] bg-[#89AACC]/10'
-                  : 'border-stroke hover:border-[#89AACC]/70 bg-bg'
-              } rounded-2xl p-6 flex flex-col items-center text-center gap-4 transition-colors duration-150`}
+                  ? 'border-[#10B981] bg-emerald-50/40'
+                  : 'border-slate-300 hover:border-[#10B981] bg-[#F8FAFC]'
+              } rounded-xl p-6 flex flex-col items-center text-center gap-4 transition-colors duration-150`}
             >
-              <div className="w-12 h-12 rounded-xl bg-surface border border-stroke shadow-sm flex items-center justify-center text-text-primary">
+              <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-[#0F172A]">
                 <span
-                  className="material-symbols-outlined text-headline-md text-[#89AACC]"
+                  className="material-symbols-outlined text-headline-md text-[#10B981]"
                   aria-hidden="true"
                 >
                   upload_file
@@ -1190,20 +1099,20 @@ export default function CareerPilotDashboard() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <p className="font-headline text-headline-sm text-text-primary">
+                <p className="font-headline text-headline-sm text-[#0F172A]">
                   Drag and drop your CV here
                 </p>
-                <p className="font-body text-body-md text-muted">
+                <p className="font-body text-body-md text-slate-500">
                   Accepts PDF and DOCX files up to 5 MB
                 </p>
               </div>
 
               <label
                 htmlFor="cv-file-input"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface border border-stroke text-text-primary hover:border-[#89AACC] cursor-pointer transition-colors duration-150 shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-[#0F172A] hover:border-[#10B981] hover:bg-slate-50 cursor-pointer transition-colors duration-150 shadow-sm"
               >
                 <span
-                  className="material-symbols-outlined text-body-lg text-[#89AACC]"
+                  className="material-symbols-outlined text-body-lg text-[#0F172A]"
                   aria-hidden="true"
                 >
                   folder_open
@@ -1224,19 +1133,19 @@ export default function CareerPilotDashboard() {
                 />
               </label>
 
-              <div className="w-full bg-surface border border-stroke rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
+              <div className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className="material-symbols-outlined text-body-lg text-[#89AACC] shrink-0"
+                    className="material-symbols-outlined text-body-lg text-[#10B981] shrink-0"
                     aria-hidden="true"
                   >
                     description
                   </span>
-                  <span className="font-mono text-mono-sm text-text-primary truncate">
+                  <span className="font-mono text-mono-sm text-[#0F172A] truncate">
                     {selectedFileName}
                   </span>
                 </div>
-                <span className="font-body text-label-md text-[#89AACC] bg-[#89AACC]/10 border border-[#89AACC]/30 px-2.5 py-0.5 rounded-full shrink-0">
+                <span className="font-body text-label-md text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full shrink-0">
                   {isProcessing
                     ? 'Analyzing'
                     : selectedFile
@@ -1249,10 +1158,10 @@ export default function CareerPilotDashboard() {
                 type="button"
                 disabled={isProcessing}
                 onClick={handleAnalyze}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-text-primary text-bg hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89AACC] transition-all duration-150 cursor-pointer shadow-sm"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] transition-colors duration-150 cursor-pointer shadow-sm"
               >
                 <span
-                  className="material-symbols-outlined text-body-lg"
+                  className="material-symbols-outlined text-body-lg text-[#10B981]"
                   aria-hidden="true"
                 >
                   {isProcessing ? 'hourglass_top' : 'auto_awesome'}
@@ -1266,10 +1175,10 @@ export default function CareerPilotDashboard() {
             {validationNotice && (
               <div
                 role="status"
-                className="bg-amber-950/60 border border-amber-700/60 text-amber-200 px-4 py-3 rounded-xl font-body text-body-md flex items-center gap-2"
+                className="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-lg font-body text-body-md flex items-center gap-2"
               >
                 <span
-                  className="material-symbols-outlined text-body-lg text-amber-400 shrink-0"
+                  className="material-symbols-outlined text-body-lg text-amber-600 shrink-0"
                   aria-hidden="true"
                 >
                   info
@@ -1281,10 +1190,10 @@ export default function CareerPilotDashboard() {
             {errorMsg && (
               <div
                 role="alert"
-                className="bg-rose-950/60 border border-rose-700/60 text-rose-200 px-4 py-3 rounded-xl font-body text-body-md flex items-center gap-2"
+                className="bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-lg font-body text-body-md flex items-center gap-2"
               >
                 <span
-                  className="material-symbols-outlined text-body-lg text-rose-400 shrink-0"
+                  className="material-symbols-outlined text-body-lg text-rose-600 shrink-0"
                   aria-hidden="true"
                 >
                   error
@@ -1294,7 +1203,7 @@ export default function CareerPilotDashboard() {
             )}
 
             <div className="flex items-center justify-between gap-4">
-              <span className="font-body text-body-sm text-muted">
+              <span className="font-body text-body-sm text-slate-500">
                 {statusText}
               </span>
             </div>
@@ -1562,9 +1471,8 @@ export default function CareerPilotDashboard() {
                     Pakistani Job Recommendations
                   </h2>
                   <p className="font-body text-body-md text-slate-600">
-                    Matched against live roles across 14 sectors in Lahore, Islamabad,
-                    Karachi, Faisalabad, Peshawar, and Remote with transparent skill and
-                    licensing checks.
+                    Matched against live roles across 24 sectors across Pakistan
+                    and Remote with transparent skill and licensing checks.
                   </p>
                 </div>
                 <span className="font-body text-label-md text-[#0F172A] bg-white border border-slate-200 px-3 py-1.5 rounded-full tabular-nums shadow-sm">
@@ -1781,14 +1689,30 @@ export default function CareerPilotDashboard() {
         )}
       </main>
 
-      {/* Dark Editorial Showcase Sections */}
-      <EditorialCapabilitiesAndJournal
-        onJumpToUpload={scrollToUpload}
-        onJumpToJobs={scrollToJobs}
-      />
-
-      {/* Footer with Flipped HLS Video & GSAP Marquee */}
-      <EditorialFooter onJumpToUpload={scrollToUpload} />
+      {/* Clean Minimal Footer */}
+      <footer className="bg-white border-t border-slate-200 mt-8">
+        <div className="max-w-6xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4">
+          <span className="font-body text-body-sm text-slate-500">
+            CareerPilot AI · Transparent CV Diagnostics &amp; Verified Pakistani
+            Job Matching
+          </span>
+          <div className="flex items-center gap-4 font-body text-body-sm text-slate-500">
+            <Link
+              href="/privacy"
+              className="hover:text-[#0F172A] underline underline-offset-4"
+            >
+              Privacy &amp; Data Use
+            </Link>
+            <Link
+              href="/profile"
+              className="hover:text-[#0F172A] underline underline-offset-4"
+            >
+              Profile &amp; Insights
+            </Link>
+            <span>Across Pakistan</span>
+          </div>
+        </div>
+      </footer>
 
       <AuthModal
         isOpen={authModalOpen}

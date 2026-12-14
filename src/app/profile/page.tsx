@@ -145,8 +145,8 @@ export default function ProfilePage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="min-h-screen bg-bg flex items-center justify-center p-6">
-        <div className="bg-surface border border-stroke rounded-2xl px-6 py-5 shadow-sm font-body text-body-md text-muted">
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
+        <div className="bg-white border border-slate-200 rounded-xl px-6 py-5 shadow-sm font-body text-body-md text-slate-600">
           Loading your profile &amp; insights...
         </div>
       </div>
@@ -171,19 +171,19 @@ export default function ProfilePage() {
   const polyline = points.map((p) => `${p.x},${p.y}`).join(' ');
 
   return (
-    <div className="min-h-screen bg-bg text-text-primary flex flex-col">
-      <header className="sticky top-0 z-30 bg-bg/80 backdrop-blur-md border-b border-stroke">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+      <header className="sticky top-0 z-30 bg-[#F8FAFC]/85 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 font-display italic text-xl text-text-primary hover:text-[#89AACC] transition-colors"
+            className="inline-flex items-center gap-2 font-headline text-headline-sm text-[#0F172A] hover:text-[#10B981] transition-colors"
           >
             <span className="material-symbols-outlined text-body-lg">
               arrow_back
             </span>
             <span>Back to CareerPilot AI</span>
           </Link>
-          <span className="font-body text-label-md text-muted uppercase tracking-[0.2em]">
+          <span className="font-body text-label-md text-slate-500">
             Profile &amp; Insights
           </span>
         </div>
@@ -192,32 +192,32 @@ export default function ProfilePage() {
       <main className="max-w-5xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
         {/* Insights KPI Cards */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-surface border border-stroke rounded-2xl p-5 shadow-sm">
-            <p className="font-body text-label-md text-muted">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <p className="font-body text-label-md text-slate-500">
               Saved CV Audits
             </p>
-            <p className="font-display italic text-4xl text-text-primary mt-1 tabular-nums">
+            <p className="font-headline text-display-sm text-[#0F172A] mt-1 tabular-nums">
               {insights.totalReports}
             </p>
           </div>
-          <div className="bg-surface border border-stroke rounded-2xl p-5 shadow-sm">
-            <p className="font-body text-label-md text-muted">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <p className="font-body text-label-md text-slate-500">
               Average ATS Score
             </p>
-            <p className="font-display italic text-4xl text-text-primary mt-1 tabular-nums">
+            <p className="font-headline text-display-sm text-[#0F172A] mt-1 tabular-nums">
               {insights.avgScore}
-              <span className="text-body-md text-muted font-body not-italic">
+              <span className="text-body-md text-slate-400 font-normal">
                 /100
               </span>
             </p>
           </div>
-          <div className="bg-surface border border-stroke rounded-2xl p-5 shadow-sm">
-            <p className="font-body text-label-md text-muted">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <p className="font-body text-label-md text-slate-500">
               Personal Best Score
             </p>
-            <p className="font-display italic text-4xl text-[#89AACC] mt-1 tabular-nums">
+            <p className="font-headline text-display-sm text-[#10B981] mt-1 tabular-nums">
               {insights.bestScore}
-              <span className="text-body-md text-muted font-body not-italic">
+              <span className="text-body-md text-slate-400 font-normal">
                 /100
               </span>
             </p>
@@ -225,18 +225,18 @@ export default function ProfilePage() {
         </section>
 
         {/* ATS Score Trend Chart */}
-        <section className="bg-surface border border-stroke rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+        <section className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-4">
           <div>
-            <h1 className="font-display italic text-2xl text-text-primary">
+            <h1 className="font-headline text-headline-sm text-[#0F172A]">
               ATS Score Progress Over Time
             </h1>
-            <p className="font-body text-body-sm text-muted">
+            <p className="font-body text-body-sm text-slate-500">
               Track how your CV revisions improve across saved audits
             </p>
           </div>
 
           {trend.length === 0 ? (
-            <div className="py-10 text-center bg-bg border border-stroke rounded-2xl font-body text-body-sm text-muted">
+            <div className="py-10 text-center bg-[#F8FAFC] border border-slate-200 rounded-lg font-body text-body-sm text-slate-500">
               No saved reports yet. Upload and analyze a CV on the main page to
               see your score trend here.
             </div>
@@ -257,14 +257,14 @@ export default function ProfilePage() {
                         y1={y}
                         x2={chartW - padX}
                         y2={y}
-                        stroke="#262626"
+                        stroke="#e2e8f0"
                         strokeDasharray="4 4"
                       />
                       <text
                         x={4}
                         y={y + 4}
                         fontSize="10"
-                        fill="#888888"
+                        fill="#64748b"
                       >
                         {tick}
                       </text>
@@ -274,7 +274,7 @@ export default function ProfilePage() {
                 {points.length > 1 && (
                   <polyline
                     fill="none"
-                    stroke="#89AACC"
+                    stroke="#10B981"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -287,8 +287,8 @@ export default function ProfilePage() {
                       cx={pt.x}
                       cy={pt.y}
                       r="5"
-                      fill="#0A0A0A"
-                      stroke="#89AACC"
+                      fill="#0F172A"
+                      stroke="#10B981"
                       strokeWidth="2"
                     />
                     <text
@@ -297,7 +297,7 @@ export default function ProfilePage() {
                       textAnchor="middle"
                       fontSize="10"
                       fontWeight="600"
-                      fill="#F5F5F5"
+                      fill="#0F172A"
                     >
                       {pt.ats_score}
                     </text>
@@ -306,7 +306,7 @@ export default function ProfilePage() {
                       y={chartH - 4}
                       textAnchor="middle"
                       fontSize="9"
-                      fill="#888888"
+                      fill="#64748b"
                     >
                       #{idx + 1}
                     </text>
@@ -318,42 +318,42 @@ export default function ProfilePage() {
         </section>
 
         {/* Profile & Preferences Form */}
-        <section className="bg-surface border border-stroke rounded-3xl p-6 shadow-sm">
-          <h2 className="font-display italic text-2xl text-text-primary">
+        <section className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+          <h2 className="font-headline text-headline-sm text-[#0F172A]">
             Profile &amp; Preferences
           </h2>
-          <p className="font-body text-body-sm text-muted mt-1">
+          <p className="font-body text-body-sm text-slate-500 mt-1">
             Changes are saved to your account and persist across sessions.
           </p>
 
           <form onSubmit={handleSave} className="mt-5 flex flex-col gap-4 max-w-lg">
             {error && (
-              <div className="px-4 py-2.5 rounded-xl bg-rose-950/60 border border-rose-700/60 text-rose-200 font-body text-body-sm">
+              <div className="px-4 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-body text-body-sm">
                 {error}
               </div>
             )}
             {success && (
-              <div className="px-4 py-2.5 rounded-xl bg-emerald-950/60 border border-emerald-700/60 text-emerald-200 font-body text-body-sm">
+              <div className="px-4 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-body text-body-sm">
                 {success}
               </div>
             )}
 
             <div className="flex flex-col gap-1.5">
-              <label className="font-body text-label-md text-muted">
+              <label className="font-body text-label-md text-slate-700">
                 Email Address
               </label>
               <input
                 type="email"
                 value={email}
                 disabled
-                className="px-3.5 py-2 rounded-xl border border-stroke bg-bg text-muted font-body text-body-sm"
+                className="px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-500 font-body text-body-sm"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="profile-name"
-                className="font-body text-label-md text-muted"
+                className="font-body text-label-md text-slate-700"
               >
                 Full Name
               </label>
@@ -364,14 +364,14 @@ export default function ProfilePage() {
                 minLength={2}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="px-3.5 py-2 rounded-xl border border-stroke bg-bg text-text-primary font-body text-body-sm focus:outline-none focus:border-[#89AACC]"
+                className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-[#0F172A] font-body text-body-sm focus:outline-none focus:border-[#10B981]"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="preferred-language"
-                className="font-body text-label-md text-muted"
+                className="font-body text-label-md text-slate-700"
               >
                 Preferred Language
               </label>
@@ -381,7 +381,7 @@ export default function ProfilePage() {
                 onChange={(e) =>
                   setPreferredLanguage(e.target.value === 'ur' ? 'ur' : 'en')
                 }
-                className="px-3.5 py-2 rounded-xl border border-stroke bg-bg text-text-primary font-body text-body-sm focus:outline-none focus:border-[#89AACC]"
+                className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-[#0F172A] font-body text-body-sm focus:outline-none focus:border-[#10B981]"
               >
                 <option value="en">English</option>
                 <option value="ur">Urdu (اردو)</option>
@@ -391,7 +391,7 @@ export default function ProfilePage() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="target-sector"
-                className="font-body text-label-md text-muted"
+                className="font-body text-label-md text-slate-700"
               >
                 Primary Target Sector
               </label>
@@ -399,7 +399,7 @@ export default function ProfilePage() {
                 id="target-sector"
                 value={targetSector}
                 onChange={(e) => setTargetSector(e.target.value)}
-                className="px-3.5 py-2 rounded-xl border border-stroke bg-bg text-text-primary font-body text-body-sm focus:outline-none focus:border-[#89AACC]"
+                className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-[#0F172A] font-body text-body-sm focus:outline-none focus:border-[#10B981]"
               >
                 <option value="">All Sectors (Auto-detect from CV)</option>
                 {TARGET_SECTORS.map((sec) => (
@@ -414,7 +414,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-text-primary hover:opacity-90 text-bg font-body text-label-md disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-body text-label-md disabled:opacity-50 cursor-pointer"
               >
                 {saving ? 'Saving...' : 'Save Preferences'}
               </button>

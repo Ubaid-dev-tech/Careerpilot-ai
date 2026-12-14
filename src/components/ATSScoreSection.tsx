@@ -66,14 +66,14 @@ export default function ATSScoreSection({
       ref={sectionRef}
       id="ats-score"
       data-pdf-section
-      className="bg-surface border border-stroke rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl flex flex-col gap-6 min-w-0 h-auto"
+      className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 md:p-8 shadow-sm flex flex-col gap-6 min-w-0 h-auto"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stroke pb-5 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 min-w-0">
         <div className="flex flex-col gap-1 min-w-0">
-          <h2 className="font-display italic text-3xl text-text-primary break-words whitespace-normal">
+          <h2 className="font-headline text-headline-md text-[#0F172A] break-words whitespace-normal">
             Your ATS-Readiness Assessment
           </h2>
-          <p className="font-body text-body-md text-muted break-words whitespace-normal">
+          <p className="font-body text-body-md text-slate-600 break-words whitespace-normal">
             Weighted audit across parsing safety, structure, readability, and
             Pakistani industry keywords
           </p>
@@ -83,10 +83,10 @@ export default function ATSScoreSection({
             role="status"
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ${
               ats.badgeVariant === 'success'
-                ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 : ats.badgeVariant === 'warning'
-                ? 'bg-amber-950/60 text-amber-300 border-amber-700/60'
-                : 'bg-rose-950/60 text-rose-300 border-rose-700/60'
+                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                : 'bg-rose-50 text-rose-700 border-rose-200'
             }`}
           >
             <span
@@ -102,10 +102,10 @@ export default function ATSScoreSection({
             type="button"
             data-pdf-ignore="true"
             onClick={onDownloadPdf}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-text-primary hover:opacity-90 text-bg font-body text-label-md transition-opacity duration-150 cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-body text-label-md transition-colors duration-150 cursor-pointer shadow-sm"
           >
             <span
-              className="material-symbols-outlined text-body-md"
+              className="material-symbols-outlined text-body-md text-[#10B981]"
               aria-hidden="true"
             >
               {isSignedIn ? 'download' : 'lock'}
@@ -117,7 +117,7 @@ export default function ATSScoreSection({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Circular Score Ring + Counter */}
-        <div className="lg:col-span-4 flex flex-col items-center justify-center gap-3 p-6 bg-bg rounded-2xl border border-stroke">
+        <div className="lg:col-span-4 flex flex-col items-center justify-center gap-3 p-6 bg-[#F8FAFC] rounded-xl border border-slate-200">
           <div className="relative w-40 h-40 flex items-center justify-center">
             <svg
               className="w-40 h-40 -rotate-90"
@@ -129,7 +129,7 @@ export default function ATSScoreSection({
                 cy="60"
                 r="50"
                 fill="none"
-                className="stroke-stroke"
+                className="stroke-slate-200"
                 strokeWidth="10"
               />
               <motion.circle
@@ -140,7 +140,7 @@ export default function ATSScoreSection({
                 r="50"
                 fill="none"
                 className={
-                  isHealthyScore ? 'stroke-[#89AACC]' : 'stroke-amber-400'
+                  isHealthyScore ? 'stroke-[#10B981]' : 'stroke-amber-500'
                 }
                 strokeWidth="10"
                 strokeLinecap="round"
@@ -153,16 +153,16 @@ export default function ATSScoreSection({
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span
                 data-pdf-score-value={ats.overallScore}
-                className="font-display italic text-5xl text-text-primary tabular-nums"
+                className="font-headline text-display-lg text-[#0F172A] tabular-nums"
               >
                 {displayScore}
               </span>
-              <span className="font-body text-label-md text-muted tabular-nums">
+              <span className="font-body text-label-md text-slate-500 tabular-nums">
                 out of 100
               </span>
             </div>
           </div>
-          <p className="font-body text-body-sm text-muted text-center leading-relaxed break-words whitespace-normal w-full">
+          <p className="font-body text-body-sm text-slate-600 text-center leading-relaxed break-words whitespace-normal w-full">
             {ats.summary}
           </p>
         </div>
@@ -176,17 +176,17 @@ export default function ATSScoreSection({
                 key={`${sub.name}-${ats.overallScore}`}
                 whileHover={{ y: -3 }}
                 transition={{ duration: 0.18, ease: 'easeOut' }}
-                className="bg-bg border border-stroke hover:border-[#89AACC]/60 rounded-2xl p-4 sm:p-5 flex flex-col gap-3 min-w-0 h-auto transition-colors duration-200"
+                className="bg-[#F8FAFC] border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-4 sm:p-5 flex flex-col gap-3 min-w-0 h-auto transition-colors duration-200"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
-                  <span className="font-headline text-headline-sm text-text-primary min-w-0 break-words whitespace-normal">
+                  <span className="font-headline text-headline-sm text-[#0F172A] min-w-0 break-words whitespace-normal">
                     {sub.name}
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border ${
                       isPass
-                        ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700/60'
-                        : 'bg-amber-950/60 text-amber-300 border-amber-700/60'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-amber-50 text-amber-800 border-amber-200'
                     }`}
                   >
                     <span
@@ -202,12 +202,12 @@ export default function ATSScoreSection({
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex-1 h-2.5 rounded-full bg-stroke overflow-hidden">
+                  <div className="flex-1 h-2.5 rounded-full bg-slate-200 overflow-hidden">
                     <motion.div
                       data-pdf-bar-fill={sub.score}
-                      data-pdf-bar-color={isPass ? '#89AACC' : '#f59e0b'}
+                      data-pdf-bar-color={isPass ? '#10B981' : '#f59e0b'}
                       className={`h-full rounded-full ${
-                        isPass ? 'accent-gradient' : 'bg-amber-500'
+                        isPass ? 'bg-[#10B981]' : 'bg-amber-500'
                       }`}
                       initial={{ width: 0 }}
                       whileInView={{ width: `${sub.score}%` }}
@@ -221,14 +221,14 @@ export default function ATSScoreSection({
                   </div>
                   <span
                     className={`font-body text-label-lg tabular-nums ${
-                      isPass ? 'text-text-primary' : 'text-amber-300'
+                      isPass ? 'text-[#0F172A]' : 'text-amber-700'
                     }`}
                   >
                     {sub.score}%
                   </span>
                 </div>
 
-                <p className="font-body text-body-sm text-muted min-w-0 break-words whitespace-normal">
+                <p className="font-body text-body-sm text-slate-600 min-w-0 break-words whitespace-normal">
                   {sub.note}
                 </p>
               </motion.div>
@@ -240,9 +240,9 @@ export default function ATSScoreSection({
       {/* AI Accuracy Feedback Bar (Guide Section 12.4) */}
       <div
         data-pdf-ignore="true"
-        className="pt-4 border-t border-stroke flex flex-wrap items-center justify-between gap-3"
+        className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3"
       >
-        <p className="font-body text-body-sm text-muted">
+        <p className="font-body text-body-sm text-slate-600">
           {feedbackSent
             ? 'Thank you! Your feedback helps us measure and improve AI accuracy.'
             : 'Was this ATS audit accurate and helpful?'}
@@ -252,10 +252,10 @@ export default function ATSScoreSection({
             type="button"
             disabled={feedbackSubmitting || feedbackSent !== null}
             onClick={() => handleFeedback(true)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-body text-label-md transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-body text-label-md transition-colors cursor-pointer ${
               feedbackSent === 'yes'
-                ? 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300'
-                : 'bg-bg border-stroke text-text-primary hover:border-[#89AACC] disabled:opacity-50'
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50 disabled:opacity-50'
             }`}
           >
             <span className="material-symbols-outlined text-body-sm">thumb_up</span>
@@ -265,10 +265,10 @@ export default function ATSScoreSection({
             type="button"
             disabled={feedbackSubmitting || feedbackSent !== null}
             onClick={() => handleFeedback(false)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-body text-label-md transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-body text-label-md transition-colors cursor-pointer ${
               feedbackSent === 'no'
-                ? 'bg-rose-950/60 border-rose-700/60 text-rose-300'
-                : 'bg-bg border-stroke text-text-primary hover:border-rose-500/60 disabled:opacity-50'
+                ? 'bg-rose-50 border-rose-300 text-rose-700'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-rose-300 hover:bg-rose-50/50 disabled:opacity-50'
             }`}
           >
             <span className="material-symbols-outlined text-body-sm">thumb_down</span>

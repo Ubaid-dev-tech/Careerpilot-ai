@@ -5,7 +5,7 @@ import Providers from '@/components/Providers';
 export const metadata: Metadata = {
   title: 'CareerPilot AI — Evidence-Based CV Analysis & Pakistani Job Matching',
   description:
-    'Upload your CV to receive a transparent ATS-readiness breakdown, line-by-line evidence of weak phrasing, and verified job matches across Lahore, Islamabad, and Karachi.',
+    'Upload your CV to receive a transparent ATS-readiness breakdown, line-by-line evidence of weak phrasing, and verified job matches across Pakistan.',
 };
 
 export default function RootLayout({
@@ -14,10 +14,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <link
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
         <link
@@ -25,7 +25,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-bg text-text-primary font-body antialiased overflow-x-hidden selection:bg-[#89AACC]/25 selection:text-text-primary">
+      <body className="bg-[#F8FAFC] text-[#0F172A] font-body antialiased overflow-x-hidden selection:bg-[#10B981]/20 selection:text-[#0F172A]">
         <Providers>{children}</Providers>
       </body>
     </html>

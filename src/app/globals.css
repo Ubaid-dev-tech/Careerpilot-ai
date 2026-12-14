@@ -3,88 +3,28 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
-  --bg: 0 0% 4%;
-  --surface: 0 0% 8%;
-  --text: 0 0% 96%;
-  --muted: 0 0% 53%;
-  --stroke: 0 0% 12%;
-  --accent: 0 0% 96%;
+  color-scheme: light;
 }
 
 html,
 body {
-  color-scheme: dark;
-  background-color: hsl(var(--bg));
-  color: hsl(var(--text));
+  color-scheme: light;
+  background-color: #f8fafc;
+  color: #0f172a;
   overflow-x: hidden;
   max-width: 100%;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 96px;
+  scroll-padding-top: 88px;
 }
 
 input,
 textarea,
 select {
-  color: hsl(var(--text));
-  background-color: hsl(var(--surface));
-}
-
-.accent-gradient {
-  background: linear-gradient(90deg, #89AACC 0%, #4E85BF 100%);
-}
-
-.accent-gradient-reverse {
-  background: linear-gradient(90deg, #4E85BF 0%, #89AACC 100%);
-}
-
-.accent-gradient-animated {
-  background: linear-gradient(90deg, #89AACC 0%, #4E85BF 50%, #89AACC 100%);
-  background-size: 200% 200%;
-  animation: gradient-shift 6s ease infinite;
-}
-
-@keyframes scroll-down {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(200%);
-  }
-}
-
-@keyframes role-fade-in {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes gradient-shift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.animate-scroll-down {
-  animation: scroll-down 1.5s ease-in-out infinite;
-}
-
-.animate-role-fade-in {
-  animation: role-fade-in 0.4s ease-out forwards;
+  color: #0f172a;
+  background-color: #ffffff;
 }
 
 .material-symbols-outlined,
