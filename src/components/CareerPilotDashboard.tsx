@@ -23,101 +23,6 @@ import MyReportsDrawer, {
   type SavedReportRecord,
 } from '@/components/MyReportsDrawer';
 
-const SAMPLE_ATS: ATSAnalysisResult = {
-  overallScore: 78,
-  badgeLabel: 'ATS Compatible (Good)',
-  badgeVariant: 'success',
-  summary:
-    'Strong academic baseline; resolving 2 formatting & license gaps can lift score to 90+.',
-  subScores: [
-    {
-      name: 'Readability',
-      score: 88,
-      status: 'Pass',
-      note: 'Clear bullet hierarchy and active technical verbs.',
-    },
-    {
-      name: 'Section Completeness',
-      score: 84,
-      status: 'Pass',
-      note: 'Education, FYP, internships, and contact info present.',
-    },
-    {
-      name: 'Formatting Safety',
-      score: 64,
-      status: 'Warning',
-      note: 'Two-column skills table may scramble in older ATS parsers.',
-    },
-    {
-      name: 'Keyword Density',
-      score: 76,
-      status: 'Pass',
-      note: 'Good MATLAB, PLC, and Python coverage; missing PEC ID.',
-    },
-  ],
-  weaknesses: [
-    {
-      category: 'Header & Registration',
-      title: 'Missing PEC Registration Number',
-      impact: 'High Impact',
-      evidence:
-        '"Muhammad Hamza Tariq | B.E. Electrical Engineering (NUST, 2025) | Lahore, Pakistan"',
-      improvement:
-        'Add your PEC Registration ID (e.g., PEC Reg: ELECT/58492) directly in the header so automated screens for public-sector and EPC roles mark you eligible.',
-    },
-    {
-      category: 'Internship Experience',
-      title: 'Duty-Focused Bullet Without Quantified Output',
-      impact: 'Medium Impact',
-      evidence:
-        '"Worked with senior engineers on substation testing and helped prepare daily load reports."',
-      improvement:
-        'Rewrite with measurable scope: "Assisted in 132kV substation relay testing and automated daily load-flow reports in Excel/MATLAB, cutting prep time by 30%."',
-    },
-    {
-      category: 'Skills & Layout',
-      title: 'Multi-Column Table Blocks ATS Keyword Extraction',
-      impact: 'Formatting Risk',
-      evidence:
-        '"[2-Column Table] Tools: MATLAB | Simulink | ETAP || Languages: Python | C++"',
-      improvement:
-        'Replace the 2-column table with comma-separated single-line categories (e.g., "Simulation & Power: MATLAB, Simulink, ETAP") for 100% ATS parsing accuracy.',
-    },
-  ],
-  recommendedRoles: [
-    {
-      roleTitle: 'Graduate Power Systems Engineer',
-      sector: 'Energy, Oil & Gas',
-      fitLevel: 'Strong Fit',
-      whyYouQualify:
-        'Backed by your 132kV substation internship, ETAP load-flow simulation, and BE Electrical Engineering degree.',
-      nextSkillToUnlock: 'SCADA HMI',
-    },
-    {
-      roleTitle: 'Junior Grid & Protection Engineer',
-      sector: 'Engineering',
-      fitLevel: 'Strong Fit',
-      whyYouQualify:
-        'Directly supported by your Simulink relay protection coursework and AutoCAD drafting experience.',
-      nextSkillToUnlock: 'PSS/E',
-    },
-    {
-      roleTitle: 'Associate Embedded Systems Engineer',
-      sector: 'IT & Software',
-      fitLevel: 'Emerging Fit',
-      whyYouQualify:
-        'Your Python telemetry scripts and smart-meter hardware prototype translate well to IoT device engineering.',
-      nextSkillToUnlock: 'RTOS / MQTT',
-    },
-  ],
-  cvRelevantSectors: [
-    'Energy, Oil & Gas',
-    'Engineering',
-    'IT & Software',
-    'Telecom & Cyber Security',
-  ],
-};
-
 const ALL_RELEVANT_SECTORS = 'All Matched Sectors';
 const ALL_DATABASE_SECTORS = 'All Database Sectors';
 
@@ -158,101 +63,6 @@ const CITY_FILTERS = [
   'Remote',
 ] as const;
 
-const SAMPLE_JOBS: JobRecommendation[] = [
-  {
-    id: 'sample-1',
-    title: 'Graduate Trainee Engineer — Power Systems',
-    company: 'Engro Energy Limited',
-    sector: 'Energy, Oil & Gas',
-    city: 'Karachi',
-    workMode: 'Full-time · On-site',
-    matchScore: 92,
-    eligibilityStatus: 'Eligible (Strong Fit)',
-    eligibilityTier: 'eligible_strong',
-    isEligible: true,
-    matchedSkills: ['MATLAB', 'ETAP', 'Substation Testing'],
-    missingSkills: ['SCADA HMI'],
-    scoreBreakdown: {
-      skillOverlapScore: 48,
-      experienceFitScore: 15,
-      educationFitScore: 15,
-      locationMatchScore: 14,
-    },
-    explanation:
-      'Your 132kV substation internship and ETAP load-flow project directly align with Engro’s graduate rotation requirements.',
-    applyUrl: 'https://www.engro.com/careers/',
-  },
-  {
-    id: 'sample-2',
-    title: 'Junior Electrical Engineer — Grid Design',
-    company: 'NESPAK',
-    sector: 'Engineering',
-    city: 'Lahore',
-    workMode: 'Full-time · On-site',
-    matchScore: 86,
-    eligibilityStatus: 'Missing Mandatory License: PEC',
-    eligibilityTier: 'missing_license',
-    isEligible: false,
-    matchedSkills: ['Simulink', 'Relay Protection', 'AutoCAD'],
-    missingSkills: ['PEC Registration', 'PSS/E'],
-    scoreBreakdown: {
-      skillOverlapScore: 41,
-      experienceFitScore: 15,
-      educationFitScore: 15,
-      locationMatchScore: 15,
-    },
-    explanation:
-      'Strong academic fit on grid protection and AutoCAD drafting; add your active PEC number before applying.',
-    applyUrl: 'https://www.nespak.com.pk/careers/',
-  },
-  {
-    id: 'sample-3',
-    title: 'Associate Embedded Systems Engineer',
-    company: 'Jazz Pakistan (Digital Labs)',
-    sector: 'Telecom & Cyber Security',
-    city: 'Islamabad',
-    workMode: 'Full-time · Hybrid',
-    matchScore: 81,
-    eligibilityStatus: 'Eligible (Strong Fit)',
-    eligibilityTier: 'eligible_strong',
-    isEligible: true,
-    matchedSkills: ['Python', 'C++', 'IoT Sensors'],
-    missingSkills: ['MQTT', 'RTOS'],
-    scoreBreakdown: {
-      skillOverlapScore: 40,
-      experienceFitScore: 15,
-      educationFitScore: 15,
-      locationMatchScore: 11,
-    },
-    explanation:
-      'Your Python telemetry scripts and final-year smart-meter hardware prototype match Jazz’s IoT gateway team.',
-    applyUrl: 'https://jobs.jazz.com.pk/',
-  },
-  {
-    id: 'sample-4',
-    title: 'Junior Automation & Data Analyst',
-    company: 'Systems Limited',
-    sector: 'IT & Software',
-    city: 'Lahore',
-    workMode: 'Full-time · Hybrid',
-    matchScore: 77,
-    eligibilityStatus: 'Eligible (Strong Fit)',
-    eligibilityTier: 'eligible_strong',
-    isEligible: true,
-    matchedSkills: ['Python', 'MATLAB', 'Excel Modeling'],
-    missingSkills: ['SQL', 'Power BI'],
-    scoreBreakdown: {
-      skillOverlapScore: 37,
-      experienceFitScore: 15,
-      educationFitScore: 10,
-      locationMatchScore: 15,
-    },
-    explanation:
-      'Solid quantitative and Python scripting background; completing a weekend SQL refresher will boost interview odds.',
-    applyUrl: 'https://www.systemsltd.com/careers',
-  },
-];
-
 const PENDING_REPORT_STORAGE_KEY = 'careerpilot_pending_report_v1';
 
 interface PersistedReportState {
@@ -291,22 +101,20 @@ export default function CareerPilotDashboard() {
   const [reportSavedNotice, setReportSavedNotice] = useState(false);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [selectedFileName, setSelectedFileName] = useState<string>(
-    'Hamza_Tariq_BE_Electrical_CV.pdf'
-  );
+  const [selectedFileName, setSelectedFileName] = useState<string>('');
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [analysisStage, setAnalysisStage] = useState<AnalysisStage>(0);
   const [statusText, setStatusText] = useState<string>(
-    'Showing analysis for uploaded sample CV'
+    'Upload a PDF or DOCX CV to start your ATS audit and job match.'
   );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [validationNotice, setValidationNotice] = useState<string | null>(null);
 
   const [profile, setProfile] = useState<StructuredCV | null>(null);
-  const [ats, setAts] = useState<ATSAnalysisResult>(SAMPLE_ATS);
-  const [jobs, setJobs] = useState<JobRecommendation[]>(SAMPLE_JOBS);
+  const [ats, setAts] = useState<ATSAnalysisResult | null>(null);
+  const [jobs, setJobs] = useState<JobRecommendation[]>([]);
   const [hasLiveResult, setHasLiveResult] = useState(false);
   const [selectedSector, setSelectedSector] = useState<string>(ALL_RELEVANT_SECTORS);
   const [showAllDatabaseSectors, setShowAllDatabaseSectors] = useState(false);
@@ -389,7 +197,7 @@ export default function CareerPilotDashboard() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !hasLiveResult) return;
+    if (typeof window === 'undefined' || !hasLiveResult || !ats) return;
     try {
       const payload: PersistedReportState = {
         fileName: selectedFileName,
@@ -642,7 +450,7 @@ export default function CareerPilotDashboard() {
           ].join(' ')
         : '';
 
-      const roles = ats.recommendedRoles || [];
+      const roles = ats?.recommendedRoles || [];
       const lawCreds =
         roles.some(
           (r) => r.sector?.trim().toLowerCase() === 'law & public policy'
@@ -668,7 +476,7 @@ export default function CareerPilotDashboard() {
         aligned.add(lower);
       };
 
-      for (const s of ats.cvRelevantSectors || []) addAligned(s);
+      for (const s of ats?.cvRelevantSectors || []) addAligned(s);
       for (const role of roles) addAligned(role.sector);
 
       return {
@@ -676,7 +484,7 @@ export default function CareerPilotDashboard() {
         hasMedicalCredentials: medicalCreds,
         alignedSectorSet: aligned,
       };
-    }, [ats.cvRelevantSectors, ats.recommendedRoles, profile]);
+    }, [ats?.cvRelevantSectors, ats?.recommendedRoles, profile]);
 
   const strictlyRelevantJobs = useMemo(() => {
     return jobs.filter((job) => {
@@ -789,6 +597,7 @@ export default function CareerPilotDashboard() {
 
   const handleDownloadPdf = useCallback(async () => {
     setPdfError(null);
+    if (!ats) return;
     if (!session?.user) {
       setAuthModalMode('login');
       setAuthInitialError(null);
@@ -856,20 +665,22 @@ export default function CareerPilotDashboard() {
             </div>
           </a>
 
-          <nav
-            className="hidden xl:flex items-center gap-1 bg-white/90 border border-slate-200/90 rounded-full p-1 shadow-sm shrink-0"
-            aria-label="Primary sections"
-          >
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="px-3 py-1.5 rounded-full font-body text-label-md text-slate-600 hover:text-[#0F172A] hover:bg-slate-100/90 transition-colors duration-150 whitespace-nowrap"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
+          {hasLiveResult && (
+            <nav
+              className="hidden xl:flex items-center gap-1 bg-white/90 border border-slate-200/90 rounded-full p-1 shadow-sm shrink-0"
+              aria-label="Primary sections"
+            >
+              {navItems.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="px-3 py-1.5 rounded-full font-body text-label-md text-slate-600 hover:text-[#0F172A] hover:bg-slate-100/90 transition-colors duration-150 whitespace-nowrap"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          )}
 
           <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
             {!hasLiveResult && (
@@ -1133,26 +944,33 @@ export default function CareerPilotDashboard() {
                 />
               </label>
 
-              <div className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className="material-symbols-outlined text-body-lg text-[#10B981] shrink-0"
-                    aria-hidden="true"
-                  >
-                    description
-                  </span>
-                  <span className="font-mono text-mono-sm text-[#0F172A] truncate">
-                    {selectedFileName}
+              {(selectedFile || hasLiveResult) && selectedFileName ? (
+                <div className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className="material-symbols-outlined text-body-lg text-[#10B981] shrink-0"
+                      aria-hidden="true"
+                    >
+                      description
+                    </span>
+                    <span className="font-mono text-mono-sm text-[#0F172A] truncate">
+                      {selectedFileName}
+                    </span>
+                  </div>
+                  <span className="font-body text-label-md text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full shrink-0">
+                    {isProcessing ? 'Analyzing' : selectedFile ? 'Ready' : 'Analyzed'}
                   </span>
                 </div>
-                <span className="font-body text-label-md text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full shrink-0">
-                  {isProcessing
-                    ? 'Analyzing'
-                    : selectedFile
-                    ? 'Ready'
-                    : 'Sample'}
-                </span>
-              </div>
+              ) : (
+                <div className="w-full bg-white/70 border border-slate-200/80 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
+                  <span className="font-body text-body-sm text-slate-500">
+                    No CV selected yet
+                  </span>
+                  <span className="font-body text-label-sm text-slate-400">
+                    PDF / DOCX
+                  </span>
+                </div>
+              )}
 
               <button
                 type="button"
@@ -1224,7 +1042,51 @@ export default function CareerPilotDashboard() {
           )}
         </AnimatePresence>
 
-        {!isProcessing && (
+        {!isProcessing && !hasLiveResult && (
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-2">
+              <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#10B981]">
+                <span className="material-symbols-outlined text-headline-sm">
+                  upload_file
+                </span>
+              </div>
+              <h2 className="font-headline text-headline-sm text-[#0F172A] mt-1">
+                1. Upload Your CV
+              </h2>
+              <p className="font-body text-body-md text-slate-600 leading-relaxed">
+                Drop any PDF or DOCX resume up to 5 MB. Files are validated and parsed securely on our server.
+              </p>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-2">
+              <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#10B981]">
+                <span className="material-symbols-outlined text-headline-sm">
+                  analytics
+                </span>
+              </div>
+              <h2 className="font-headline text-headline-sm text-[#0F172A] mt-1">
+                2. Transparent 100-Pt ATS Audit
+              </h2>
+              <p className="font-body text-body-md text-slate-600 leading-relaxed">
+                Get exact sub-scores, verbatim CV quotes that need improvement, and copyable rewrite suggestions.
+              </p>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-2">
+              <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#10B981]">
+                <span className="material-symbols-outlined text-headline-sm">
+                  work_outline
+                </span>
+              </div>
+              <h2 className="font-headline text-headline-sm text-[#0F172A] mt-1">
+                3. Verified Jobs Across Pakistan
+              </h2>
+              <p className="font-body text-body-md text-slate-600 leading-relaxed">
+                See matched roles across 24 sectors with PEC/PMDC licensing checks and exact missing-skill gaps.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {!isProcessing && hasLiveResult && ats && (
           <>
             {/* Extracted Profile Summary Strip (shown after real CV upload) */}
             {hasLiveResult && profile && (
