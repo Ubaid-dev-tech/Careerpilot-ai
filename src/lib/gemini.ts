@@ -14,15 +14,14 @@ import type {
   WeaknessFinding,
 } from '@/types/careerpilot';
 
-// Note: gemini-2.5-flash is deprecated; using gemini-4-hydrogen as primary model.
 const PRIMARY_MODEL = 'gemini-4-hydrogen';
 const MODEL_FALLBACK_CHAIN = [
   PRIMARY_MODEL,
-  'gemini-4-argon',
   'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-4-neon',
+  'gemini-2.5-flash',
 ] as const;
+
+const GEMINI_CALL_TIMEOUT_MS = 10000;
 
 type GeminiContents = Parameters<
   GoogleGenAI['models']['generateContent']
@@ -54,8 +53,13 @@ function isFallbackableError(err: unknown): boolean {
   );
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
+    ),
+  ]);
 }
 
 async function generateJsonWithFallback(
@@ -67,9 +71,9 @@ async function generateJsonWithFallback(
   let lastError: unknown;
 
   for (const model of MODEL_FALLBACK_CHAIN) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const response = await ai.models.generateContent({
+    try {
+      const response = await withTimeout(
+        ai.models.generateContent({
           model,
           contents,
           config: {
@@ -77,21 +81,19 @@ async function generateJsonWithFallback(
             ...(responseSchema ? { responseSchema } : {}),
             temperature,
           },
-        });
-        return response.text ?? '';
-      } catch (err) {
-        lastError = err;
-        if (!isFallbackableError(err)) {
-          throw err;
-        }
-        if (attempt === 0) {
-          const baseDelay = 800 * 2 ** attempt;
-          const jitter = Math.floor(Math.random() * 400);
-          await sleep(baseDelay + jitter);
-        }
+        }),
+        GEMINI_CALL_TIMEOUT_MS,
+        `Gemini (${model})`
+      );
+      return response.text ?? '';
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!isFallbackableError(err) && !/timed out/i.test(msg)) {
+        throw err;
       }
+      console.warn(`Model ${model} unavailable (${msg}), falling back...`);
     }
-    console.warn(`Model ${model} unavailable after 2 attempts, falling back...`);
   }
 
   if (lastError && isFallbackableError(lastError)) {
@@ -192,17 +194,6 @@ export async function extractStructuredCV(
     const parsed = safeParseJson<Partial<StructuredCV>>(text);
     return normalizeStructuredCV(parsed);
   } catch (err) {
-    // If multimodal PDF call failed, retry text-only once before local fallback
-    if (pdfBase64) {
-      try {
-        const textOnly =
-          (await generateJsonWithFallback(prompt, 0, STRUCTURED_CV_SCHEMA)) || '{}';
-        const parsed = safeParseJson<Partial<StructuredCV>>(textOnly);
-        return normalizeStructuredCV(parsed);
-      } catch {
-        // fall through to deterministic local parser
-      }
-    }
     console.warn('Gemini extractStructuredCV failed, using deterministic fallback:', err);
     return extractStructuredCVFallback(rawText);
   }

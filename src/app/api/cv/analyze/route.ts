@@ -10,6 +10,7 @@ import type {
 } from '@/types/careerpilot';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 const SECTOR_KEYWORD_RULES: Array<{ sector: string; pattern: RegExp }> = [
   {

@@ -17,8 +17,8 @@ const STEPS: Array<{ label: string; detail: string; icon: string }> = [
     icon: 'fact_check',
   },
   {
-    label: 'Checking PEC/PMDC gates & matching 45+ Pakistani jobs...',
-    detail: 'Scoring eligibility across Lahore, Islamabad, Karachi, and remote roles',
+    label: 'Checking PEC/PMDC gates & matching Pakistani jobs...',
+    detail: 'Scoring eligibility across Pakistan and remote roles',
     icon: 'work_history',
   },
 ];

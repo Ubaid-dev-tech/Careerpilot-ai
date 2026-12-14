@@ -6,6 +6,7 @@ import { loadSkillNormalizationMap, normalizeSkills } from '@/lib/skills';
 import { checkAndIncrementAiRateLimit } from '@/lib/rateLimit';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const UNREADABLE_FILE_ERROR =
