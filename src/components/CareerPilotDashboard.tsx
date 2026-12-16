@@ -822,12 +822,192 @@ export default function CareerPilotDashboard() {
           </div>
         )}
 
-        {/* 1. Hero & CV Upload Section */}
-        <section
-          ref={uploadSectionRef}
-          id="upload"
-          className="relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-6 md:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm"
-        >
+        {sessionStatus === 'loading' ? (
+          <section className="bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm">
+            <p className="font-body text-body-md text-slate-500">
+              Loading CareerPilot AI...
+            </p>
+          </section>
+        ) : !session?.user ? (
+          <>
+            {/* 1. Public Landing Page (Before Authentication) */}
+            <section
+              id="landing"
+              className="relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-6 md:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm"
+            >
+              <div
+                className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#10B981]/5 blur-3xl"
+                aria-hidden="true"
+              />
+
+              <div className="lg:col-span-7 flex flex-col gap-4 relative">
+                <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200">
+                  <span
+                    className="material-symbols-outlined text-body-md text-[#10B981]"
+                    aria-hidden="true"
+                  >
+                    verified
+                  </span>
+                  <span className="font-body text-label-md text-[#0F172A]">
+                    Built for Pakistani Students &amp; Graduates
+                  </span>
+                </div>
+
+                <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-[#0F172A] text-balance tracking-tight">
+                  Get ATS-Ready and Matched to Verified Pakistani Jobs
+                </h1>
+
+                <p className="font-body text-body-lg text-slate-600 text-pretty max-w-prose leading-relaxed">
+                  Upload your CV inside your personal dashboard to receive a transparent 100-point ATS audit, quoted evidence of weak phrasing, verified job matches across Pakistan, and downloadable PDF reports.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-5 pt-2">
+                  <div className="flex items-center gap-2 text-slate-700">
+                    <span
+                      className="material-symbols-outlined text-body-lg text-[#10B981]"
+                      aria-hidden="true"
+                    >
+                      check_circle
+                    </span>
+                    <span className="font-body text-body-md">
+                      Quoted CV Evidence
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-slate-700">
+                    <span
+                      className="material-symbols-outlined text-body-lg text-[#10B981]"
+                      aria-hidden="true"
+                    >
+                      check_circle
+                    </span>
+                    <span className="font-body text-body-md">
+                      PEC &amp; PMDC License Checks
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-slate-700">
+                    <span
+                      className="material-symbols-outlined text-body-lg text-[#10B981]"
+                      aria-hidden="true"
+                    >
+                      check_circle
+                    </span>
+                    <span className="font-body text-body-md">
+                      Saved History &amp; PDF Export
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 relative">
+                <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 md:p-7 flex flex-col gap-4 shadow-sm">
+                  <div className="w-11 h-11 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shadow-sm">
+                    <span
+                      className="material-symbols-outlined text-headline-sm text-[#10B981]"
+                      aria-hidden="true"
+                    >
+                      lock_open
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <h2 className="font-headline text-headline-md text-[#0F172A]">
+                      Access Your CV Dashboard
+                    </h2>
+                    <p className="font-body text-body-md text-slate-600 leading-relaxed">
+                      Sign up or sign in to upload your CV, view your ATS audit, track score progress, and download PDF reports.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthInitialError(null);
+                        setAuthInitialInfo(null);
+                        setAuthModalMode('signup');
+                        setAuthModalOpen(true);
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#10B981] hover:bg-emerald-600 text-white font-body text-label-lg transition-colors cursor-pointer shadow-sm"
+                    >
+                      <span>Get Started — Sign Up</span>
+                      <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+                        arrow_forward
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthInitialError(null);
+                        setAuthInitialInfo(null);
+                        setAuthModalMode('login');
+                        setAuthModalOpen(true);
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-[#0F172A] font-body text-label-lg transition-colors cursor-pointer"
+                    >
+                      <span>Sign In to Existing Account</span>
+                    </button>
+                  </div>
+
+                  <p className="font-body text-body-sm text-slate-500 text-center">
+                    Supports Google OAuth &amp; Email OTP verification
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* 3-Step Workflow Overview */}
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-2">
+                <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#10B981]">
+                  <span className="material-symbols-outlined text-headline-sm">
+                    person_add
+                  </span>
+                </div>
+                <h2 className="font-headline text-headline-sm text-[#0F172A] mt-1">
+                  1. Sign Up or Sign In
+                </h2>
+                <p className="font-body text-body-md text-slate-600 leading-relaxed">
+                  Create your secure account with email OTP or Google sign-in so all your CV audits and reports stay private.
+                </p>
+              </div>
+              <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-2">
+                <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#10B981]">
+                  <span className="material-symbols-outlined text-headline-sm">
+                    analytics
+                  </span>
+                </div>
+                <h2 className="font-headline text-headline-sm text-[#0F172A] mt-1">
+                  2. Upload CV &amp; Run ATS Audit
+                </h2>
+                <p className="font-body text-body-md text-slate-600 leading-relaxed">
+                  Upload any PDF or DOCX up to 5 MB inside the dashboard for a 100-point rubric breakdown and quoted fixes.
+                </p>
+              </div>
+              <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-2">
+                <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#10B981]">
+                  <span className="material-symbols-outlined text-headline-sm">
+                    download
+                  </span>
+                </div>
+                <h2 className="font-headline text-headline-sm text-[#0F172A] mt-1">
+                  3. Match Jobs &amp; Download PDF
+                </h2>
+                <p className="font-body text-body-md text-slate-600 leading-relaxed">
+                  Explore verified Pakistani jobs with PEC/PMDC checks, track your score trends, and export clean PDF reports.
+                </p>
+              </div>
+            </section>
+
+            {/* Pakistani Employer & Institution Trust Strip */}
+            <TrustStrip />
+          </>
+        ) : (
+          <>
+            {/* 1. Authenticated Dashboard — Hero & CV Upload Section */}
+            <section
+              ref={uploadSectionRef}
+              id="upload"
+              className="relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-6 md:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm"
+            >
           <div
             className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#10B981]/5 blur-3xl"
             aria-hidden="true"
@@ -1550,10 +1730,23 @@ export default function CareerPilotDashboard() {
             </section>
           </>
         )}
+          </>
+        )}
       </main>
 
       {/* CareerPilot AI Editorial Footer */}
-      <CareerPilotFooter onUploadClick={handleUploadNewCV} />
+      <CareerPilotFooter
+        onUploadClick={() => {
+          if (session?.user) {
+            handleUploadNewCV();
+          } else {
+            setAuthInitialError(null);
+            setAuthInitialInfo(null);
+            setAuthModalMode('signup');
+            setAuthModalOpen(true);
+          }
+        }}
+      />
 
       <AuthModal
         isOpen={authModalOpen}

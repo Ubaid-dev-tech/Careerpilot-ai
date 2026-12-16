@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { ensureAnalysisCacheTable, getPool } from '@/lib/db';
 import { analyzeCVComprehensive } from '@/lib/gemini';
 import { checkAndIncrementAiRateLimit } from '@/lib/rateLimit';
@@ -159,6 +161,14 @@ function extractCVRelevantSectors(
 
 export async function POST(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { error: 'Please sign in to run an ATS analysis.' },
+        { status: 401 }
+      );
+    }
+
     const parsedBody = AnalyzeCvRequestSchema.safeParse(await req.json());
     if (!parsedBody.success) {
       return NextResponse.json(

@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { getPool } from '@/lib/db';
 import { extractStructuredCV } from '@/lib/gemini';
 import { loadSkillNormalizationMap, normalizeSkills } from '@/lib/skills';
@@ -14,6 +16,14 @@ const UNREADABLE_FILE_ERROR =
 
 export async function POST(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { error: 'Please sign in to upload and analyze your CV.' },
+        { status: 401 }
+      );
+    }
+
     const formData = await req.formData();
     const file = formData.get('file');
 
