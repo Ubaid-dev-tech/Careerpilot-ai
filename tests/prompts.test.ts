@@ -9,7 +9,7 @@ describe('Prompt Builders (src/lib/prompts.ts)', () => {
   it('builds structured CV prompt with grounding rules and attachment note', () => {
     const prompt = buildStructuredCvPrompt('Sample CV text for testing', true);
     assert.ok(prompt.includes('STRICT GROUNDING RULES'));
-    assert.ok(prompt.includes('A PDF file is attached directly'));
+    assert.ok(prompt.includes('A CV file (PDF or photo) is attached directly'));
     assert.ok(prompt.includes('Sample CV text for testing'));
   });
 

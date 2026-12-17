@@ -199,12 +199,20 @@ export default function CareerPilotDashboard() {
       lowerName.endsWith('.docx') ||
       mime ===
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    let isImage =
+      lowerName.endsWith('.jpg') ||
+      lowerName.endsWith('.jpeg') ||
+      lowerName.endsWith('.png') ||
+      lowerName.endsWith('.webp') ||
+      mime === 'image/jpeg' ||
+      mime === 'image/png' ||
+      mime === 'image/webp';
 
     // Mobile browsers/file pickers often omit extensions or send empty/octet-stream MIME types.
-    // Sniff the first 4 magic bytes (%PDF for PDF, PK\x03\x04 for DOCX/ZIP).
-    if (!isPdf && !isDocx && file.size >= 4) {
+    // Sniff magic bytes (%PDF for PDF, PK\x03\x04 for DOCX/ZIP, JPEG/PNG/WEBP for photos).
+    if (!isPdf && !isDocx && !isImage && file.size >= 12) {
       try {
-        const header = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+        const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
         if (
           header[0] === 0x25 &&
           header[1] === 0x50 &&
@@ -219,17 +227,24 @@ export default function CareerPilotDashboard() {
           header[3] === 0x04
         ) {
           isDocx = true;
+        } else if (
+          (header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff) ||
+          (header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4e && header[3] === 0x47) ||
+          (header[0] === 0x52 && header[1] === 0x49 && header[2] === 0x46 && header[3] === 0x46 &&
+            header[8] === 0x57 && header[9] === 0x45 && header[10] === 0x42 && header[11] === 0x50)
+        ) {
+          isImage = true;
         }
       } catch {
         // ignore header read errors and fall through to validation notice
       }
     }
 
-    if (!isPdf && !isDocx) {
+    if (!isPdf && !isDocx && !isImage) {
       setSelectedFile(null);
-      const msg = `"${file.name || 'Selected file'}" is not a supported format. Please upload a PDF (.pdf) or Word (.docx) CV file.`;
+      const msg = `"${file.name || 'Selected file'}" is not a supported format. Please upload a PDF (.pdf), Word (.docx), or CV photo (JPG, PNG, WEBP).`;
       setValidationNotice(msg);
-      setStatusText('Unsupported file format — choose a .pdf or .docx file.');
+      setStatusText('Unsupported format — choose PDF, DOCX, or a CV photo.');
       return;
     }
 
@@ -1054,7 +1069,7 @@ export default function CareerPilotDashboard() {
                   Drag and drop your CV here
                 </p>
                 <p className="font-body text-body-md text-slate-500">
-                  Accepts PDF and DOCX files up to 5 MB
+                  Accepts PDF, DOCX, or CV photo (JPG/PNG) up to 5 MB
                 </p>
               </div>
 
@@ -1069,13 +1084,13 @@ export default function CareerPilotDashboard() {
                   folder_open
                 </span>
                 <span className="font-body text-label-lg">
-                  Choose PDF or DOCX
+                  Choose PDF, DOCX, or Photo
                 </span>
                 <input
                   ref={fileInputRef}
                   id="cv-file-input"
                   type="file"
-                  accept=".pdf,.docx,application/pdf,application/x-pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/x-pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp"
                   className="sr-only"
                   onChange={(e) => {
                     void handleFileSelected(e.target.files?.[0]);
@@ -1107,7 +1122,7 @@ export default function CareerPilotDashboard() {
                     No CV selected yet
                   </span>
                   <span className="font-body text-label-sm text-slate-400">
-                    PDF / DOCX
+                    PDF / DOCX / Photo
                   </span>
                 </div>
               )}

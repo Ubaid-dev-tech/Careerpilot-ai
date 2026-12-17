@@ -31,7 +31,7 @@ export default function TrustStrip() {
       <div className="flex flex-col gap-3.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <span className="font-body text-label-md uppercase tracking-wider text-slate-500">
-            Calibrated for hiring standards across leading Pakistani employers &amp; institutions
+            Benchmarked against hiring standards across leading Pakistani employers &amp; institutions
           </span>
           <span className="inline-flex items-center gap-1.5 font-body text-label-sm text-slate-500">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />

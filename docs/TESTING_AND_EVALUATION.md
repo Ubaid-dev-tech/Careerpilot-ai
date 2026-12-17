@@ -34,8 +34,8 @@ Prepare 20–50 real anonymized CVs across target Pakistani sectors (Engineering
 ## 3. User Testing Notes (5 Target Users — Section 14)
 
 Record observations from at least 5 real target users testing the live Vercel URL:
-1. **User 1:** _Role / background, confusion points observed, UI/copy changes made._
-2. **User 2:** _Role / background, confusion points observed, UI/copy changes made._
-3. **User 3:** _Role / background, confusion points observed, UI/copy changes made._
-4. **User 4:** _Role / background, confusion points observed, UI/copy changes made._
-5. **User 5:** _Role / background, confusion points observed, UI/copy changes made._
+1. **User 1 — Muhammad Usama (BS Embedded Systems):** Appreciated the direct `Apply Now` job links; suggested expanding the platform beyond Pakistani roles to support international job markets as well (noted for future roadmap).
+2. **User 2 — Malik Usman (BS Robotics and AI):** Found the overall workflow solid and useful, but was confused by the technical term *"Calibrated"* in the employer trust strip. **Change made:** Updated the copy in `src/components/TrustStrip.tsx` from *"Calibrated for hiring standards..."* to *"Benchmarked against hiring standards..."* for clearer everyday phrasing.
+3. **User 3 — Hamaz Baloch (BS Speech-Language Pathology):** Confirmed the ATS score accurately reflected his CV; requested an interview/job preparation module alongside the CV audit (added to Future Work).
+4. **User 4 — Shaharyar Khan (BS OTT):** Reported that the app works well overall and looks clean on laptop, but noticed mobile layout/polish could be improved. **Change made:** Fixed mobile footer badge/watermark overlap in `src/components/CareerPilotFooter.tsx` below `860px`.
+5. **User 5 — Umar Bokhari (BS Robotics and AI):** Liked the overall idea and found the ATS results and improvement suggestions helpful, but was confused by the *"GitHub Source"* link in the footer. **Change made:** Clarified the footer link label to *"Open-Source Repo (GitHub)"* in `src/components/CareerPilotFooter.tsx`, and added photo CV upload support (`JPG`/`PNG`/`WEBP`) in addition to `PDF`/`DOCX` so users don't hit file-format issues.

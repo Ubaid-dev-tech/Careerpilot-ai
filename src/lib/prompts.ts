@@ -2,10 +2,10 @@ import type { StructuredCV } from '@/types/careerpilot';
 
 export function buildStructuredCvPrompt(
   rawText: string,
-  hasPdfAttachment: boolean
+  hasAttachment: boolean
 ): string {
   return `You are a strict, zero-hallucination CV parser. Extract structured information from the candidate's CV.
-${hasPdfAttachment ? 'A PDF file is attached directly. Read multi-column layouts, tables, headers, and sidebars directly from the PDF visual layout, cross-referencing with the extracted text below.' : ''}
+${hasAttachment ? 'A CV file (PDF or photo) is attached directly. Read multi-column layouts, tables, headers, and sidebars directly from the visual layout, cross-referencing with any extracted text below.' : ''}
 
 STRICT GROUNDING RULES:
 1. Extract ONLY information explicitly present in the CV. NEVER invent, infer, or fabricate skills, projects, degrees, certifications, or experience.

@@ -1,0 +1,1687 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 2399
+>>
+stream
+0.5670000000000001 w
+0 G
+0.97 0.98 0.99 rg
+0. 841.8899999999999864 595.2799999999999727 -841.8899999999999864 re
+f
+0.06 0.73 0.51 rg
+51.0236220472441033 762.5199212598424765 102.0472440944882067 -5.6692913385826778 re
+f
+BT
+/F2 10 Tf
+11.5 TL
+0.024 0.373 0.275 rg
+51.0236220472441033 728.5041732283464171 Td
+(SEMESTER PROJECT FINAL REPORT) Tj
+ET
+BT
+/F2 28 Tf
+32.1999999999999957 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 683.1498425196850803 Td
+(CareerPilot AI) Tj
+ET
+BT
+/F1 13 Tf
+14.9499999999999993 TL
+0.278 0.333 0.412 rg
+51.0236220472441033 654.8033858267716596 Td
+(Evidence-Based CV Analysis & Verified Pakistani Job Matching) Tj
+ET
+1. g
+0.8 0.84 0.88 RG
+59.5275590551181182 603.7797637795274568 m
+535.7524409448818687 603.7797637795274568 l
+540.4490356678522858 603.7797637795274568 544.2563779527558836 599.9724214946239726 544.2563779527558836 595.2758267716534419 c
+544.2563779527558836 453.5435433070865656 l
+544.2563779527558836 448.8469485841160349 539.5597832297853529 445.0396062992125508 535.7524409448818687 445.0396062992125508 c
+59.5275590551181182 445.0396062992125508 l
+54.8309643321475875 445.0396062992125508 51.0236220472441033 449.7362010221830246 51.0236220472441033 453.5435433070865656 c
+51.0236220472441033 595.2758267716534419 l
+51.0236220472441033 599.9724214946239726 55.7202167702146269 603.7797637795274568 59.5275590551181182 603.7797637795274568 c
+h
+B
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+68.031496062992133 569.7640157480313974 Td
+(Author: Ubaid Ullah) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+68.031496062992133 544.2522047244094665 Td
+(Live URL: https://careerpilot-ai-xi-ecru.vercel.app/) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+68.031496062992133 518.7403937007873083 Td
+(GitHub: https://github.com/Ubaid-dev-tech/Careerpilot-ai) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+68.031496062992133 493.2285826771653205 Td
+(Evaluator Account: aramitchell710@gmail.com / 0123666) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+68.031496062992133 467.716771653543276 Td
+(Tech Stack: Next.js 15, React 19, TypeScript, Tailwind CSS, PostgreSQL, Gemini API) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.392 0.455 0.545 rg
+51.0236220472441033 68.0314960629921188 Td
+(Prepared following the AI-Powered Full-Stack Web App Semester Project Guide \(Section 16.2\).) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 6581
+>>
+stream
+0.5670000000000001 w
+0.8 0.84 0.88 RG
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 785.1970866141732586 Td
+(Project Title: CareerPilot AI — Evidence-Based CV Analysis & Pakistani Job Matching) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 767.3388188976377933 Td
+(Live Deployment: https://careerpilot-ai-xi-ecru.vercel.app/) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 749.480551181102328 Td
+(GitHub Repository: https://github.com/Ubaid-dev-tech/Careerpilot-ai) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 731.6222834645668627 Td
+(Author: Ubaid Ullah) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 713.7640157480315111 Td
+(Evaluator Test Account: aramitchell710@gmail.com / 0123666) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 684.5671653543306547 Td
+(Chapter 1: Introduction) Tj
+ET
+0.06 0.73 0.51 RG
+51.0236220472441033 678.8978740157480161 m
+178.5826771653543403 678.8978740157480161 l
+S
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 656.2207086614173477 Td
+(1.1 Problem Statement) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 639.212834645669318 Td
+(Every year, thousands of Pakistani university students, fresh graduates, and early-career professionals apply for) Tj
+T* (internships and entry-level roles with CVs that fail automated Applicant Tracking Systems \(ATS\) or omit mandatory) Tj
+T* (local credentials. Generic resume tools and general-purpose AI chatbots provide surface-level rewriting tips) Tj
+T* (without checking Pakistani regulatory requirements \(such as Pakistan Engineering Council PEC registration for) Tj
+T* (engineers or PMDC registration for medical graduates\), without quoting exact weak lines from the candidate's CV,) Tj
+T* (and without matching candidates against real local job openings.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 547.6537795275589815 Td
+(1.2 Motivation & Objectives) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 530.6459055118109518 Td
+(The motivation behind CareerPilot AI is to give Pakistani job seekers an evidence-based, repeatable workflow that) Tj
+T* (turns CV preparation from guesswork into a measurable process:) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 499.1813385826771423 Td
+(1. Parse & Structure CVs Reliably: Extract education, skills, projects, experience, and certifications from .pdf and) Tj
+T* (.docx files with zero hallucination.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 467.716771653543276 Td
+(2. Transparent 100-Point ATS Audit: Score CVs across four independent rubric dimensions \(Quantified Impact,) Tj
+T* (Role & Skills Alignment, Clarity & Action Verbs, and Formatting & Completeness\) and highlight exact quoted CV) Tj
+T* (lines with actionable fixes.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 422.6459055118109518 Td
+(3. Local Eligibility & Job Matching: Match candidates against an active PostgreSQL catalog of Pakistani jobs) Tj
+T* (across 24 sectors, enforcing deterministic licensing gates \(PEC/PMDC\) and listing exact missing skills.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 391.1813385826770855 Td
+(4. Persistence & Progress Tracking: Provide secure authentication, saved report history, PDF export, and a) Tj
+T* (personal insights chart showing ATS score improvements over time.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 354.0474803149605805 Td
+(1.3 Target Users & Scope) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 337.0396062992125508 Td
+(- Target Users: Final-year students, fresh graduates, and early-career professionals across Pakistan \(Engineering,) Tj
+T* (IT & Software, Robotics/AI/Data, Medical & Healthcare, Energy, Banking & FinTech, and 18 additional sectors\).) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 305.5750393700786844 Td
+(- MoSCoW Scope:) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 287.7167716535432191 Td
+(- Must Have: Authentication \(Email/Password + bcrypt + 6-digit OTP + Google OAuth\), PDF/DOCX upload \(max 5) Tj
+T* (MB, magic-byte check\), structured AI extraction, 100-point ATS audit with quoted evidence, Pakistani job) Tj
+T* (matching, saved report history, and live Vercel deployment.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 242.6459055118109518 Td
+(- Should Have: SHA-256 analysis caching, daily per-user rate limiting, PDF report export, user profile &) Tj
+T* (preferences \(/profile\), ATS score progress trend chart, inline AI accuracy feedback \("Was this accurate?"\), and) Tj
+T* (admin job catalog management \(/admin\).) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 197.5750393700785708 Td
+(- Could Have: Urdu-language CV rewrite generation and automated job-board scraping.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 179.7167716535431055 Td
+(- Won't Have \(Now\): Native mobile app or paid employer recruitment portal.) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 150.5199212598423628 Td
+(Chapter 2: Background & Related Work) Tj
+ET
+0.06 0.73 0.51 RG
+51.0236220472441033 144.8506299212596389 m
+178.5826771653543403 144.8506299212596389 l
+S
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 122.1734645669289421 Td
+(2.1 Existing Solutions & Identified Gap) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 105.1655905511809124 Td
+(Solution  |  What It Does  |  Gap for Pakistani Users) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 87.3073228346454471 Td
+(Manual / Peer Review  |  Friends or seniors read the CV and give informal comments.  |  Slow, inconsistent, not) Tj
+T* (calibrated to ATS keyword parsers or rubric scoring.) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+51.0236220472441033 28.3464566929134207 Td
+(CareerPilot AI — Final Project Report) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+487.5634645669290421 28.3464566929134207 Td
+(Page 2 of 7) Tj
+ET
+endstream
+endobj
+7 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Length 6608
+>>
+stream
+0.5670000000000001 w
+0.06 0.73 0.51 RG
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 785.1970866141732586 Td
+(General AI Chatbots \(e.g., ChatGPT\)  |  Rewrites text from a pasted prompt in one message.  |  No persistent) Tj
+T* (report history, no deterministic 100-point rubric, prone to inventing metrics, and no live local job matching.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 753.7325196850393922 Td
+(Global ATS Scanners \(e.g., Jobscan\)  |  Compares a CV against a pasted Western job description.  |  Expensive) Tj
+T* (for students, lacks Pakistani sector benchmarks, and ignores PEC/PMDC licensing requirements.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 722.2679527559055259 Td
+(CareerPilot AI's Differentiator: It combines a strict server-side Gemini extraction/audit pipeline with deterministic) Tj
+T* (TypeScript scoring, a normalized Pakistani skill alias map \(src/lib/skills.ts\), PostgreSQL job matching, and) Tj
+T* (persistent user history.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 671.5277952755905062 Td
+(2.2 AI Techniques Used & Rationale) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 654.5199212598424765 Td
+(- Multimodal + Text Structured Extraction \(@google/genai responseSchema\): PDFs are parsed with pdf-parse and) Tj
+T* (optionally passed alongside base64 PDF data to Gemini with strict JSON schemas so multi-column layouts are) Tj
+T* (read accurately without inventing fields.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 609.4490551181102092 Td
+(- Grounded Rubric Auditing \(src/lib/prompts.ts\): Prompts enforce verbatim quote citations and forbid fabricated) Tj
+T* (numbers \("Use only numbers you have measured."\), while final total scores are computed deterministically in) Tj
+T* (src/lib/ats.ts.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 564.3781889763779418 Td
+(- Resilient Model Fallback Chain & Deterministic Fallback: If the primary Gemini model times out \(10s per-call) Tj
+T* (limit\) or returns 503/429, src/lib/gemini.ts falls back across MODEL_FALLBACK_CHAIN and, if all providers are) Tj
+T* (unavailable, runs a deterministic local heuristic fallback so the app never crashes.) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 507.9687401574802266 Td
+(Chapter 3: Requirements) Tj
+ET
+0.06 0.73 0.51 RG
+51.0236220472441033 502.2994488188975311 m
+178.5826771653543403 502.2994488188975311 l
+S
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 479.6222834645668627 Td
+(3.1 User Research Summary) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 462.614409448818833 Td
+(\(Note: Insert your genuine 5-user interview summary and quotes from Stage 1 here before final submission.\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 444.7561417322833677 Td
+(- Target Interview Group: Pakistani university students and recent graduates.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 426.8978740157479024 Td
+(- Observed Pain Points: Difficulty identifying why CVs are filtered out, confusion around PEC/PMDC prerequisites,) Tj
+T* (and lack of actionable, line-by-line feedback.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 395.4333070866140361 Td
+(- Primary Persona: Hamza, 22, final-year B.E./BS student in Pakistan, uses a mid-range Android phone and) Tj
+T* (laptop, fluent in English/Urdu, applying to trainee and junior roles.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 358.2994488188975311 Td
+(3.2 User Stories & Acceptance Criteria) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 341.2915748031495013 Td
+(- US-1 \(Upload & Parse CV\): As a Pakistani graduate, I want to upload my PDF or DOCX CV so the system) Tj
+T* (extracts my skills, education, and experience accurately. \(Accepts .pdf/.docx up to 5 MB; rejects invalid types;) Tj
+T* (shows multi-stage loading.\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 296.2207086614171203 Td
+(- US-2 \(ATS Audit & Actionable Fixes\): As a job seeker, I want a 100-point ATS score and specific weakness cards) Tj
+T* (so I know what to fix. \(Shows 4 rubric sub-scores, quoted CV evidence, copyable rewrite tips, and "Was this) Tj
+T* (accurate?" feedback.\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 251.149842519684853 Td
+(- US-3 \(Pakistan Job Matching\): As a candidate, I want to see local jobs ranked by eligibility tier so I don't apply to) Tj
+T* (roles missing mandatory licenses. \(Filters by sector, city, and eligibility tier; highlights missing skills.\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 219.6852755905509866 Td
+(- US-4 \(Auth, History & Insights\): As a returning user, I want to sign in, save reports, track my ATS score progress,) Tj
+T* (edit my preferences, and export PDFs. \(Protected dashboard, paginated My Reports drawer, /profile trend chart,) Tj
+T* (/privacy policy.\)) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 168.9451181102360806 Td
+(3.3 Non-Functional Requirements) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 151.9372440944880509 Td
+(- Security: All API keys in server environment variables; bcryptjs password hashing; owner-scoped report queries) Tj
+T* (\(user_email\); magic-byte file validation; Zod input validation on every endpoint.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 120.4726771653541846 Td
+(- Performance & Reliability: Pooled PostgreSQL connections \(global.__pgPool\), SHA-256 CV caching) Tj
+T* (\(cv_analysis_cache\), daily AI rate limits \(ai_rate_limits\), and 10s Gemini call timeouts.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 89.0081102362203183 Td
+(- Usability: Responsive layout for mobile \(360px+\) and desktop, with clear loading, empty, and error states.) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+51.0236220472441033 28.3464566929134207 Td
+(CareerPilot AI — Final Project Report) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+487.5634645669290421 28.3464566929134207 Td
+(Page 3 of 7) Tj
+ET
+endstream
+endobj
+9 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 10 0 R
+>>
+endobj
+10 0 obj
+<<
+/Length 7315
+>>
+stream
+0.5670000000000001 w
+0.06 0.73 0.51 RG
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 773.8585039370078675 Td
+(Chapter 4: System Design) Tj
+ET
+0.06 0.73 0.51 RG
+51.0236220472441033 768.1892125984251152 m
+178.5826771653543403 768.1892125984251152 l
+S
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 745.5120472440944468 Td
+(4.1 System Architecture) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 728.5041732283464171 Td
+([User Browser \(Next.js React UI\)]) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 710.6459055118109518 Td
+(%   H T T P S) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 692.7876377952756002 Td
+(%¼) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 674.9293700787401349 Td
+([Next.js 15 App Router API Routes \(Node.js\)]) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 657.0711023622047833 Td
+(%% %    / a p i / a u t h / *                   \( N e x t A u t h :   G o o g l e   O A u t h ,   C r e d e n t i a l s   +   6 - d i g i t   O T P \)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 639.212834645669318 Td
+(%% %    / a p i / c v / u p l o a d             \( A u t h   c h e c k ,   m a g i c - b y t e   c h e c k ,   P D F / D O C X   p a r s e ,   G e m i n i   e x t r a c t i o n \)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 621.3545669291338527 Td
+(%% %    / a p i / c v / a n a l y z e           \( A u t h   c h e c k ,   Z o d   v a l i d a t i o n ,   S H A - 2 5 6   c a c h e ,   r a t e   l i m i t ,   A T S   a u d i t \)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 603.4962992125983874 Td
+(%% %    / a p i / c v / f e e d b a c k         \( S t o r e s   " W a s   t h i s   a c c u r a t e ? "   u s e r   f e e d b a c k \)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 585.6380314960630358 Td
+(%% %    / a p i / j o b s / r e c o m m e n d   \( D e t e r m i n i s t i c   e l i g i b i l i t y   &   s k i l l   m a t c h i n g \)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 567.7797637795275705 Td
+(%% %    / a p i / r e p o r t s                 \( O w n e r - s c o p e d   p a g i n a t e d   C R U D \)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 549.9214960629922189 Td
+(%% %    / a p i / p r o f i l e                 \( U s e r   p r e f e r e n c e s   &   A T S   s c o r e   t r e n d   i n s i g h t s \)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 532.0632283464567536 Td
+(%% %    / a p i / a d m i n / *                 \( A d m i n   j o b   c a t a l o g   &   c a c h e   m a n a g e m e n t \)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 514.2049606299212883 Td
+(%) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 496.3466929133858798 Td
+(%% % %º   [ P o s t g r e S Q L ]   \( u s e r s ,   r e s u m e s ,   u s e r _ r e p o r t s ,   j o b s ,   c v _ a n a l y s i s _ c a c h e ,   a i _ r a t e _ l i m i t s ,   a i _ f e e d b a c k \)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 478.4884251968504714 Td
+(%% % %º   [ G o o g l e   G e m i n i   A P I ]   \( i s o l a t e d   i n   s r c / l i b / g e m i n i . t s   +   s r c / l i b / p r o m p t s . t s \)) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 454.9608661417323106 Td
+(4.2 Database Schema \(PostgreSQL\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 437.9529921259842808 Td
+(Table  |  Key Columns  |  Purpose) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 420.0947244094488155 Td
+(users  |  id \(UUID PK\), name, email \(UNIQUE\), password_hash, provider, is_verified, verification_code,) Tj
+T* (preferred_language, target_sector, created_at  |  User accounts, OTP verification, and saved preferences) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 388.6301574803149492 Td
+(resumes  |  id \(UUID PK\), file_name, extracted_text, structured_profile \(JSONB\), ats_score, ats_findings) Tj
+T* (\(JSONB\), weaknesses \(JSONB\)  |  Parsed CV text, structured profile, and ATS results) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 357.1655905511811397 Td
+(user_reports  |  id \(UUID PK\), user_email \(FK\), cv_filename, ats_score, analysis_json \(JSONB\), created_at  | ) Tj
+T* (Persistent per-user report history \(indexed on user_email, created_at DESC\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 325.7010236220472734 Td
+(ai_feedback  |  id \(UUID PK\), user_email, cv_filename, ats_score, was_correct, comment, created_at  |  User) Tj
+T* (accuracy feedback \("Was this accurate?"\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 294.2364566929134071 Td
+(jobs  |  id, title, company, sector, city, is_remote, experience_min, mandatory_licenses, mandatory_skills,) Tj
+T* (preferred_skills, status  |  Active Pakistani job catalog) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 262.7718897637795408 Td
+(cv_analysis_cache  |  file_hash \(VARCHAR 64 PK\), analysis_json \(JSONB\), created_at  |  SHA-256 cache for) Tj
+T* (deterministic repeat analyses) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 231.3073228346457881 Td
+(ai_rate_limits  |  subject_key, usage_date \(PK composite\), request_count  |  Daily per-user \(20/day\) AI request) Tj
+T* (quota) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 194.1734645669291695 Td
+(4.3 Seven-Step AI Pipeline) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 177.1655905511811397 Td
+(1. Input: Authenticated user uploads .pdf or .docx \(max 5 MB\) in #upload.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 159.3073228346456744 Td
+(2. Validate: Server checks session \(401\), magic bytes \(%PDF / PK\), minimum text length \(>= 30 chars\), Zod) Tj
+T* (schema \(400\), and daily quota \(429\).) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 127.8427559055119218 Td
+(3. Prepare: Text is cleaned/trimmed \(25,000 chars\), skills are normalized via src/lib/skills.ts, and active DB sector) Tj
+T* (keywords are loaded.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 96.3781889763780555 Td
+(4. AI Model: src/lib/gemini.ts calls Gemini using prompts from src/lib/prompts.ts with strict responseSchema and a) Tj
+T* (10s per-call timeout.) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+51.0236220472441033 28.3464566929134207 Td
+(CareerPilot AI — Final Project Report) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+487.5634645669290421 28.3464566929134207 Td
+(Page 4 of 7) Tj
+ET
+endstream
+endobj
+11 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 12 0 R
+>>
+endobj
+12 0 obj
+<<
+/Length 6422
+>>
+stream
+0.5670000000000001 w
+0.06 0.73 0.51 RG
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 785.1970866141732586 Td
+(5. Verify: Scores are clamped and summed deterministically in src/lib/ats.ts; cvRelevantSectors are grounded) Tj
+T* (against CV credentials.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 753.7325196850393922 Td
+(6. Store: Results are cached in cv_analysis_cache \(when not from fallback\) and saved to resumes and) Tj
+T* (user_reports.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 722.2679527559055259 Td
+(7. Present: Displayed via ATSScoreSection, WeaknessCard, JobMatchCard, PDF export \(exportReportPdf.ts\),) Tj
+T* (and /profile trend chart.) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 679.4648031496062686 Td
+(Chapter 5: Implementation) Tj
+ET
+0.06 0.73 0.51 RG
+51.0236220472441033 673.7955118110235162 m
+178.5826771653543403 673.7955118110235162 l
+S
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 651.1183464566928478 Td
+(5.1 Key Modules & Code Organization) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 634.1104724409448181 Td
+(- Authentication \(src/lib/auth.ts\): NextAuth.js with JWT sessions, Google OAuth, and Credentials login verified with) Tj
+T* (bcryptjs and Nodemailer 6-digit email OTP. Unauthenticated users see the public Landing Page) Tj
+T* (\(src/components/CareerPilotDashboard.tsx\) and must sign in before accessing the dashboard or /api/cv/*) Tj
+T* (endpoints.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 575.4333070866141497 Td
+(- Prompt Management \(src/lib/prompts.ts\): Prompts are separated from provider logic \(buildStructuredCvPrompt,) Tj
+T* (buildComprehensiveAnalysisPrompt\) for clean versioning and unit testing.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 543.9687401574801697 Td
+(- AI Provider Isolation \(src/lib/gemini.ts\): All @google/genai SDK calls live in one module with withTimeout\(10000\)) Tj
+T* (and MODEL_FALLBACK_CHAIN.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 512.5041732283464171 Td
+(- Deterministic Scoring \(src/lib/ats.ts\): Computes overallScore strictly as the sum of four clamped section scores) Tj
+T* (\(30 + 30 + 20 + 20 = 100\) so AI arithmetic cannot drift.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 481.0396062992125508 Td
+(- Validation & Rate Limiting \(src/lib/validators.ts, src/lib/rateLimit.ts\): Zod schemas validate every request body) Tj
+T* (\(AnalyzeCvRequestSchema, SaveReportRequestSchema, RegisterRequestSchema, FeedbackRequestSchema,) Tj
+T* (UpdateProfileRequestSchema\), and PostgreSQL tracks daily usage per user.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 435.9687401574802834 Td
+(- Profile, Insights & Privacy \(src/app/profile/page.tsx, src/app/privacy/page.tsx\): Authenticated users can view) Tj
+T* (KPIs, an SVG ATS score progress chart, edit persistent preferences \(name, preferred_language, target_sector\),) Tj
+T* (and review data-handling practices.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 385.2285826771653205 Td
+(5.2 Key Engineering Challenges & Solutions) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 368.2207086614172908 Td
+(1. Challenge: Slow / Hanging AI Calls on Step 1 \(Parsing PDF structure...\):) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 350.3624409448818255 Td
+(Cause: 5 models × 2 retry attempts + a second full retry loop on PDF attachment failure with no per-call timeout) Tj
+T* (could take 60+ seconds.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 318.8978740157480161 Td
+(Solution: Added a strict 10s per-call timeout \(withTimeout\), trimmed MODEL_FALLBACK_CHAIN to 3 models \(1) Tj
+T* (attempt each\), removed the redundant second loop, and set maxDuration = 60 on Vercel API routes.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 287.4333070866141497 Td
+(2. Challenge: Avoiding Hallucinated Skills & Inflated Seniority:) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 269.5750393700786844 Td
+(Solution: Enforced STRICT GROUNDING RULES in src/lib/prompts.ts \(verbatim quotes only, fresh graduates) Tj
+T* (restricted to Intern/Trainee/Junior roles\) and deterministic license checks \(PEC/PMDC\) in) Tj
+T* (src/app/api/cv/analyze/route.ts.) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 213.1655905511810261 Td
+(Chapter 6: Testing & Evaluation) Tj
+ET
+0.06 0.73 0.51 RG
+51.0236220472441033 207.4962992125983021 m
+178.5826771653543403 207.4962992125983021 l
+S
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 184.8191338582676053 Td
+(6.1 Automated Unit Tests, Linting & Type Checking) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 167.8112598425195756 Td
+(- Unit Tests \(npm test\): 11/11 tests passing across 3 suites:) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 149.9529921259841103 Td
+(- tests/ats.test.ts \(3 tests\): Strict 30/30/20/20 rubric summation and out-of-bounds clamping.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 132.094724409448645 Td
+(- tests/prompts.test.ts \(2 tests\): Grounding rules, PDF attachment flag, and fresh-grad seniority rules.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 114.2364566929131797 Td
+(- tests/validators.test.ts \(6 tests\): Zod schema validation for CV analysis, registration, report saving, feedback, and) Tj
+T* (profile updates.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 82.7718897637791997 Td
+(- Static Checks: npx tsc --noEmit \(0 errors\) and npm run lint \(0 ESLint errors\).) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+51.0236220472441033 28.3464566929134207 Td
+(CareerPilot AI — Final Project Report) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+487.5634645669290421 28.3464566929134207 Td
+(Page 5 of 7) Tj
+ET
+endstream
+endobj
+13 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 14 0 R
+>>
+endobj
+14 0 obj
+<<
+/Length 6740
+>>
+stream
+0.5670000000000001 w
+0.06 0.73 0.51 RG
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 779.5277952755905062 Td
+(6.2 Functional Test Cases) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 762.5199212598424765 Td
+(ID  |  Test Case  |  Expected Result  |  Status) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 744.6616535433070112 Td
+(TC-01  |  Register with valid data  |  Account created \(is_verified = false\), 6-digit OTP sent  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 726.8033858267716596 Td
+(TC-02  |  Verify email OTP  |  Account marked is_verified = true, login allowed  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 708.9451181102361943 Td
+(TC-03  |  Upload non-CV file \(.png/.txt\)  |  400 error: unsupported format, no AI call  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 691.0868503937008427 Td
+(TC-04  |  Upload oversized file \(> 5 MB\)  |  400 error: exceeds 5 MB limit, no AI call  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 673.2285826771653774 Td
+(TC-05  |  Analyze CV \(cache miss + hit\)  |  First call runs Gemini & caches; second returns cached: true  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 655.3703149606299121 Td
+(TC-06  |  Unauthorized /api/reports or /api/cv/*  |  401 Unauthorized  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 637.5120472440944468 Td
+(TC-07  |  Cross-user report deletion  |  404 Not found, owner's report intact  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 619.6537795275590952 Td
+(TC-08  |  Daily AI rate limit  |  429 Too Many Requests with clear limit message  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 601.7955118110236299 Td
+(TC-09  |  AI accuracy feedback \("Was this accurate?"\)  |  POST /api/cv/feedback returns 201, saved to) Tj
+T* (ai_feedback  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 570.3309448818897636 Td
+(TC-10  |  Profile & preferences persistence  |  Updates persist in users across logout/login  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 552.472677165354412 Td
+(TC-11  |  Paginated report history  |  /api/reports?page=1&limit=20 returns slice + pagination  |  Pass) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 534.6144094488189467 Td
+(TC-12  |  Privacy & data-use page \(/privacy\)  |  Renders CV handling and deletion policy  |  Pass) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 511.0868503937008427 Td
+(6.3 AI Quality Evaluation Set & User Testing Findings) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 494.078976377952813 Td
+(- User Testing Findings \(5 Target Users Completed\):) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 476.2207086614173477 Td
+(1. Muhammad Usama \(BS Embedded Systems\): Liked direct job application links; suggested future expansion to) Tj
+T* (international job markets.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 444.7561417322834814 Td
+(2. Malik Usman \(BS Robotics & AI\): Found the overall workflow clear, but found the word "Calibrated" confusing in) Tj
+T* (the employer trust strip — updated to "Benchmarked against hiring standards..." in src/components/TrustStrip.tsx.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 413.2915748031496719 Td
+(3. Hamaz Baloch \(BS Speech-Language Pathology\): Confirmed the ATS score matched his CV; suggested adding) Tj
+T* (an interview/job preparation feature \(added to Future Work\).) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 381.8270078740158056 Td
+(4. Shaharyar Khan \(BS OTT\): Confirmed laptop UI and overall functionality work well, and noted mobile layout) Tj
+T* (needed polish — fixed mobile footer overlap below 860px in src/components/CareerPilotFooter.tsx.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 350.3624409448819961 Td
+(5. Umar Bokhari \(BS Robotics and AI\): Liked the overall idea and ATS results/suggestions, but found the "GitHub) Tj
+T* (Source" link in the footer unclear — renamed to "Open-Source Repo \(GitHub\)" and added JPG/PNG/WEBP photo) Tj
+T* (CV upload support alongside PDF/DOCX.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 305.291574803149615 Td
+(\(Note: Complete the 20–50 anonymized CV evaluation table in docs/TESTING_AND_EVALUATION.md before) Tj
+T* (final submission.\)) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 262.4884251968504714 Td
+(Chapter 7: Deployment) Tj
+ET
+0.06 0.73 0.51 RG
+51.0236220472441033 256.8191338582677758 m
+178.5826771653543403 256.8191338582677758 l
+S
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 234.1419685039370506 Td
+(7.1 Vercel & PostgreSQL Setup) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 217.1340944881890209 Td
+(- Hosting: Deployed on Vercel \(Next.js 15 App Router, automatic production builds from GitHub main branch\).) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 199.2758267716535556 Td
+(- Database: PostgreSQL hosted externally \(Neon / Supabase\) connected via DATABASE_URL and pooled in) Tj
+T* (src/lib/db.ts \(global.__pgPool\) to avoid serverless connection exhaustion.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 167.8112598425196893 Td
+(- Environment Variables: Configured in Vercel Project Settings matching .env.example \(DATABASE_URL,) Tj
+T* (GEMINI_API_KEY, NEXTAUTH_SECRET, NEXTAUTH_URL, GOOGLE_CLIENT_ID,) Tj
+T* (GOOGLE_CLIENT_SECRET, SMTP_EMAIL, SMTP_PASSWORD, ADMIN_PASSWORD\).) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 122.7403937007874219 Td
+(- Monitoring: Vercel Function Logs + maxDuration = 60 on AI routes + ai_rate_limits and cv_analysis_cache to) Tj
+T* (protect Gemini API quota.) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+51.0236220472441033 28.3464566929134207 Td
+(CareerPilot AI — Final Project Report) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+487.5634645669290421 28.3464566929134207 Td
+(Page 6 of 7) Tj
+ET
+endstream
+endobj
+15 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 16 0 R
+>>
+endobj
+16 0 obj
+<<
+/Length 4780
+>>
+stream
+0.5670000000000001 w
+0.06 0.73 0.51 RG
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 773.8585039370078675 Td
+(Chapter 8: Conclusion & Future Work) Tj
+ET
+0.06 0.73 0.51 RG
+51.0236220472441033 768.1892125984251152 m
+178.5826771653543403 768.1892125984251152 l
+S
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 745.5120472440944468 Td
+(8.1 Summary of Achievements) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 728.5041732283464171 Td
+(CareerPilot AI delivers a complete, live full-stack AI web application tailored to Pakistani job seekers. It progresses) Tj
+T* (cleanly from a public Landing Page to authenticated Access, structured CV parsing, a deterministic 100-point ATS) Tj
+T* (audit with verbatim evidence, Pakistani job matching, saved report history, personal score-trend insights, and PDF) Tj
+T* (export.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 664.1577165354329964 Td
+(8.2 Honest Limitations) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 647.1498425196849666 Td
+(- Scanned Image PDFs: Relies on selectable text \(pdf-parse\); heavily scanned image-only PDFs with < 30) Tj
+T* (extractable characters are rejected.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 615.6852755905511003 Td
+(- Curated Job Catalog: Job listings are stored in PostgreSQL and managed via /admin rather than live-scraped) Tj
+T* (from external job boards.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 584.2207086614173477 Td
+(- English Audit Output: While users can set Urdu as a preferred language in /profile, ATS feedback is currently) Tj
+T* (generated in English.) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 547.0868503937008427 Td
+(8.3 Future Work) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 530.078976377952813 Td
+(- Add full Urdu-language ATS weakness explanations and bilingual rewrite suggestions.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 512.2207086614173477 Td
+(- Integrate OCR fallback for scanned image-only CVs.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 494.3624409448818824 Td
+(- Add automated periodic job-feed syncing and email alerts for matching roles.) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 465.1655905511811397 Td
+(References & Appendices) Tj
+ET
+0.06 0.73 0.51 RG
+51.0236220472441033 459.4962992125984442 m
+178.5826771653543403 459.4962992125984442 l
+S
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 436.819133858267719 Td
+(Appendix A: Open-Source Libraries & Services) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 419.8112598425196893 Td
+(- Next.js 15, React 19, TypeScript, Tailwind CSS, Framer Motion) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 401.952992125984224 Td
+(- NextAuth.js \(next-auth\), bcryptjs, nodemailer, pg, zod) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 384.0947244094487587 Td
+(- @google/genai, pdf-parse, mammoth, jspdf, html-to-image) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 366.2364566929132934 Td
+(- Google Fonts \(Inter, DM Sans, Caveat, Source Code Pro\)) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.059 0.09 0.165 rg
+51.0236220472441033 342.7088976377951326 Td
+(Appendix B: AI-Tool Usage Declaration \(Guide Section 19\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 325.7010236220471597 Td
+(- Tools Used: Antigravity \(Gemini\) and Google Gemini were used as coding and documentation assistants for) Tj
+T* (scaffolding UI components \(src/components/\), API route boilerplate \(src/app/api/\), unit tests \(tests/\), and) Tj
+T* (structuring this report.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.2 0.255 0.333 rg
+51.0236220472441033 280.6301574803147787 Td
+(- Verification: All AI-generated code—including the Gemini pipeline \(src/lib/gemini.ts, src/lib/prompts.ts\), ATS rubric) Tj
+T* (scoring \(src/lib/ats.ts\), PostgreSQL queries \(src/lib/db.ts\), and authentication/rate-limiting \(src/lib/auth.ts,) Tj
+T* (src/lib/rateLimit.ts\)—was reviewed, tested, and verified by the author.) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+51.0236220472441033 28.3464566929134207 Td
+(CareerPilot AI — Final Project Report) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.58 0.639 0.722 rg
+487.5634645669290421 28.3464566929134207 Td
+(Page 7 of 7) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R ]
+/Count 7
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+21 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+22 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+23 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+24 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+25 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+26 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+27 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+28 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+29 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+30 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 17 0 R
+/F2 18 0 R
+/F3 19 0 R
+/F4 20 0 R
+/F5 21 0 R
+/F6 22 0 R
+/F7 23 0 R
+/F8 24 0 R
+/F9 25 0 R
+/F10 26 0 R
+/F11 27 0 R
+/F12 28 0 R
+/F13 29 0 R
+/F14 30 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+31 0 obj
+<<
+/Producer (jsPDF 2.5.2)
+/CreationDate (D:20261218011647+05'00')
+>>
+endobj
+32 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 33
+0000000000 65535 f 
+0000042194 00000 n 
+0000044055 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000002603 00000 n 
+0000002740 00000 n 
+0000009373 00000 n 
+0000009510 00000 n 
+0000016170 00000 n 
+0000016308 00000 n 
+0000023676 00000 n 
+0000023815 00000 n 
+0000030290 00000 n 
+0000030429 00000 n 
+0000037222 00000 n 
+0000037361 00000 n 
+0000042290 00000 n 
+0000042416 00000 n 
+0000042547 00000 n 
+0000042681 00000 n 
+0000042819 00000 n 
+0000042943 00000 n 
+0000043072 00000 n 
+0000043204 00000 n 
+0000043340 00000 n 
+0000043468 00000 n 
+0000043595 00000 n 
+0000043724 00000 n 
+0000043857 00000 n 
+0000043959 00000 n 
+0000044308 00000 n 
+0000044394 00000 n 
+trailer
+<<
+/Size 33
+/Root 32 0 R
+/Info 31 0 R
+/ID [ <2C799F3E7EFE4D202DF1F869BEC97798> <2C799F3E7EFE4D202DF1F869BEC97798> ]
+>>
+startxref
+44498
+%%EOF

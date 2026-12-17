@@ -170,18 +170,30 @@ const STRUCTURED_CV_SCHEMA: Schema = {
   ],
 };
 
+export type CvAttachment =
+  | string
+  | {
+      data: string;
+      mimeType: string;
+    };
+
 export async function extractStructuredCV(
   rawText: string,
-  pdfBase64?: string
+  attachment?: CvAttachment
 ): Promise<StructuredCV> {
-  const prompt = buildStructuredCvPrompt(rawText, Boolean(pdfBase64));
+  const inlineAttachment =
+    typeof attachment === 'string'
+      ? { data: attachment, mimeType: 'application/pdf' }
+      : attachment;
 
-  const contents: GeminiContents = pdfBase64
+  const prompt = buildStructuredCvPrompt(rawText, Boolean(inlineAttachment));
+
+  const contents: GeminiContents = inlineAttachment
     ? [
         {
           inlineData: {
-            mimeType: 'application/pdf',
-            data: pdfBase64,
+            mimeType: inlineAttachment.mimeType,
+            data: inlineAttachment.data,
           },
         },
         { text: prompt },

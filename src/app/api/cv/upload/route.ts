@@ -12,7 +12,7 @@ export const maxDuration = 60;
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const UNREADABLE_FILE_ERROR =
-  'Could not read text from this file. Please upload a clear text-based PDF or DOCX.';
+  'Could not read text from this file. Please upload a clear PDF, DOCX, or CV photo (JPG/PNG/WEBP).';
 
 export async function POST(req: NextRequest) {
   try {
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
     if (!file || !(file instanceof File)) {
       return NextResponse.json(
-        { error: 'Please upload a PDF or DOCX file.' },
+        { error: 'Please upload a PDF, DOCX, or CV photo (JPG/PNG/WEBP).' },
         { status: 400 }
       );
     }
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     const fileHash = crypto.createHash('sha256').update(buffer).digest('hex');
 
     let rawText = '';
-    let pdfBase64: string | undefined;
+    let attachment: { data: string; mimeType: string } | undefined;
 
     const isPdfMagic =
       buffer.length >= 4 && buffer.subarray(0, 4).toString('ascii') === '%PDF';
@@ -73,6 +73,21 @@ export async function POST(req: NextRequest) {
       buffer[1] === 0x4b &&
       buffer[2] === 0x03 &&
       buffer[3] === 0x04;
+    const isJpegMagic =
+      buffer.length >= 3 &&
+      buffer[0] === 0xff &&
+      buffer[1] === 0xd8 &&
+      buffer[2] === 0xff;
+    const isPngMagic =
+      buffer.length >= 4 &&
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47;
+    const isWebpMagic =
+      buffer.length >= 12 &&
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP';
 
     const isPdf =
       lowerName.endsWith('.pdf') ||
@@ -86,8 +101,20 @@ export async function POST(req: NextRequest) {
           'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
         isZipMagic);
 
+    let imageMimeType: string | null = null;
+    if (!isPdf && !isDocx) {
+      if (isJpegMagic || lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg') || file.type === 'image/jpeg') {
+        imageMimeType = 'image/jpeg';
+      } else if (isPngMagic || lowerName.endsWith('.png') || file.type === 'image/png') {
+        imageMimeType = 'image/png';
+      } else if (isWebpMagic || lowerName.endsWith('.webp') || file.type === 'image/webp') {
+        imageMimeType = 'image/webp';
+      }
+    }
+    const isImage = Boolean(imageMimeType);
+
     if (isPdf) {
-      pdfBase64 = buffer.toString('base64');
+      attachment = { data: buffer.toString('base64'), mimeType: 'application/pdf' };
       try {
         const pdfParseModule = await import('pdf-parse');
         const pdfParse = (
@@ -110,15 +137,18 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
+    } else if (isImage && imageMimeType) {
+      attachment = { data: buffer.toString('base64'), mimeType: imageMimeType };
+      rawText = '';
     } else {
       return NextResponse.json(
-        { error: 'Unsupported file format. Please upload a .pdf or .docx file.' },
+        { error: 'Unsupported file format. Please upload a PDF, DOCX, or CV photo (JPG/PNG/WEBP).' },
         { status: 400 }
       );
     }
 
     let cleanedText = rawText.replace(/\u0000/g, '').trim();
-    if (!isPdf && cleanedText.length < 30) {
+    if (!isPdf && !isImage && cleanedText.length < 30) {
       return NextResponse.json(
         { error: UNREADABLE_FILE_ERROR },
         { status: 400 }
@@ -138,7 +168,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const structured = await extractStructuredCV(cleanedText, pdfBase64);
+    const structured = await extractStructuredCV(cleanedText, attachment);
 
     if (cleanedText.length < 30) {
       const synthesized = [

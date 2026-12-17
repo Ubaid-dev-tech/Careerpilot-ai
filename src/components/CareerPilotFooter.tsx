@@ -522,7 +522,7 @@ export default function CareerPilotFooter({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  GitHub Source
+                  Open-Source Repo (GitHub)
                 </a>
               </div>
             </div>
