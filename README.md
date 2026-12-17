@@ -96,7 +96,7 @@
 
 ## Evaluator Test Account
 
-- **Email:** `aramitchell710@gmail.com`
+- **Email:** `saramitchell710@gmail.com`
 - **Password:** `0123666`
 
 ---
