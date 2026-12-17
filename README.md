@@ -2,7 +2,9 @@
 
 **One-Line Pitch:** For Pakistani graduates and early-career job seekers whose CVs are filtered out by ATS parsers or mismatched to local requirements, **CareerPilot AI** is a full-stack Next.js web application that extracts structured CV data, audits ATS readiness with a 100-point rubric, and matches candidates against local Pakistan job listings and licensing rules (PEC/PMDC). Unlike generic chatbots, it persists user reports, normalizes skills against a PostgreSQL job catalog, and enforces deterministic eligibility tiers.
 
-> **Live Vercel URL:** https://careerpilot-ai-xi-ecru.vercel.app/
+> **Live Vercel URL:** https://careerpilot-ai-xi-ecru.vercel.app/  
+> **Demo Video:** [docs/CareerPilot_AI_Demo.mp4](docs/CareerPilot_AI_Demo.mp4)  
+> **Final Report:** [docs/CareerPilot_AI_Final_Report.pdf](docs/CareerPilot_AI_Final_Report.pdf)
 
 ---
 
