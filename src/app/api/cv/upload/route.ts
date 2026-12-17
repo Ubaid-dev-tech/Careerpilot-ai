@@ -87,6 +87,7 @@ export async function POST(req: NextRequest) {
         isZipMagic);
 
     if (isPdf) {
+      pdfBase64 = buffer.toString('base64');
       try {
         const pdfParseModule = await import('pdf-parse');
         const pdfParse = (
@@ -94,12 +95,9 @@ export async function POST(req: NextRequest) {
         ) as (dataBuffer: Buffer) => Promise<{ text: string }>;
         const parsed = await pdfParse(buffer);
         rawText = parsed.text || '';
-        pdfBase64 = buffer.toString('base64');
-      } catch {
-        return NextResponse.json(
-          { error: UNREADABLE_FILE_ERROR },
-          { status: 400 }
-        );
+      } catch (parseErr) {
+        console.warn('pdf-parse failed, falling back to Gemini multimodal PDF:', parseErr);
+        rawText = '';
       }
     } else if (isDocx) {
       try {
@@ -119,8 +117,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const cleanedText = rawText.replace(/\u0000/g, '').trim();
-    if (cleanedText.length < 30) {
+    let cleanedText = rawText.replace(/\u0000/g, '').trim();
+    if (!isPdf && cleanedText.length < 30) {
       return NextResponse.json(
         { error: UNREADABLE_FILE_ERROR },
         { status: 400 }
@@ -141,6 +139,28 @@ export async function POST(req: NextRequest) {
     }
 
     const structured = await extractStructuredCV(cleanedText, pdfBase64);
+
+    if (cleanedText.length < 30) {
+      const synthesized = [
+        structured.name,
+        structured.city,
+        ...(structured.education || []).map((e) => `${e.degree} ${e.institution} ${e.year}`),
+        ...(structured.skills || []),
+        ...(structured.projects || []).map((p) => `${p.title}: ${p.description}`),
+        ...(structured.certifications || []),
+      ]
+        .filter(Boolean)
+        .join('\n')
+        .trim();
+
+      if (synthesized.length < 30) {
+        return NextResponse.json(
+          { error: UNREADABLE_FILE_ERROR },
+          { status: 400 }
+        );
+      }
+      cleanedText = synthesized;
+    }
     const { aliasToCanonical } = await loadSkillNormalizationMap();
     const normalizedSkills = normalizeSkills(structured.skills, aliasToCanonical);
     structured.skills = normalizedSkills;
