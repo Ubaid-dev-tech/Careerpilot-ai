@@ -21,7 +21,7 @@ const PX_TO_MM = CONTENT_WIDTH_MM / EXPORT_WIDTH;
 function sanitizeReportFileName(fileName: string): string {
   const baseName =
     fileName
-      .replace(/\.(pdf|docx)$/i, '')
+      .replace(/\.(pdf|docx|jpe?g|png|webp)$/i, '')
       .replace(/[^a-zA-Z0-9_-]+/g, '_')
       .replace(/^_+|_+$/g, '') || 'CV';
   return `CareerPilot_Report_${baseName}.pdf`;
@@ -76,23 +76,13 @@ async function captureNodeToPng(node: HTMLElement): Promise<string> {
   const filter = (el: HTMLElement) =>
     !(el instanceof HTMLElement && el.dataset?.pdfIgnore === 'true');
 
-  try {
-    return await toPng(node, {
-      pixelRatio,
-      cacheBust: true,
-      skipFonts: false,
-      backgroundColor: '#ffffff',
-      filter,
-    });
-  } catch {
-    return await toPng(node, {
-      pixelRatio,
-      cacheBust: true,
-      skipFonts: true,
-      backgroundColor: '#ffffff',
-      filter,
-    });
-  }
+  return await toPng(node, {
+    pixelRatio,
+    cacheBust: false,
+    skipFonts: true,
+    backgroundColor: '#ffffff',
+    filter,
+  });
 }
 
 function buildTextPdf(
@@ -346,7 +336,7 @@ export async function exportReportPdf({
   fileName,
   ats,
   profile,
-  preferTextFallback = false,
+  preferTextFallback = true,
 }: ExportReportOptions): Promise<void> {
   const outputFileName = sanitizeReportFileName(fileName);
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
