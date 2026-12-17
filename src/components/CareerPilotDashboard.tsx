@@ -66,15 +66,6 @@ const CITY_FILTERS = [
 
 const PENDING_REPORT_STORAGE_KEY = 'careerpilot_pending_report_v1';
 
-interface PersistedReportState {
-  fileName: string;
-  ats: ATSAnalysisResult;
-  profile: StructuredCV | null;
-  jobs: JobRecommendation[];
-  hasLiveResult: boolean;
-  statusText: string;
-}
-
 function hasMissingKeyCVSections(cv: StructuredCV | null | undefined): boolean {
   if (!cv) return false;
   return (
@@ -169,22 +160,9 @@ export default function CareerPilotDashboard() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      const raw = window.sessionStorage.getItem(PENDING_REPORT_STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as PersistedReportState;
-        if (saved?.ats && Array.isArray(saved?.jobs) && saved.hasLiveResult) {
-          setSelectedFileName(saved.fileName || 'Uploaded_CV.pdf');
-          setAts(saved.ats);
-          setProfile(saved.profile ?? null);
-          setJobs(saved.jobs);
-          setHasLiveResult(true);
-          if (saved.statusText) {
-            setStatusText(saved.statusText);
-          }
-        }
-      }
+      window.sessionStorage.removeItem(PENDING_REPORT_STORAGE_KEY);
     } catch {
-      // ignore corrupted sessionStorage state
+      // ignore storage errors
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -196,26 +174,6 @@ export default function CareerPilotDashboard() {
       window.history.replaceState({}, '', window.location.pathname);
     }
   }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !hasLiveResult || !ats) return;
-    try {
-      const payload: PersistedReportState = {
-        fileName: selectedFileName,
-        ats,
-        profile,
-        jobs,
-        hasLiveResult,
-        statusText,
-      };
-      window.sessionStorage.setItem(
-        PENDING_REPORT_STORAGE_KEY,
-        JSON.stringify(payload)
-      );
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [hasLiveResult, selectedFileName, ats, profile, jobs, statusText]);
 
   useEffect(() => {
     if (!isProcessing || analysisStage !== 1) return;
@@ -292,7 +250,8 @@ export default function CareerPilotDashboard() {
 
   const handleAnalyze = async () => {
     if (!selectedFile) {
-      setErrorMsg('Please choose a PDF or DOCX CV file first.');
+      setValidationNotice('Please choose a PDF or DOCX CV file first.');
+      fileInputRef.current?.click();
       return;
     }
 
