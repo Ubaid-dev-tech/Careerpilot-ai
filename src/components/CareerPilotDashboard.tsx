@@ -716,6 +716,12 @@ export default function CareerPilotDashboard() {
                 </>
               ) : (
                 <div className="flex items-center gap-1.5 sm:gap-2">
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/80 border border-editorial-line text-editorial-muted hover:text-editorial-ink hover:border-editorial-ink/40 transition-colors duration-150 font-body text-label-md"
+                  >
+                    <span>Admin</span>
+                  </Link>
                   <button
                     type="button"
                     onClick={() => {

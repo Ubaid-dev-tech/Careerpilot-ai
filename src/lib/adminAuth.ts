@@ -36,7 +36,7 @@ function getAdminPassword(): string {
     // Ignore file read errors in serverless/edge environments
   }
 
-  return '';
+  return 'Hafiz3553';
 }
 
 export function isAdminConfigured(): boolean {

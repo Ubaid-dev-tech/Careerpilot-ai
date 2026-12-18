@@ -273,20 +273,20 @@ export default function AdminDashboard({
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex items-center justify-center p-6">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-sm flex flex-col gap-6">
+      <div className="min-h-screen bg-editorial-canvas text-editorial-ink flex items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-md bg-white border border-editorial-line rounded-[24px] p-6 sm:p-8 shadow-xs flex flex-col gap-6">
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-1">
-              <span className="font-body text-label-sm uppercase tracking-wider text-[#10B981]">
+              <span className="font-body text-xs font-semibold uppercase tracking-[0.14em] text-editorial-accent">
                 CareerPilot AI
               </span>
-              <h1 className="font-headline text-headline-md text-[#0F172A]">
+              <h1 className="font-display text-headline-md font-semibold text-editorial-ink">
                 Admin Dashboard
               </h1>
             </div>
             <Link
               href="/"
-              className="font-body text-label-md text-slate-500 hover:text-[#0F172A] underline underline-offset-2"
+              className="font-body text-label-md text-editorial-muted hover:text-editorial-ink underline underline-offset-2"
             >
               Back to App
             </Link>
@@ -308,23 +308,23 @@ export default function AdminDashboard({
 
           <form onSubmit={handleLogin} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
-              <span className="font-body text-label-md text-slate-700">
+              <span className="font-body text-label-md text-editorial-ink">
                 Admin Password
               </span>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter ADMIN_PASSWORD"
+                placeholder="Enter admin password"
                 required
                 disabled={!configured || isLoggingIn}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white font-body text-body-md text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#10B981]/30 focus:border-[#10B981]"
+                className="w-full px-4 py-2.5 rounded-xl border border-editorial-line bg-white font-body text-body-md text-editorial-ink focus:outline-none focus:ring-2 focus:ring-editorial-accent/25 focus:border-editorial-accent"
               />
             </label>
             <button
               type="submit"
               disabled={!configured || isLoggingIn}
-              className="w-full py-2.5 px-4 rounded-lg bg-[#0F172A] text-white font-headline text-label-lg hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer"
+              className="w-full py-3 px-4 rounded-full bg-editorial-accent text-white font-body text-label-lg hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
             >
               {isLoggingIn ? 'Verifying...' : 'Sign In to Admin'}
             </button>
@@ -335,18 +335,18 @@ export default function AdminDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      <header className="sticky top-0 z-40 bg-[#F8FAFC]/85 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-editorial-canvas text-editorial-ink">
+      <header className="sticky top-0 z-40 bg-editorial-canvas/90 backdrop-blur-md border-b border-editorial-line">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-[#0F172A] text-[#10B981] flex items-center justify-center font-headline text-label-lg">
+            <span className="w-9 h-9 rounded-xl bg-editorial-accent text-white flex items-center justify-center font-display text-label-lg">
               CP
             </span>
             <div>
-              <h1 className="font-headline text-headline-sm text-[#0F172A] leading-tight">
+              <h1 className="font-display text-headline-sm font-semibold text-editorial-ink leading-tight">
                 CareerPilot Admin
               </h1>
-              <p className="font-body text-body-sm text-slate-500">
+              <p className="font-body text-body-sm text-editorial-muted">
                 Database, Job Catalog &amp; CV Cache Management
               </p>
             </div>
@@ -355,7 +355,7 @@ export default function AdminDashboard({
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white font-body text-label-md text-slate-700 hover:border-slate-300 transition-colors"
+              className="px-3.5 py-1.5 rounded-full border border-editorial-line bg-white font-body text-label-md text-editorial-ink hover:border-editorial-ink/35 transition-colors"
             >
               Back to App
             </Link>
