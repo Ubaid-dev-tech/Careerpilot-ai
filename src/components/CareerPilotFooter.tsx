@@ -535,7 +535,6 @@ export default function CareerPilotFooter({
 
             <div className="cp-footer-cta-mini">
               <h4>
-                Hiring moves fast.
                 <strong>Stay ahead with CareerPilot.</strong>
               </h4>
             </div>
