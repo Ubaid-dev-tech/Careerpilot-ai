@@ -329,6 +329,24 @@ export default function AdminDashboard({
               {isLoggingIn ? 'Verifying...' : 'Sign In to Admin'}
             </button>
           </form>
+
+          <div className="rounded-xl border border-editorial-line bg-editorial-canvas/80 px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="font-body text-[11px] font-semibold uppercase tracking-wider text-editorial-muted">
+                Evaluator Admin Password
+              </span>
+              <code className="font-mono text-sm font-semibold text-editorial-ink">
+                Hafiz3553
+              </code>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPassword('Hafiz3553')}
+              className="shrink-0 px-3 py-1.5 rounded-full border border-editorial-line bg-white font-body text-xs font-medium text-editorial-ink hover:border-editorial-accent transition-colors cursor-pointer"
+            >
+              Auto-fill
+            </button>
+          </div>
         </div>
       </div>
     );

@@ -96,8 +96,12 @@
 
 ## Evaluator Test Account
 
+### Standard User Login
 - **Email:** `saramitchell710@gmail.com`
 - **Password:** `0123666`
+
+### Admin Portal (`/admin`)
+- **Admin Password:** `Hafiz3553`
 
 ---
 
