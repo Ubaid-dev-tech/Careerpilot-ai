@@ -92,15 +92,15 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
       label: 'Skills',
       value: skillOverlapScore,
       max: 55,
-      color: 'bg-[#10B981]',
-      dot: 'bg-[#10B981]',
+      color: 'bg-editorial-accent',
+      dot: 'bg-editorial-accent',
     },
     {
       label: 'Exp',
       value: experienceFitScore,
       max: 15,
-      color: 'bg-[#0F172A]',
-      dot: 'bg-[#0F172A]',
+      color: 'bg-editorial-ink',
+      dot: 'bg-editorial-ink',
     },
     {
       label: 'Edu',
@@ -122,28 +122,28 @@ export default function JobMatchCard({ job }: JobMatchCardProps) {
     <motion.article
       whileHover={{ y: -3 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
-      className="bg-white border border-slate-200 hover:border-[#10B981]/60 rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-5 min-w-0 h-auto shadow-sm hover:shadow-md transition-colors duration-200"
+      className="bg-white border border-editorial-line hover:border-editorial-accent/60 rounded-[20px] p-4 sm:p-6 flex flex-col justify-between gap-5 min-w-0 h-auto shadow-xs hover:shadow-md transition-colors duration-200"
     >
       <div className="flex flex-col gap-4 min-w-0">
         <header className="flex flex-wrap items-start justify-between gap-3 min-w-0">
           <div className="flex items-start gap-3.5 min-w-0 flex-1">
             <div
-              className={`w-11 h-11 rounded-xl ${avatarStyle} flex items-center justify-center font-headline text-label-lg tracking-tight shrink-0 shadow-sm`}
+              className={`w-11 h-11 rounded-xl ${avatarStyle} flex items-center justify-center font-display text-label-lg tracking-tight shrink-0 shadow-xs`}
               aria-hidden="true"
             >
               {initials}
             </div>
             <div className="flex flex-col gap-0.5 min-w-0">
-              <h3 className="font-headline text-headline-sm text-[#0F172A] leading-snug break-words whitespace-normal">
+              <h3 className="font-display text-headline-sm font-semibold text-editorial-ink leading-snug break-words whitespace-normal">
                 {job.title}
               </h3>
-              <p className="font-body text-body-md text-slate-600 break-words whitespace-normal">
+              <p className="font-body text-body-md text-editorial-muted break-words whitespace-normal">
                 {job.company} · {job.city}
               </p>
             </div>
           </div>
 
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#0F172A] text-white tabular-nums shrink-0">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-editorial-ink text-white tabular-nums shrink-0">
             <span className="font-body text-label-md">
               {job.matchScore}% Match
             </span>

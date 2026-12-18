@@ -66,14 +66,14 @@ export default function ATSScoreSection({
       ref={sectionRef}
       id="ats-score"
       data-pdf-section
-      className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 md:p-8 shadow-sm flex flex-col gap-6 min-w-0 h-auto"
+      className="bg-white border border-editorial-line rounded-[24px] p-4 sm:p-6 md:p-8 shadow-xs flex flex-col gap-6 min-w-0 h-auto"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-editorial-line pb-5 min-w-0">
         <div className="flex flex-col gap-1 min-w-0">
-          <h2 className="font-headline text-headline-md text-[#0F172A] break-words whitespace-normal">
+          <h2 className="font-display text-headline-md font-semibold text-editorial-ink break-words whitespace-normal">
             Your ATS-Readiness Assessment
           </h2>
-          <p className="font-body text-body-md text-slate-600 break-words whitespace-normal">
+          <p className="font-body text-body-md text-editorial-muted break-words whitespace-normal">
             Weighted audit across parsing safety, structure, readability, and
             Pakistani industry keywords
           </p>
@@ -102,10 +102,10 @@ export default function ATSScoreSection({
             type="button"
             data-pdf-ignore="true"
             onClick={onDownloadPdf}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-body text-label-md transition-colors duration-150 cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-editorial-accent hover:opacity-90 text-white font-body text-label-md transition-opacity duration-150 cursor-pointer shadow-xs"
           >
             <span
-              className="material-symbols-outlined text-body-md text-[#10B981]"
+              className="material-symbols-outlined text-body-md text-white"
               aria-hidden="true"
             >
               {isSignedIn ? 'download' : 'lock'}
@@ -117,7 +117,7 @@ export default function ATSScoreSection({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Circular Score Ring + Counter */}
-        <div className="lg:col-span-4 flex flex-col items-center justify-center gap-3 p-6 bg-[#F8FAFC] rounded-xl border border-slate-200">
+        <div className="lg:col-span-4 flex flex-col items-center justify-center gap-3 p-6 bg-editorial-canvas rounded-2xl border border-editorial-line">
           <div className="relative w-40 h-40 flex items-center justify-center">
             <svg
               className="w-40 h-40 -rotate-90"
@@ -140,7 +140,7 @@ export default function ATSScoreSection({
                 r="50"
                 fill="none"
                 className={
-                  isHealthyScore ? 'stroke-[#10B981]' : 'stroke-amber-500'
+                  isHealthyScore ? 'stroke-editorial-accent' : 'stroke-amber-500'
                 }
                 strokeWidth="10"
                 strokeLinecap="round"
@@ -153,11 +153,11 @@ export default function ATSScoreSection({
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span
                 data-pdf-score-value={ats.overallScore}
-                className="font-headline text-display-lg text-[#0F172A] tabular-nums"
+                className="font-display text-display-lg text-editorial-ink tabular-nums"
               >
                 {displayScore}
               </span>
-              <span className="font-body text-label-md text-slate-500 tabular-nums">
+              <span className="font-body text-label-md text-editorial-muted tabular-nums">
                 out of 100
               </span>
             </div>

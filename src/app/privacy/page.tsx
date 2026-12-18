@@ -3,39 +3,39 @@ import Link from 'next/link';
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
-      <header className="sticky top-0 z-30 bg-[#F8FAFC]/85 backdrop-blur-md border-b border-slate-200">
+    <div className="min-h-screen bg-editorial-canvas text-editorial-ink flex flex-col">
+      <header className="sticky top-0 z-30 bg-editorial-canvas/90 backdrop-blur-md border-b border-editorial-line">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 font-headline text-headline-sm text-[#0F172A] hover:text-[#10B981] transition-colors"
+            className="inline-flex items-center gap-2 font-display text-headline-sm font-semibold text-editorial-ink hover:text-editorial-accent transition-colors"
           >
             <span className="material-symbols-outlined text-body-lg">
               arrow_back
             </span>
             <span>Back to CareerPilot AI</span>
           </Link>
-          <span className="font-body text-label-md text-slate-500">
+          <span className="font-body text-label-md text-editorial-muted">
             Privacy &amp; Data Use
           </span>
         </div>
       </header>
 
       <main className="max-w-4xl w-full mx-auto px-6 py-10 flex flex-col gap-6">
-        <section className="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm flex flex-col gap-5">
+        <section className="bg-white border border-editorial-line rounded-[24px] p-6 md:p-8 shadow-xs flex flex-col gap-5">
           <div>
-            <h1 className="font-headline text-headline-md text-[#0F172A]">
+            <h1 className="font-display text-headline-md font-semibold text-editorial-ink">
               Privacy &amp; Data Use Policy
             </h1>
-            <p className="font-body text-body-sm text-slate-500 mt-1">
+            <p className="font-body text-body-sm text-editorial-muted mt-1">
               How CareerPilot AI handles your uploaded CVs, account details, and
               AI analysis results.
             </p>
           </div>
 
-          <div className="space-y-4 font-body text-body-md text-slate-700">
+          <div className="space-y-4 font-body text-body-md text-editorial-muted">
             <div>
-              <h2 className="font-headline text-headline-sm text-[#0F172A]">
+              <h2 className="font-display text-headline-sm font-semibold text-editorial-ink">
                 1. What Data We Collect
               </h2>
               <p className="mt-1">
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
             </div>
 
             <div>
-              <h2 className="font-headline text-headline-sm text-[#0F172A]">
+              <h2 className="font-display text-headline-sm font-semibold text-editorial-ink">
                 2. Server-Side AI Processing
               </h2>
               <p className="mt-1">
@@ -62,7 +62,7 @@ export default function PrivacyPage() {
             </div>
 
             <div>
-              <h2 className="font-headline text-headline-sm text-[#0F172A]">
+              <h2 className="font-display text-headline-sm font-semibold text-editorial-ink">
                 3. Data Ownership &amp; Deletion
               </h2>
               <p className="mt-1">
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
             </div>
 
             <div>
-              <h2 className="font-headline text-headline-sm text-[#0F172A]">
+              <h2 className="font-display text-headline-sm font-semibold text-editorial-ink">
                 4. Advisory Disclaimer
               </h2>
               <p className="mt-1">

@@ -10,6 +10,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        editorial: {
+          canvas: '#F7F5F0',
+          ink: '#1A1D21',
+          accent: '#0F5C63',
+          line: '#E5E0D5',
+          muted: '#5C5A54',
+        },
         success: '#059669',
         'on-success': '#1C1C1C',
         'success-container': '#D1FAE5',
@@ -105,8 +112,8 @@ const config: Config = {
         'page-margin': '24px',
       },
       fontFamily: {
-        display: ['"Inter"', 'sans-serif'],
-        headline: ['"Inter"', 'sans-serif'],
+        display: ['"Fraunces"', 'Georgia', 'serif'],
+        headline: ['"Fraunces"', 'Georgia', 'serif'],
         body: ['"Inter"', 'sans-serif'],
         label: ['"Inter"', 'sans-serif'],
         mono: ['"Source Code Pro"', 'monospace'],

@@ -605,17 +605,17 @@ export default function CareerPilotDashboard() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden">
-      {/* Sticky Glassmorphism Top Navbar */}
-      <header className="sticky top-0 z-50 bg-[#F8FAFC]/85 backdrop-blur-md border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+    <div className="min-h-screen flex flex-col bg-editorial-canvas text-editorial-ink overflow-x-hidden">
+      {/* Sticky Warm Editorial Top Navbar */}
+      <header className="sticky top-0 z-50 bg-editorial-canvas/90 backdrop-blur-md border-b border-editorial-line">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <a href="#top" className="flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
             <span
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-slate-900/10"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-editorial-accent text-white flex items-center justify-center shrink-0 shadow-sm"
               aria-hidden="true"
             >
               <svg
-                className="w-5 h-5 text-[#10B981]"
+                className="w-5 h-5 text-white"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -631,10 +631,10 @@ export default function CareerPilotDashboard() {
               </svg>
             </span>
             <div className="flex flex-col min-w-0">
-              <span className="font-headline text-headline-sm text-[#0F172A] leading-tight truncate">
+              <span className="font-display text-headline-sm font-semibold text-editorial-ink leading-tight truncate tracking-tight">
                 CareerPilot AI
               </span>
-              <span className="hidden sm:block font-body text-body-sm text-slate-500">
+              <span className="hidden sm:block font-body text-body-sm text-editorial-muted">
                 Pakistan Career Intelligence
               </span>
             </div>
@@ -642,14 +642,14 @@ export default function CareerPilotDashboard() {
 
           {hasLiveResult && (
             <nav
-              className="hidden xl:flex items-center gap-1 bg-white/90 border border-slate-200/90 rounded-full p-1 shadow-sm shrink-0"
+              className="hidden xl:flex items-center gap-1 bg-white/90 border border-editorial-line rounded-full p-1 shadow-xs shrink-0"
               aria-label="Primary sections"
             >
               {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
-                  className="px-3 py-1.5 rounded-full font-body text-label-md text-slate-600 hover:text-[#0F172A] hover:bg-slate-100/90 transition-colors duration-150 whitespace-nowrap"
+                  className="px-3 py-1.5 rounded-full font-body text-label-md text-editorial-muted hover:text-editorial-ink hover:bg-editorial-canvas transition-colors duration-150 whitespace-nowrap"
                 >
                   {item.label}
                 </a>
@@ -659,9 +659,9 @@ export default function CareerPilotDashboard() {
 
           <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
             {!hasLiveResult && (
-              <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap">
+              <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-editorial-accent border border-editorial-line whitespace-nowrap">
                 <span
-                  className="w-2 h-2 rounded-full bg-[#10B981]"
+                  className="w-2 h-2 rounded-full bg-editorial-accent"
                   aria-hidden="true"
                 />
                 <span className="font-body text-label-md">HEC &amp; PEC Ready</span>
@@ -674,10 +674,10 @@ export default function CareerPilotDashboard() {
                   <button
                     type="button"
                     onClick={() => setReportsDrawerOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white border border-editorial-line text-editorial-ink hover:border-editorial-ink/35 transition-colors duration-150 font-body text-label-md cursor-pointer"
                   >
                     <span
-                      className="material-symbols-outlined text-body-md text-[#10B981]"
+                      className="material-symbols-outlined text-body-md text-editorial-accent"
                       aria-hidden="true"
                     >
                       folder_special
@@ -686,11 +686,11 @@ export default function CareerPilotDashboard() {
                   </button>
                   <Link
                     href="/profile"
-                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white border border-editorial-line text-editorial-ink hover:border-editorial-ink/35 transition-colors duration-150 font-body text-label-md"
                     title="Profile & ATS Insights"
                   >
                     <span
-                      className="material-symbols-outlined text-body-md text-[#10B981]"
+                      className="material-symbols-outlined text-body-md text-editorial-accent"
                       aria-hidden="true"
                     >
                       insights
@@ -700,7 +700,7 @@ export default function CareerPilotDashboard() {
                   <button
                     type="button"
                     onClick={() => setSignOutModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors duration-150 font-body text-label-md cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-editorial-line bg-white/70 text-editorial-muted hover:text-editorial-ink hover:border-editorial-ink/35 transition-colors duration-150 font-body text-label-md cursor-pointer"
                     title={session.user.email || 'Signed in'}
                   >
                     <span className="hidden sm:inline max-w-[110px] truncate">
@@ -723,7 +723,7 @@ export default function CareerPilotDashboard() {
                       setAuthModalMode('login');
                       setAuthModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-white border border-editorial-line text-editorial-ink hover:border-editorial-ink/40 transition-colors duration-150 font-body text-label-md cursor-pointer"
                   >
                     <span>Sign In</span>
                   </button>
@@ -734,9 +734,9 @@ export default function CareerPilotDashboard() {
                       setAuthModalMode('signup');
                       setAuthModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-[#10B981] text-white hover:bg-emerald-600 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-editorial-accent text-white hover:opacity-90 transition-opacity duration-150 font-body text-label-md cursor-pointer shadow-xs"
                   >
-                    <span>Sign Up</span>
+                    <span>Analyse my CV</span>
                   </button>
                 </div>
               ))}
@@ -746,10 +746,10 @@ export default function CareerPilotDashboard() {
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-[#0F172A] hover:bg-slate-50 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-xs"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-editorial-line text-editorial-ink hover:border-editorial-ink/35 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-xs"
                 >
                   <span
-                    className="material-symbols-outlined text-body-md text-[#10B981]"
+                    className="material-symbols-outlined text-body-md text-editorial-accent"
                     aria-hidden="true"
                   >
                     {session?.user ? 'download' : 'lock'}
@@ -759,10 +759,10 @@ export default function CareerPilotDashboard() {
                 <button
                   type="button"
                   onClick={handleUploadNewCV}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F172A] text-white hover:bg-slate-800 transition-colors duration-150 font-body text-label-md cursor-pointer shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-editorial-ink text-white hover:opacity-90 transition-opacity duration-150 font-body text-label-md cursor-pointer shadow-xs"
                 >
                   <span
-                    className="material-symbols-outlined text-body-md text-[#10B981]"
+                    className="material-symbols-outlined text-body-md text-white"
                     aria-hidden="true"
                   >
                     upload_file
@@ -797,176 +797,138 @@ export default function CareerPilotDashboard() {
         )}
 
         {sessionStatus === 'loading' ? (
-          <section className="bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm">
-            <p className="font-body text-body-md text-slate-500">
+          <section className="bg-white border border-editorial-line rounded-[24px] p-10 text-center">
+            <p className="font-body text-body-md text-editorial-muted">
               Loading CareerPilot AI...
             </p>
           </section>
         ) : !session?.user ? (
           <>
-            {/* 1. Public Landing Page (Before Authentication) */}
+            {/* 1. Public Warm Editorial Landing Page (Before Authentication) */}
             <section
               id="landing"
-              className="relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-6 md:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm"
+              className="pt-4 pb-8 md:pt-8 md:pb-12 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center"
             >
-              <div
-                className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#10B981]/5 blur-3xl"
-                aria-hidden="true"
-              />
-
-              <div className="lg:col-span-7 flex flex-col gap-4 relative">
-                <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200">
-                  <span
-                    className="material-symbols-outlined text-body-md text-[#10B981]"
-                    aria-hidden="true"
-                  >
-                    verified
-                  </span>
-                  <span className="font-body text-label-md text-[#0F172A]">
-                    Built for Pakistani Students &amp; Graduates
-                  </span>
-                </div>
-
-                <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-[#0F172A] text-balance tracking-tight">
-                  Get ATS-Ready and Matched to Verified Pakistani Jobs
-                </h1>
-
-                <p className="font-body text-body-lg text-slate-600 text-pretty max-w-prose leading-relaxed">
-                  Upload your CV inside your personal dashboard to receive a transparent 100-point ATS audit, quoted evidence of weak phrasing, verified job matches across Pakistan, and downloadable PDF reports.
+              <div className="lg:col-span-7">
+                <p className="font-body text-xs font-semibold uppercase tracking-[0.14em] text-editorial-accent mb-4">
+                  Evidence-based CV analysis · Across Pakistan
                 </p>
-
-                <div className="flex flex-wrap items-center gap-5 pt-2">
-                  <div className="flex items-center gap-2 text-slate-700">
-                    <span
-                      className="material-symbols-outlined text-body-lg text-[#10B981]"
-                      aria-hidden="true"
-                    >
-                      check_circle
-                    </span>
-                    <span className="font-body text-body-md">
-                      Quoted CV Evidence
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-slate-700">
-                    <span
-                      className="material-symbols-outlined text-body-lg text-[#10B981]"
-                      aria-hidden="true"
-                    >
-                      check_circle
-                    </span>
-                    <span className="font-body text-body-md">
-                      PEC &amp; PMDC License Checks
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-slate-700">
-                    <span
-                      className="material-symbols-outlined text-body-lg text-[#10B981]"
-                      aria-hidden="true"
-                    >
-                      check_circle
-                    </span>
-                    <span className="font-body text-body-md">
-                      Saved History &amp; PDF Export
-                    </span>
-                  </div>
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.08] tracking-tight text-editorial-ink mb-6">
+                  Know exactly why your CV is not getting interviews.
+                </h1>
+                <p className="font-body text-lg text-editorial-muted leading-relaxed max-w-xl mb-8">
+                  Upload your CV inside your dashboard for a transparent 100-point ATS audit,
+                  quoted line-by-line fixes, verified Pakistani job matches with PEC &amp; PMDC
+                  checks, and instant PDF reports.
+                </p>
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthInitialError(null);
+                      setAuthInitialInfo(null);
+                      setAuthModalMode('signup');
+                      setAuthModalOpen(true);
+                    }}
+                    className="px-6 py-3.5 rounded-full bg-editorial-accent text-white font-body font-medium hover:opacity-90 transition cursor-pointer"
+                  >
+                    Upload your CV — free
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthInitialError(null);
+                      setAuthInitialInfo(null);
+                      setAuthModalMode('login');
+                      setAuthModalOpen(true);
+                    }}
+                    className="px-6 py-3.5 rounded-full border border-editorial-line bg-white text-editorial-ink font-body font-medium hover:border-editorial-ink/40 transition cursor-pointer"
+                  >
+                    Sign in
+                  </button>
+                  <a
+                    href="#how"
+                    className="px-3 py-3 text-sm font-body font-medium text-editorial-muted hover:text-editorial-ink transition"
+                  >
+                    See how it works →
+                  </a>
                 </div>
+                <p className="font-body text-xs text-editorial-muted mt-4">
+                  Supports Google sign-in &amp; Email OTP verification · PDF, DOCX &amp; CV photos
+                </p>
               </div>
 
-              <div className="lg:col-span-5 relative">
-                <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 md:p-7 flex flex-col gap-4 shadow-sm">
-                  <div className="w-11 h-11 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shadow-sm">
-                    <span
-                      className="material-symbols-outlined text-headline-sm text-[#10B981]"
-                      aria-hidden="true"
-                    >
-                      lock_open
+              <div className="lg:col-span-5">
+                <div className="rounded-[24px] border border-editorial-line bg-white p-7 shadow-[0_12px_40px_-20px_rgba(26,29,33,0.18)]">
+                  <div className="flex items-center justify-between border-b border-editorial-line pb-4 mb-5">
+                    <span className="font-body text-xs font-semibold uppercase tracking-wider text-editorial-muted">
+                      ATS Readiness · Preview
+                    </span>
+                    <span className="font-display text-3xl font-semibold text-editorial-ink">
+                      86<span className="text-sm font-body font-normal text-editorial-muted"> / 100</span>
                     </span>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <h2 className="font-headline text-headline-md text-[#0F172A]">
-                      Access Your CV Dashboard
-                    </h2>
-                    <p className="font-body text-body-md text-slate-600 leading-relaxed">
-                      Sign up or sign in to upload your CV, view your ATS audit, track score progress, and download PDF reports.
+                  <div className="space-y-4">
+                    {[
+                      { label: 'Formatting & Parsability', score: '24/25', pct: '96%' },
+                      { label: 'Quantified Impact', score: '20/25', pct: '80%' },
+                      { label: 'Role Keywords', score: '22/25', pct: '88%' },
+                      { label: 'Readability & Flow', score: '20/25', pct: '80%' },
+                    ].map((item) => (
+                      <div key={item.label}>
+                        <div className="flex justify-between font-body text-sm mb-1.5">
+                          <span className="font-medium text-editorial-ink">{item.label}</span>
+                          <span className="text-editorial-muted">{item.score}</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-editorial-canvas overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-editorial-accent"
+                            style={{ width: item.pct }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-6 pt-5 border-t border-editorial-line border-l-2 border-l-editorial-accent pl-4">
+                    <p className="font-body text-xs text-editorial-muted leading-relaxed">
+                      &ldquo;Weak line found: &lsquo;Worked on backend APIs&rsquo; → Rewrite with
+                      measurable scale &amp; latency.&rdquo;
                     </p>
                   </div>
-
-                  <div className="flex flex-col gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthInitialError(null);
-                        setAuthInitialInfo(null);
-                        setAuthModalMode('signup');
-                        setAuthModalOpen(true);
-                      }}
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#10B981] hover:bg-emerald-600 text-white font-body text-label-lg transition-colors cursor-pointer shadow-sm"
-                    >
-                      <span>Get Started — Sign Up</span>
-                      <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
-                        arrow_forward
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthInitialError(null);
-                        setAuthInitialInfo(null);
-                        setAuthModalMode('login');
-                        setAuthModalOpen(true);
-                      }}
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-[#0F172A] font-body text-label-lg transition-colors cursor-pointer"
-                    >
-                      <span>Sign In to Existing Account</span>
-                    </button>
-                  </div>
-
-                  <p className="font-body text-body-sm text-slate-500 text-center">
-                    Supports Google OAuth &amp; Email OTP verification
-                  </p>
                 </div>
               </div>
             </section>
 
             {/* 3-Step Workflow Overview */}
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-2">
-                <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#10B981]">
-                  <span className="material-symbols-outlined text-headline-sm">
-                    person_add
-                  </span>
-                </div>
-                <h2 className="font-headline text-headline-sm text-[#0F172A] mt-1">
-                  1. Sign Up or Sign In
+            <section
+              id="how"
+              className="py-10 border-t border-editorial-line grid grid-cols-1 md:grid-cols-3 gap-6"
+            >
+              <div className="rounded-2xl border border-editorial-line bg-white p-7 flex flex-col gap-3">
+                <div className="font-display text-sm text-editorial-accent font-semibold">01</div>
+                <h2 className="font-display text-xl text-editorial-ink font-semibold">
+                  Sign up &amp; upload
                 </h2>
-                <p className="font-body text-body-md text-slate-600 leading-relaxed">
-                  Create your secure account with email OTP or Google sign-in so all your CV audits and reports stay private.
+                <p className="font-body text-sm text-editorial-muted leading-relaxed">
+                  Sign in with Google or Email OTP and drop your PDF, DOCX, or CV photo inside your private workspace.
                 </p>
               </div>
-              <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-2">
-                <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#10B981]">
-                  <span className="material-symbols-outlined text-headline-sm">
-                    analytics
-                  </span>
-                </div>
-                <h2 className="font-headline text-headline-sm text-[#0F172A] mt-1">
-                  2. Upload CV &amp; Run ATS Audit
+              <div className="rounded-2xl border border-editorial-line bg-white p-7 flex flex-col gap-3">
+                <div className="font-display text-sm text-editorial-accent font-semibold">02</div>
+                <h2 className="font-display text-xl text-editorial-ink font-semibold">
+                  Get quoted evidence
                 </h2>
-                <p className="font-body text-body-md text-slate-600 leading-relaxed">
-                  Upload any PDF or DOCX up to 5 MB inside the dashboard for a 100-point rubric breakdown and quoted fixes.
+                <p className="font-body text-sm text-editorial-muted leading-relaxed">
+                  Review your 100-point rubric breakdown and exact weak lines quoted from your own CV with concrete rewrites.
                 </p>
               </div>
-              <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-2">
-                <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-[#10B981]">
-                  <span className="material-symbols-outlined text-headline-sm">
-                    download
-                  </span>
-                </div>
-                <h2 className="font-headline text-headline-sm text-[#0F172A] mt-1">
-                  3. Match Jobs &amp; Download PDF
+              <div className="rounded-2xl border border-editorial-line bg-white p-7 flex flex-col gap-3">
+                <div className="font-display text-sm text-editorial-accent font-semibold">03</div>
+                <h2 className="font-display text-xl text-editorial-ink font-semibold">
+                  Apply with confidence
                 </h2>
-                <p className="font-body text-body-md text-slate-600 leading-relaxed">
-                  Explore verified Pakistani jobs with PEC/PMDC checks, track your score trends, and export clean PDF reports.
+                <p className="font-body text-sm text-editorial-muted leading-relaxed">
+                  Explore verified Pakistani jobs with PEC &amp; PMDC checks, track your score history, and download clean PDF reports.
                 </p>
               </div>
             </section>
@@ -980,40 +942,27 @@ export default function CareerPilotDashboard() {
             <section
               ref={uploadSectionRef}
               id="upload"
-              className="relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-6 md:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm"
+              className="relative overflow-hidden bg-white border border-editorial-line rounded-[24px] p-6 md:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-[0_12px_40px_-24px_rgba(26,29,33,0.14)]"
             >
-          <div
-            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#10B981]/5 blur-3xl"
-            aria-hidden="true"
-          />
-
           <div className="lg:col-span-6 flex flex-col gap-4 relative">
-            <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200">
-              <span
-                className="material-symbols-outlined text-body-md text-[#10B981]"
-                aria-hidden="true"
-              >
-                verified
-              </span>
-              <span className="font-body text-label-md text-[#0F172A]">
-                Built for Pakistani Students &amp; Graduates
-              </span>
-            </div>
+            <p className="font-body text-xs font-semibold uppercase tracking-[0.14em] text-editorial-accent">
+              Built for Pakistani Students &amp; Graduates
+            </p>
 
-            <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-[#0F172A] text-balance tracking-tight">
+            <h1 className="font-display text-display-lg-mobile md:text-display-lg text-editorial-ink text-balance tracking-tight">
               Get ATS-Ready and Matched to Verified Pakistani Jobs
             </h1>
 
-            <p className="font-body text-body-lg text-slate-600 text-pretty max-w-prose leading-relaxed">
+            <p className="font-body text-body-lg text-editorial-muted text-pretty max-w-prose leading-relaxed">
               Upload your CV to receive a transparent ATS-readiness breakdown,
               line-by-line evidence of weak phrasing, and verified job matches
               across Pakistan.
             </p>
 
             <div className="flex flex-wrap items-center gap-5 pt-2">
-              <div className="flex items-center gap-2 text-slate-700">
+              <div className="flex items-center gap-2 text-editorial-ink">
                 <span
-                  className="material-symbols-outlined text-body-lg text-[#10B981]"
+                  className="material-symbols-outlined text-body-lg text-editorial-accent"
                   aria-hidden="true"
                 >
                   check_circle
@@ -1022,9 +971,9 @@ export default function CareerPilotDashboard() {
                   Quoted CV Evidence
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700">
+              <div className="flex items-center gap-2 text-editorial-ink">
                 <span
-                  className="material-symbols-outlined text-body-lg text-[#10B981]"
+                  className="material-symbols-outlined text-body-lg text-editorial-accent"
                   aria-hidden="true"
                 >
                   check_circle
@@ -1051,13 +1000,13 @@ export default function CareerPilotDashboard() {
               }}
               className={`border-2 border-dashed ${
                 isDragging
-                  ? 'border-[#10B981] bg-emerald-50/40'
-                  : 'border-slate-300 hover:border-[#10B981] bg-[#F8FAFC]'
-              } rounded-xl p-6 flex flex-col items-center text-center gap-4 transition-colors duration-150`}
+                  ? 'border-editorial-accent bg-editorial-accent/5'
+                  : 'border-editorial-line hover:border-editorial-accent bg-editorial-canvas/60'
+              } rounded-2xl p-6 flex flex-col items-center text-center gap-4 transition-colors duration-150`}
             >
-              <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-[#0F172A]">
+              <div className="w-12 h-12 rounded-xl bg-white border border-editorial-line shadow-xs flex items-center justify-center text-editorial-ink">
                 <span
-                  className="material-symbols-outlined text-headline-md text-[#10B981]"
+                  className="material-symbols-outlined text-headline-md text-editorial-accent"
                   aria-hidden="true"
                 >
                   upload_file
@@ -1065,20 +1014,20 @@ export default function CareerPilotDashboard() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <p className="font-headline text-headline-sm text-[#0F172A]">
+                <p className="font-display text-headline-sm font-semibold text-editorial-ink">
                   Drag and drop your CV here
                 </p>
-                <p className="font-body text-body-md text-slate-500">
+                <p className="font-body text-body-md text-editorial-muted">
                   Accepts PDF, DOCX, or CV photo (JPG/PNG) up to 5 MB
                 </p>
               </div>
 
               <label
                 htmlFor="cv-file-input"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-[#0F172A] hover:border-[#10B981] hover:bg-slate-50 cursor-pointer transition-colors duration-150 shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-editorial-line text-editorial-ink hover:border-editorial-accent cursor-pointer transition-colors duration-150 shadow-xs"
               >
                 <span
-                  className="material-symbols-outlined text-body-lg text-[#0F172A]"
+                  className="material-symbols-outlined text-body-lg text-editorial-ink"
                   aria-hidden="true"
                 >
                   folder_open
@@ -1100,28 +1049,28 @@ export default function CareerPilotDashboard() {
               </label>
 
               {(selectedFile || hasLiveResult) && selectedFileName ? (
-                <div className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
+                <div className="w-full bg-white border border-editorial-line rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className="material-symbols-outlined text-body-lg text-[#10B981] shrink-0"
+                      className="material-symbols-outlined text-body-lg text-editorial-accent shrink-0"
                       aria-hidden="true"
                     >
                       description
                     </span>
-                    <span className="font-mono text-mono-sm text-[#0F172A] truncate">
+                    <span className="font-mono text-mono-sm text-editorial-ink truncate">
                       {selectedFileName}
                     </span>
                   </div>
-                  <span className="font-body text-label-md text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full shrink-0">
+                  <span className="font-body text-label-md text-editorial-accent bg-editorial-canvas border border-editorial-line px-2.5 py-0.5 rounded-full shrink-0">
                     {isProcessing ? 'Analyzing' : selectedFile ? 'Ready' : 'Analyzed'}
                   </span>
                 </div>
               ) : (
-                <div className="w-full bg-white/70 border border-slate-200/80 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
-                  <span className="font-body text-body-sm text-slate-500">
+                <div className="w-full bg-white/80 border border-editorial-line rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
+                  <span className="font-body text-body-sm text-editorial-muted">
                     No CV selected yet
                   </span>
-                  <span className="font-body text-label-sm text-slate-400">
+                  <span className="font-body text-label-sm text-editorial-muted">
                     PDF / DOCX / Photo
                   </span>
                 </div>
@@ -1131,10 +1080,10 @@ export default function CareerPilotDashboard() {
                 type="button"
                 disabled={isProcessing}
                 onClick={handleAnalyze}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0F172A] text-white hover:bg-slate-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] transition-colors duration-150 cursor-pointer shadow-sm"
+                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-editorial-accent text-white hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-editorial-accent transition-opacity duration-150 cursor-pointer shadow-xs"
               >
                 <span
-                  className="material-symbols-outlined text-body-lg text-[#10B981]"
+                  className="material-symbols-outlined text-body-lg text-white"
                   aria-hidden="true"
                 >
                   {isProcessing ? 'hourglass_top' : 'auto_awesome'}

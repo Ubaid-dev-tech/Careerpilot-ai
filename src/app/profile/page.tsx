@@ -145,8 +145,8 @@ export default function ProfilePage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
-        <div className="bg-white border border-slate-200 rounded-xl px-6 py-5 shadow-sm font-body text-body-md text-slate-600">
+      <div className="min-h-screen bg-editorial-canvas flex items-center justify-center p-6">
+        <div className="bg-white border border-editorial-line rounded-2xl px-6 py-5 shadow-xs font-body text-body-md text-editorial-muted">
           Loading your profile &amp; insights...
         </div>
       </div>
@@ -171,19 +171,19 @@ export default function ProfilePage() {
   const polyline = points.map((p) => `${p.x},${p.y}`).join(' ');
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
-      <header className="sticky top-0 z-30 bg-[#F8FAFC]/85 backdrop-blur-md border-b border-slate-200">
+    <div className="min-h-screen bg-editorial-canvas text-editorial-ink flex flex-col">
+      <header className="sticky top-0 z-30 bg-editorial-canvas/90 backdrop-blur-md border-b border-editorial-line">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 font-headline text-headline-sm text-[#0F172A] hover:text-[#10B981] transition-colors"
+            className="inline-flex items-center gap-2 font-display text-headline-sm font-semibold text-editorial-ink hover:text-editorial-accent transition-colors"
           >
             <span className="material-symbols-outlined text-body-lg">
               arrow_back
             </span>
             <span>Back to CareerPilot AI</span>
           </Link>
-          <span className="font-body text-label-md text-slate-500">
+          <span className="font-body text-label-md text-editorial-muted">
             Profile &amp; Insights
           </span>
         </div>
@@ -192,32 +192,32 @@ export default function ProfilePage() {
       <main className="max-w-5xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
         {/* Insights KPI Cards */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-            <p className="font-body text-label-md text-slate-500">
+          <div className="bg-white border border-editorial-line rounded-2xl p-5 shadow-xs">
+            <p className="font-body text-label-md text-editorial-muted">
               Saved CV Audits
             </p>
-            <p className="font-headline text-display-sm text-[#0F172A] mt-1 tabular-nums">
+            <p className="font-display text-display-sm text-editorial-ink mt-1 tabular-nums">
               {insights.totalReports}
             </p>
           </div>
-          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-            <p className="font-body text-label-md text-slate-500">
+          <div className="bg-white border border-editorial-line rounded-2xl p-5 shadow-xs">
+            <p className="font-body text-label-md text-editorial-muted">
               Average ATS Score
             </p>
-            <p className="font-headline text-display-sm text-[#0F172A] mt-1 tabular-nums">
+            <p className="font-display text-display-sm text-editorial-ink mt-1 tabular-nums">
               {insights.avgScore}
-              <span className="text-body-md text-slate-400 font-normal">
+              <span className="text-body-md text-editorial-muted font-normal">
                 /100
               </span>
             </p>
           </div>
-          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-            <p className="font-body text-label-md text-slate-500">
+          <div className="bg-white border border-editorial-line rounded-2xl p-5 shadow-xs">
+            <p className="font-body text-label-md text-editorial-muted">
               Personal Best Score
             </p>
-            <p className="font-headline text-display-sm text-[#10B981] mt-1 tabular-nums">
+            <p className="font-display text-display-sm text-editorial-accent mt-1 tabular-nums">
               {insights.bestScore}
-              <span className="text-body-md text-slate-400 font-normal">
+              <span className="text-body-md text-editorial-muted font-normal">
                 /100
               </span>
             </p>
@@ -225,18 +225,18 @@ export default function ProfilePage() {
         </section>
 
         {/* ATS Score Trend Chart */}
-        <section className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col gap-4">
+        <section className="bg-white border border-editorial-line rounded-[24px] p-6 shadow-xs flex flex-col gap-4">
           <div>
-            <h1 className="font-headline text-headline-sm text-[#0F172A]">
+            <h1 className="font-display text-headline-sm font-semibold text-editorial-ink">
               ATS Score Progress Over Time
             </h1>
-            <p className="font-body text-body-sm text-slate-500">
+            <p className="font-body text-body-sm text-editorial-muted">
               Track how your CV revisions improve across saved audits
             </p>
           </div>
 
           {trend.length === 0 ? (
-            <div className="py-10 text-center bg-[#F8FAFC] border border-slate-200 rounded-lg font-body text-body-sm text-slate-500">
+            <div className="py-10 text-center bg-editorial-canvas border border-editorial-line rounded-xl font-body text-body-sm text-editorial-muted">
               No saved reports yet. Upload and analyze a CV on the main page to
               see your score trend here.
             </div>
@@ -274,7 +274,7 @@ export default function ProfilePage() {
                 {points.length > 1 && (
                   <polyline
                     fill="none"
-                    stroke="#10B981"
+                    stroke="#0F5C63"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -287,8 +287,8 @@ export default function ProfilePage() {
                       cx={pt.x}
                       cy={pt.y}
                       r="5"
-                      fill="#0F172A"
-                      stroke="#10B981"
+                      fill="#1A1D21"
+                      stroke="#0F5C63"
                       strokeWidth="2"
                     />
                     <text
@@ -297,7 +297,7 @@ export default function ProfilePage() {
                       textAnchor="middle"
                       fontSize="10"
                       fontWeight="600"
-                      fill="#0F172A"
+                      fill="#1A1D21"
                     >
                       {pt.ats_score}
                     </text>
@@ -318,11 +318,11 @@ export default function ProfilePage() {
         </section>
 
         {/* Profile & Preferences Form */}
-        <section className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-          <h2 className="font-headline text-headline-sm text-[#0F172A]">
+        <section className="bg-white border border-editorial-line rounded-[24px] p-6 shadow-xs">
+          <h2 className="font-display text-headline-sm font-semibold text-editorial-ink">
             Profile &amp; Preferences
           </h2>
-          <p className="font-body text-body-sm text-slate-500 mt-1">
+          <p className="font-body text-body-sm text-editorial-muted mt-1">
             Changes are saved to your account and persist across sessions.
           </p>
 
@@ -414,7 +414,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-body text-label-md disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-editorial-accent hover:opacity-90 text-white font-body text-label-md disabled:opacity-50 cursor-pointer"
               >
                 {saving ? 'Saving...' : 'Save Preferences'}
               </button>
