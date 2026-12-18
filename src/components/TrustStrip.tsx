@@ -26,7 +26,7 @@ export default function TrustStrip() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.15 }}
       aria-label="Aligned with leading Pakistani employers and institutions"
-      className="bg-white border border-editorial-line rounded-[24px] px-6 py-5 shadow-xs"
+      className="bg-white border border-editorial-line rounded-[20px] sm:rounded-[24px] px-4 py-4 sm:px-6 sm:py-5 shadow-xs"
     >
       <div className="flex flex-col gap-3.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">

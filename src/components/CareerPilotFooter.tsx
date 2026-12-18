@@ -47,10 +47,10 @@ export default function CareerPilotFooter({
     >
       <style>{`
         .cp-footer-section {
-          background: #ffffff;
-          padding: 64px 24px 24px;
-          border-top: 1px solid #e2e8f0;
-          margin-top: 32px;
+          background: #F7F5F0;
+          padding: 48px 16px 20px;
+          border-top: 1px solid #E5E0D5;
+          margin-top: 24px;
         }
         .cp-footer-wrapper {
           max-width: 1150px;
@@ -403,17 +403,35 @@ export default function CareerPilotFooter({
           }
         }
         @media (max-width: 560px) {
-          .cp-footer-right {
+          .cp-footer-section {
+            padding: 32px 14px 18px;
+          }
+          .cp-footer-left {
             padding: 24px;
+            border-radius: 22px;
+            gap: 28px;
+          }
+          .cp-footer-right {
+            padding: 22px;
+            border-radius: 22px;
+          }
+          .cp-lucky-cube {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+          }
+          .cp-lucky-cube-mark {
+            font-size: 20px;
           }
           .cp-footer-nav-cols {
-            gap: 40px;
+            gap: 28px;
+            flex-wrap: wrap;
           }
           .cp-footer-bottom {
             flex-direction: column;
             align-items: flex-start;
-            gap: 24px;
-            margin-top: 32px;
+            gap: 16px;
+            margin-top: 24px;
           }
         }
       `}</style>
